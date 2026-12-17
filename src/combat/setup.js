@@ -1,3 +1,4 @@
+import {linksFor} from '../config/maps.js';
 import { chapters } from '../config/chapters.js';
 // 战役特有的初始状态与巨人生成规则。
 
@@ -34,7 +35,7 @@ function initCampaign() {
       revive: 0,
       cool: 0,
       threat: 0,
-      links: game.level === 1 ? [[1], [0, 3], [], [1]][p.id] : roads[p.id],
+      links: game.level === 1 ? [[1], [0, 3], [], [1]][p.id] : linksFor(game.level,p.id,roads),
     });
     if (p.team !== 1) p.n = 0;
   }
@@ -47,6 +48,11 @@ function initCampaign() {
     a.yaw = a.face = 1.29;
     summon(null, 0, -14.7, 3.04);
     summon(game.nodes[PORT], 0, 12.7, 4.65);
+  } else if(game.level>=3) {
+    const [, , ,port,red,,ridge]=game.nodes;
+    summon(port,0,port.x-2.1,port.z);
+    summon(red,1,red.x,red.z+2.3);
+    summon(ridge,2,ridge.x-1.5,ridge.z+2.2);
   } else {
     summon(game.nodes[PORT], 0, 12.9, 5.4);
     summon(game.nodes[4], 1, -14.5, -3.95);

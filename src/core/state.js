@@ -1,3 +1,4 @@
+import {useBasin} from './math.js';
 import { chapters } from '../config/chapters.js';
 // 每次重开都替换 game。其他模块读取 ES 模块的实时绑定，避免缓存上一局对象。
 
@@ -7,7 +8,7 @@ import { combatRules, fieldRules, voyage } from '../config/rules.js';
 function createOfficer() {
   return {
     x: -17.46,
-    z: 3.79,
+    z: game.level===4 ? 4.2 : 3.79,
     face: 0.93,
     yaw: 0.93,
     pitch: fieldRules.pitch,
@@ -86,6 +87,7 @@ function createGame(level = 1) {
 let game = createGame();
 
 function resetState(level) {
+  useBasin(level);
   game = createGame(level);
 }
 

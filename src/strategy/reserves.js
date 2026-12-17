@@ -9,7 +9,7 @@ function callReserves() {
     post.fired = true;
     const dest = game.nodes[post.to];
     if (post.team === 2) {
-      summon(null, post.id === 9 ? 2 : 0, post.id === 9 ? post.x : 12.1, post.id === 9 ? post.z : 4.1);
+      summon(null, post.id === 9 ? 2 : 0, post.id === 9 ? post.x : 12.1, post.id === 9 ? post.z : game.nodes[3].z);
       notify(post.name + '失守 · ' + (post.id === 9 ? '截击' : '守卫') + '巨人到达', 'raid');
       continue;
     }

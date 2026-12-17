@@ -1,3 +1,4 @@
+import { maps,channel } from './maps.js';
 import { chapters } from '../config/chapters.js';
 // 初始据点和相邻关系。0–7 为城镇，8 为绞盘船，9 和 10 是双烽的渡口。
 
@@ -58,6 +59,9 @@ export function createNodes(level) {
     nodes[PORT].n = 14;
     nodes[SHIP].n = 9;
   }
+  const map=maps[level];
+  if(map) map.points.forEach(([x,z],i)=>Object.assign(nodes[i],{x,z}));
+  nodes[SHIP].z=channel(level,nodes[SHIP].x);
   const c=chapters[level];
   if (c.start) {
     [nodes[0].n,nodes[1].n,nodes[SHIP].n]=c.start;
@@ -67,14 +71,14 @@ export function createNodes(level) {
   }
   if (c.posts) {
     for (const [id, name, x, side, n, wave, to] of [
-      [9, '西渡', -10, 1, 8, 16, SHIP],
-      [10, '东渡', 10, -1, 12, 24, PORT],
+      [9, '西渡', map.posts[0], 1, 8, 16, SHIP],
+      [10, '东渡', map.posts[1], -1, 12, 24, PORT],
     ]) {
       nodes.push({
         id,
         name,
         x,
-        z: river(x) + side * 3.34,
+        z: channel(level,x) + side * 3.34,
         team: 2,
         n,
         lv: 0,

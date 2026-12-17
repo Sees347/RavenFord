@@ -1,3 +1,4 @@
+import { maps } from '../config/maps.js';
 import { chapters, mission } from '../config/chapters.js';
 import { syncMouseLook } from '../input/mouse-look.js';
 import { frameClock } from '../app/clock.js';
@@ -8,8 +9,8 @@ import { initField } from '../core/session.js';
 import { game, resetState } from '../core/state.js';
 import { flares } from '../render/effects.js';
 import { renderWorld } from '../render/frame.js';
-import { stemBatch } from '../render/terrain.js';
-import { moving, setLandscape } from '../render/world.js';
+
+import { landscapes, moving, setLandscape } from '../render/world.js';
 import { tutorialHold } from '../strategy/orders.js';
 import { $ } from './dom.js';
 import { updateHud } from './hud.js';
@@ -22,13 +23,14 @@ import { switchView } from './view.js';
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
 const tabs = [...document.querySelectorAll('.chapters button')];
 
-const starsKey='ravenford.seven.v4.stars';
+const starsKey='ravenford.seven.v41.stars';
 let best={};
 try { const data=JSON.parse(localStorage.getItem(starsKey)); if(data && typeof data==='object') best=data; } catch {}
 function refreshStars(){
   tabs.forEach((btn,i)=>{
     const n=Math.min(3,Math.max(0,Number(best[i+1])||0));
     btn.dataset.stars='★'.repeat(n)+'☆'.repeat(3-n);
+    if(maps[i+1]) btn.querySelector('small').textContent=maps[i+1].name;
     btn.title=chapters[i+1].tip+' · 交付、耐久至少24、亲自命中巨人各一星';
   });
 }
@@ -115,11 +117,12 @@ function reset(level = game.level) {
   for (const { label } of moving.values()) label.remove();
   moving.clear();
   resetState(level);
-  initField(stemBatch);
+  setLandscape();
+  initField(landscapes[level-1].stems);
   flares.length = 0;
   close();
   applyChapter();
-  setLandscape();
+
   renderWorld(0);
   drawRoutes();
   updateHud();

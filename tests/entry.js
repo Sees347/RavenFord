@@ -63,7 +63,7 @@ window.rfTest = {
     return deckState.duel;
   },
   seven(lv,active=true){return sevenRoute(lv,active,reset);},
-  runFrames,
+  overview(){switchView(true,true);renderWorld(0);updateHud();}, runFrames,
   checkCamera,
   reset,
   ground(x,z) {
@@ -129,3 +129,4 @@ window.rfTest = {
     return cases.map(([level, strategy]) => replay(level, strategy, reset));
   },
 };
+

@@ -16,15 +16,11 @@ function renderChart(a, b) {
   ctx.lineWidth = 2;
   ctx.strokeStyle = '#b4a179';
   ctx.beginPath();
-  for (const j of [0, 4])
-    for (let i = j; i < j + 4; i++) {
-      const p = game.nodes[i];
-      if (!p.off) ctx.lineTo(X(p.x), Y(p.z));
-      if (i === 3) {
-        ctx.stroke();
-        ctx.beginPath();
-      }
-    }
+  for(const town of game.towns) for(const id of town.links){
+    if(id<=town.id)continue;
+    const dest=game.nodes[id];
+    ctx.moveTo(X(town.x),Y(town.z));ctx.lineTo(X(dest.x),Y(dest.z));
+  }
   ctx.stroke();
   ctx.beginPath();
   for (const s of [1, -1])

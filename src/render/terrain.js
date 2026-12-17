@@ -1,4 +1,7 @@
-import { initialNodes } from '../config/levels.js';
+import {roads} from '../config/levels.js';
+import {game} from '../core/state.js';
+import {maps,linksFor} from '../config/maps.js';
+
 import { PI, TWO, groundHeight, river, riverWidth } from '../core/math.js';
 import { Three, world } from './context.js';
 import { add, block, flat, mesh, needle, pebble, pick, rand, resetSeed, rnd, std } from './geometry.js';
@@ -35,22 +38,23 @@ function instances(
 }
 
 function surface(terrain, easy) {
-  resetSeed();
+  const map=maps[game.level];
+  resetSeed(map?game.level:0);
   treeBatch = [];
   rockBatch = [];
   stemBatch = [];
   waveBatch = [];
-  const layout = initialNodes.map((a) => a.slice());
+  const layout = game.nodes.map(p=>[p.name,p.x,p.z,p.team,p.n,p.lv]);
   if (easy) {
     layout[1][1] = 0;
     layout[1][2] = 5.8;
   }
   const sites = layout.slice(0, 8).filter((_, i) => !easy || [0, 1, 3].includes(i));
   const cv = document.createElement('canvas');
-  cv.width = 3072;
-  cv.height = 2048;
+  cv.width = map?1920:3072;
+  cv.height = map?1280:2048;
   const ctx = cv.getContext('2d');
-  ctx.scale(48, 48);
+  ctx.scale(cv.width/64, cv.width/64);
   ctx.translate(32, 64 / 3);
   function el(x, z, w, d, c, ang = 0) {
     ctx.fillStyle = c;
@@ -72,7 +76,7 @@ function surface(terrain, easy) {
     el(x + w * 0.29, z - h * 0.29, w, h, '#112b223b', -0.25);
     el(x, z, w * 0.75, h * 0.7, '#112b2231');
   }
-  ctx.fillStyle = '#92aa69';
+  ctx.fillStyle = map?.land ?? '#92aa69';
   ctx.fillRect(-34, -23, 68, 46);
   for (let i = 0; i < 5500; i++)
     el(
@@ -92,7 +96,7 @@ function surface(terrain, easy) {
     ctx.rotate(rand(-0.45, 0.45));
     let w = rand(0.9, 2.6),
       h = rand(0.6, 1.4);
-    ctx.fillStyle = pick(['#c5aa54', '#c4b662', '#81914e', '#acba6b', '#dbb762']);
+    ctx.fillStyle = pick(map?.fields ?? ['#c5aa54', '#c4b662', '#81914e', '#acba6b', '#dbb762']);
     ctx.fillRect(0, 0, w, h);
     for (let t = 0; t < h; t += 0.12)
       line(
@@ -118,15 +122,18 @@ function surface(terrain, easy) {
     }
     line(pts, '#6c613b66', 1.17);
     line(pts, '#ddc18c', 1.07);
-    line(pts, '#f2d298', 0.8);
+    line(pts, map?.road ?? '#f2d298', 0.8);
     line(pts, '#97754777', 0.05, [0.05, 0.18]);
   }
   if (easy) {
     path(0, 1);
     path(1, 3);
   } else {
-    for (let k of [0, 1, 2, 4, 5, 6]) path(k, k + 1);
-    for (let k of [0, 1, 2, 3]) path(k, k + 4);
+    for(const town of game.nodes.slice(0,8)) for(const id of linksFor(game.level,town.id,roads)) if(id>town.id) path(town.id,id);
+    if(map?.posts) for(const post of game.nodes.slice(9)){
+      const near=game.nodes.slice(0,8).filter(p=>p.z*post.z>0).sort((a,b)=>Math.abs(a.x-post.x)-Math.abs(b.x-post.x))[0];
+      path(near.id,post.id);
+    }
   }
   for (let [name, x, z, team, num, lv] of sites) {
     let r = lv === 2 ? 2.25 : 1.92;
@@ -154,7 +161,7 @@ function surface(terrain, easy) {
     [-0.77, '#24849a'],
     [-1.26, '#247993'],
   ]) {
-    ctx.fillStyle = col;
+    ctx.fillStyle = map && off<=-.77 ? map.water : col;
     ctx.beginPath();
     for (let side of [1, -1])
       for (let i = -640; i <= 640; i++) {
@@ -214,7 +221,7 @@ function surface(terrain, easy) {
       let h = rand(0.6, 1.65) * (Math.abs(z) > 9 ? 1.38 : 1),
         y = groundHeight(x, z),
         r = h * rand(0.21, 0.36);
-      let col = pick([
+      let col = pick(map?.trees ?? [
         0x265f45, 0x316c48, 0x458349, 0x306446, 0x336d51, 0x719442, 0x57863b, 0x396d41, 0xb78a36,
       ]);
       stemBatch.push([x, y + h * 0.21, z, 0.095, h * 0.48, 0.095, 0, 0x65442e]);
@@ -225,6 +232,19 @@ function surface(terrain, easy) {
         );
       } else rockBatch.push([x, y + h * 0.61, z, r * 1.35, h * 0.41, r * 1.45, rnd() * 3, col]);
       shadow(x, z, r * 1.6, r * 1.35);
+    }
+  }
+  if(map) {
+    // Small wooded groves beyond the roads. Keep the approach to each node clear.
+    for(let k=0;k<110;k++){
+      const x=rand(-18,18),z=pick([-1,1])*rand(3.2,8.8);
+      if(Math.abs(z-river(x))<riverWidth(x)+1 || Math.abs(x)<2 ||
+        game.nodes.some(p=>Math.hypot(p.x-x,p.z-z)<(p.wave?2.25:3.2)) ||
+        Math.hypot(x+17.46,z-3.79)<1.7)continue;
+      const y=groundHeight(x,z),h=rand(.45,1.18),r=h*.32;
+      stemBatch.push([x,y+h*.2,z,.08,h*.45,.08,0,0x62422e]);
+      treeBatch.push([x,y+h*.62,z,r,h,r,0,pick(map.trees)]);
+      shadow(x,z,r*1.8,r*1.6);
     }
   }
   const tex = new Three.CanvasTexture(cv);
@@ -316,7 +336,7 @@ function landscapeFX(vessel) {
     }
     if (i % 3 === 0) meadow.push([x, groundHeight(x, z) + 0.132, z, 0.04, 0.07, 0.04, 0, 0xffd479]);
   }
-  instances(needle, meadow);
+  world.userData.meadow=instances(needle, meadow);
   const foam = flat(0xbaf4eb, {
     transparent: true,
     opacity: 0.77,

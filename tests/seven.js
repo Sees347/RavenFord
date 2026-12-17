@@ -22,6 +22,8 @@ export function sevenRoute(level, active, reset=lv=>{resetState(lv);initField()}
       if(i===2150)gate();
       if(i===2500)dispatch([0,1],8);
       if(i===2700)dispatch([5,2],6);
+      if(level===6 && i===3050)dispatch([0,1],8,1,1);
+      if(level===6 && i===3450)dispatch([3],8,1,.5);
       if(i===2900)dispatch([1,2,7],3,1,1);
     }
     fixedFrame();

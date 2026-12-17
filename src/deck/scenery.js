@@ -70,9 +70,9 @@ function deckScenery(scene) {
     pivot.rotation.y = boatHeading();
     pivot.position.y = -1.04;
     riverbank.position.set(-b.x, 0, -b.z);
-    instance(landscapes[game.level === 1 ? 0 : 1].g);
+    instance(landscapes[game.level-1].g);
     for (const o of world.children) {
-      if (o.isInstancedMesh && o !== flock && o !== dust) instance(o);
+      if (o.visible && o.isInstancedMesh && o !== flock && o !== dust) instance(o);
     }
     if (game.level > 1) instance(forts);
     for (let node of game.nodes.slice(0, SHIP)) {

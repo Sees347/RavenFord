@@ -1,3 +1,4 @@
+import {maps} from '../config/maps.js';
 import { PORT, SHIP } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
 import { PI, river } from '../core/math.js';
@@ -5,7 +6,7 @@ import { createGame, game } from '../core/state.js';
 import { Three, renderer, world } from './context.js';
 import { block, box, flat, group, mesh, needle, std } from './geometry.js';
 import { model, paints, tokens } from './models.js';
-import { instances, landscapeFX, refreshEffects, sun, surface } from './terrain.js';
+import { instances, landscapeFX, refreshEffects, sun, stemBatch, surface } from './terrain.js';
 
 const wood = std(0x754526),
   oak = std(0xbc8754),
@@ -44,7 +45,7 @@ const towns = [],
   moving = new Map(),
   roof = [std(0x866036), std(0x234479), std(0x9a2820)];
 let vessel, hunter, shutter, waterFlow, locks, forts;
-const landscapes = [],
+const piers=[], landscapes = [],
   posts = [];
 
 function ring(p, r, width, m, y) {
@@ -233,16 +234,40 @@ function boat(small) {
 
 function setLandscape() {
   const easy = game.level === 1,
-    id = easy ? 0 : 1;
+    id = game.level-1;
   if (!landscapes[id]) {
     let g = group();
     landscapes[id] = {
       g,
       flow: surface(g, easy),
+      stems:stemBatch,
     };
   }
   landscapes.forEach((l, k) => (l.g.visible = k === id));
   waterFlow = landscapes[id].flow;
+  sun.color.set([0,0xffefd2,0xffefd2,0xfff6d9,0xffce9e,0xe2f1ff,0xffe3b2,0xffc2a8][game.level]);
+  if(world.userData.meadow) world.userData.meadow.visible=!maps[game.level];
+  for(const [i,o] of posts.entries()){
+    const p=game.nodes[i+9];
+    if(p) o.root.position.set(p.x,.41,p.z);
+  }
+  for(const {root,side,index} of piers){
+    const x=game.nodes[index]?.x??(index===9?-10:10);
+    root.position.set(x,0,river(x)+side*2.04);
+  }
+  locks.position.z=river(0)-gateOrigin;
+  const lane=world.userData.dashed;
+  if(lane) {
+    const obj=new Three.Object3D();
+    let i=0;
+    for(let k=-42;k<=36;k++){
+      const x=k*.41;if(Math.abs(x)<.65)continue;
+      obj.position.set(x,.056,river(x));obj.scale.set(.15,.018,.045);
+      obj.rotation.y=-Math.atan((river(x+.1)-river(x))/.1);obj.updateMatrix();
+      lane.setMatrixAt(i++,obj.matrix);
+    }
+    lane.instanceMatrix.needsUpdate=true;
+  }
   forts.visible = locks.visible = !easy;
   vessel.scale.setScalar(1);
   posts.forEach((o) => (o.root.visible = game.nodes.length > 9));
@@ -273,7 +298,9 @@ function buildPost(p) {
   });
 }
 
+let gateOrigin=0;
 function buildWorld() {
+  gateOrigin=river(0);
   locks = group();
   forts = group();
   for (let p of createGame(3).nodes.slice(9)) buildPost(p);
@@ -289,8 +316,10 @@ function buildWorld() {
     model('Lookout', locks, 1.1, 0.42, z + s * 0.84, 0.39, 1.4);
     for (let x of [-10, 10]) {
       const z = river(x) + s * 2.04;
-      model('TimberPier', world, x, 0.05, z, 0.245);
-      model('Brazier', world, x - 0.52, 0.18, z, 0.27);
+      const root=group(world,x,0,z);
+      piers.push({root,side:s,index:x<0?9:10});
+      model('TimberPier',root,0,.05,0,.245);
+      model('Brazier',root,-.52,.18,0,.27);
     }
   }
   shutter = group(locks, 0, 0, river(0));

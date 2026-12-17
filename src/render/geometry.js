@@ -3,8 +3,8 @@ import { Three, world } from './context.js';
 const TERRAIN_SEED = 1234567;
 let seed = TERRAIN_SEED;
 
-function resetSeed() {
-  seed = TERRAIN_SEED;
+function resetSeed(offset=0) {
+  seed = TERRAIN_SEED + offset * 7817;
 }
 
 function rnd() {

@@ -89,6 +89,7 @@ function updateMarkers() {
     const dy = scale * (is ? -45 : p.wave ? -7 : game.level === 1 ? -14 : -32);
     const pos = place(el, p.x, y, p.z, dy);
     const headroom = Math.max(
+      game.war && p.z<0 && p.id<8 ? scale*77 : 0,
       22,
       Math.min((viewportWidth * 0.625) / 100, window.innerHeight * 0.0132) *
         (game.selected.includes(p.id) ? 6.8 : 3),

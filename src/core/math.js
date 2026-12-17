@@ -1,5 +1,8 @@
 // 地形与几何计算。场景中的位置统一使用 x、z 坐标。
-const river = (x) => 0.95 * Math.sin((x + 1.4) * 0.33) - 0.38 * Math.cos(x * 0.6);
+import {channel,widthAt} from '../config/maps.js';
+let basin=1;
+export function useBasin(level){basin=level;}
+const river=x=>channel(basin,x);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -14,7 +17,7 @@ function groundHeight(x, z) {
 }
 
 function riverWidth(x) {
-  return 1.72 + 0.14 * Math.cos(x * 0.44) + 0.19 * Math.sin(x * 0.9);
+  return widthAt(basin,x);
 }
 const PI = Math.PI,
   TWO = 2 * PI;

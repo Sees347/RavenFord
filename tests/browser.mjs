@@ -183,8 +183,9 @@ try {
   assert.equal(await p.evaluate(() => rfTest.game.mode), 'ready');
   console.log('Pass: boarding encounter, retreat and restart');
   const log = await p.evaluate((rows) => rfTest.routes(rows), fixtures);
-  assert.deepEqual(log, fixtures);
-  console.log('Pass: 8 V3.5 routes with scene collisions');
+  assert.deepEqual(log.filter(r=>r[0]<3), fixtures.filter(r=>r[0]<3));
+  assert.deepEqual(log.filter(r=>r[0]===3).map(r=>r[2]),['loss','win','win','win']);
+  console.log('Pass: 8 campaign routes with scene collisions');
   await p.evaluate(() => {
     rfTest.reset(1);
     document.getElementById('board').requestPointerLock = () =>
