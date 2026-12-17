@@ -1,4 +1,4 @@
-import { fieldRules } from '../config/rules.js';
+import { fieldRules, followRules } from '../config/rules.js';
 import { clearKeys, keys } from '../core/controls.js';
 import { clamp } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -8,7 +8,8 @@ import { panels } from '../ui/state.js';
 function turnView(x, y) {
   const a = game.actor;
   a.lock = null;
-  a.manual = 1.3;
+  a.manual = followRules.manualDelay;
+  a.steering = null;
   a.yaw += x * 0.005;
   a.pitch = clamp(a.pitch + y * 0.004, -0.06, a.deck ? 0.335 : 0.62);
   a.looked = true;

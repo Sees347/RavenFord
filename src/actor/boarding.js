@@ -46,6 +46,7 @@ function embark() {
   a.deck = a.boarded = true;
   a.lx = -0.45;
   a.lz = 0.23 * a.bank;
+  a.manual = 0;
   a.face = a.yaw = PI / 2 + boatHeading();
   a.pitch = 0.2;
   a.looked = false;

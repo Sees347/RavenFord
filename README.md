@@ -1,8 +1,19 @@
-# 渡鸦河 · 巨人战役 V3.4
+# 渡鸦河 · 巨人战役 V3.5
 
-**直接试玩**　双击 [dist/RavenFord_v3.4.html](dist/RavenFord_v3.4.html)。支持 WebGL 2 的桌面浏览器可离线打开，单独复制这个 HTML 即可分发。首次键盘或鼠标交互后启用声音。左上角标题可选关，问号打开手册。
+**直接试玩**　双击 [dist/RavenFord_v3.5.html](dist/RavenFord_v3.5.html)。支持 WebGL 2 的桌面浏览器可离线打开，单独复制这个 HTML 即可分发。首次键盘或鼠标交互后启用声音。左上角标题可选关，问号打开手册。
 
 **继续开发**　从 [src/main.js](src/main.js) 看启动顺序，从 [src/core/session.js](src/core/session.js) 看每帧的战役更新。代码、资源和测试都在本目录中。直接改 dist 里的文件，下次构建时会被覆盖。
+
+## V3.5 跟随视角与敌方调整
+
+主战役默认使用第三人称跟随视角。按 `V` 可切换到原来的自由视角，再按一次恢复跟随。左下角显示当前模式，重开或换关保留选择，刷新页面恢复默认。
+
+- 持续移动约 0.14 秒后，镜头平滑转到主角身后。按住同一组方向键时，角色沿原方向行走。后退时镜头保留前方视野。
+- 右键拖动手动转镜，滚轮缩放。最后一次拖动后的 1.3 秒内暂停自动转向。中键锁敌时镜头移到肩侧，`C` 切换目标。战术地图和独立甲板战沿用原有操作。
+- 巨人生命由 10 提至 12，移速由 0.65 提至 0.70，攻击间隔由 2 秒缩短至 1.85 秒。每次伤害与 1.05 秒蓄力预警保持不变。满血巨人单靠主角普攻需要命中 6 次，原来为 5 次。
+- 夺械、双烽的绞盘船初始守军由 14 人增加到 16 人，初渡仍为 9 人。独立甲板战的敌人参数保持不变。
+
+固定指令复演中，5 条主动调兵路线仍能获胜，3 条全程待机路线仍会失败。初渡通关用时从 30.7 秒增至 38.1 秒。夺械通关时的船体耐久从 30 降至 28，双烽三条路线分别从 26、26、30 变为 24、22、30。复演用于比较同一打法下的变化，实际难度还取决于手动战斗和调兵时机。
 
 ## 构建和测试
 
@@ -14,8 +25,8 @@ npm test
 npm run test:browser
 ```
 
-- `npm run build` 按 package.json 的主、次版本生成单文件。当前产物为 `dist/RavenFord_v3.4.html`。构建脚本还检查模块循环依赖和战局逻辑对浏览器层的反向引用。
-- `npm test` 使用 Node 内置测试框架复演 8 条原版路线，另测 7 组规则边界。无需启动浏览器。
+- `npm run build` 按 package.json 的主、次版本生成单文件。当前产物为 `dist/RavenFord_v3.5.html`。构建脚本还检查模块循环依赖和战局逻辑对浏览器层的反向引用。
+- `npm test` 使用 Node 内置测试框架复演 8 条战役路线，另测 7 组规则边界和 4 组镜头行为。无需启动浏览器。
 - `npm run test:browser` 使用本机 Chrome，在离线模式加载临时测试版，检查实机输入、镜头、调兵、战斗、音频和带场景碰撞的 8 条路线。也可在 PowerShell 中先执行 `$env:BROWSER_CHANNEL = 'msedge'` 选择本机 Edge。
 - `npm run check` 依次构建并运行以上两组测试。
 - 复制工程到新电脑时可以省略 node_modules。首次开发在工程根目录运行 `npm ci`，从锁文件安装 esbuild 和 playwright-core。已装好依赖后可离线构建。试玩成品无需 Node 或 npm。
@@ -29,6 +40,7 @@ npm run test:browser
 | 关卡巨人分布和重生、据点耐久 | [combat/setup.js](src/combat/setup.js)、[combat/front.js](src/combat/front.js) |
 | 手动派兵、登陆、出兵预估 | [strategy/orders.js](src/strategy/orders.js)、[strategy/arrival.js](src/strategy/arrival.js) |
 | 自动派兵、渡口增援、追艇、胜负判定 | [strategy/expansion.js](src/strategy/expansion.js)、[strategy/reserves.js](src/strategy/reserves.js)、[strategy/tick.js](src/strategy/tick.js) |
+| 跟随转向、镜头构图、手动转镜 | [actor/follow.js](src/actor/follow.js)、[render/camera.js](src/render/camera.js)、[input/orbit.js](src/input/orbit.js)，参数在 [config/rules.js](src/config/rules.js) 的 followRules |
 | 主角行走、登离船、随船移动 | [actor/movement.js](src/actor/movement.js)、[actor/boarding.js](src/actor/boarding.js)、[actor/navigation.js](src/actor/navigation.js) |
 | 主角、巨人、小队在主战役中的行为 | [combat/player.js](src/combat/player.js)、[combat/giants.js](src/combat/giants.js)、[combat/squads.js](src/combat/squads.js) |
 | 试练与追艇突破后的独立甲板战 | [deck/encounter.js](src/deck/encounter.js) 管理进出和结算，[deck/combat.js](src/deck/combat.js) 处理规则 |
@@ -45,12 +57,13 @@ npm run test:browser
 2. 正常战役每秒 60 步。每步先更新指挥官位置，再更新航行、渡口和追艇，然后处理战斗和占领，最后结算胜负。独立甲板战使用单独的计时器。Tab 切换地图时战局继续。
 3. [core/state.js](src/core/state.js) 导出当前战局 game。重开时会替换这个对象。跨关回调应在执行时读取 game，避免保存上一局的引用。位置使用 x、z，计时按秒。阵营 0、1、2 分别为中立、蓝、红。
 4. 同一步内，渡口先发援军再结算小队到达。船体损毁优先于交付，船港同时受控优先于超时。调整这些顺序会改变原版复演结果。
-5. 生产入口不包含测试接口。浏览器回归专用的 [tests/entry.js](tests/entry.js) 在临时文件内接入测试代码。[tests/fixtures/routes.json](tests/fixtures/routes.json) 来自原包 tests/routes.txt，包含中途城镇归属、巨人位置与生命、结算时间和剩余船体耐久等。无画面测试省略树木碰撞，浏览器测试使用真实场景。
+5. 生产入口不包含测试接口。浏览器回归专用的 [tests/entry.js](tests/entry.js) 在临时文件内接入测试代码。[tests/fixtures/routes.json](tests/fixtures/routes.json) 保留原包 tests/routes.txt 的 V3.4 结果。[V3.5 预期](tests/fixtures/routes-v3.5.json) 由原版单文件在内存中仅替换上述 4 个数值后独立复演生成，包含中途城镇归属、巨人位置与生命、结算时间和剩余船体耐久等。无画面测试省略树木碰撞，浏览器测试使用真实场景。
 
 ## 原版对应关系
 
-- 本版基于同级原件 `RavenFord_v3.4.html`。其 SHA-256 为 `05057ef621a57c487090dcd8f350474f7561f17e1b365c677c5c400cb88b3f76`，与完整交付包内标成 V3.2 的巨人战役及其源码重建结果一致。本目录统一显示 V3.4。原始发布物保持原样。
+- 本版基于同级原件 `RavenFord_v3.4.html`。其 SHA-256 为 `05057ef621a57c487090dcd8f350474f7561f17e1b365c677c5c400cb88b3f76`，与完整交付包内标成 V3.2 的巨人战役及其源码重建结果一致。原始发布物保持原样。
+- 升级前的 [V3.4 重构版成品](dist/RavenFord_v3.4.html) 和 [V3.4 源码存档](archive/v3.4-source.zip) 供对照。存档解压到单独目录后可用 `npm ci` 和 `npm run build` 重建旧版。
 - 原 shell.html 拆成模板、四个样式文件、Three.js、模型、界面图集和 25 条音频。原 base.js 按职责拆分。原 campaign.js、player.js、overlay.js 分散到 config、combat、actor、render 和 ui。原 build.py 的拼接由 [scripts/build.mjs](scripts/build.mjs) 替代。
-- 保留原版第一关远距离接引的行为。键盘 F 根据 drilled 判断，按钮还检查 boarded。没有跳过教学时，离船后仍可能再次远距离登船。此轮只重构代码结构。
+- 保留原版第一关远距离接引的行为。键盘 F 根据 drilled 判断，按钮还检查 boarded。没有跳过教学时，离船后仍可能再次远距离登船。
 - [Three.js r171](vendor/three.r171.js) 保留原始 MIT 许可。第二关音乐 [Crusade](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100884) 由 Kevin MacLeod 创作，沿用原工程已剪辑、调音、转码的版本及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。其余音频来源见 [素材清单](assets/audio-sources.csv)。该清单取自同项目 V3.1 工程，25 个成品 MP3 均已核对一致，清单内的 SHA-256 对应原始素材。
 

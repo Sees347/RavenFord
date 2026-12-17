@@ -1,14 +1,11 @@
+import { movementYaw, followHeading } from './follow.js';
 import { walkDeck } from './navigation.js';
 import { fieldRules } from '../config/rules.js';
 import { landPoint, safe } from '../core/collision.js';
 import { keys } from '../core/controls.js';
-import { PI, clamp, distance, river } from '../core/math.js';
+import { PI, clamp, deltaAngle, distance, river } from '../core/math.js';
 import { presentation } from '../core/presentation.js';
 import { game } from '../core/state.js';
-
-function deltaAngle(v) {
-  return Math.atan2(Math.sin(v), Math.cos(v));
-}
 
 function orderPose(action, duration = 0.72) {
   const a = game.actor;
@@ -32,8 +29,9 @@ function travel(dt) {
     ? (keys.has('ShiftLeft') || keys.has('ShiftRight') ? fieldRules.run : fieldRules.walk) /
       Math.max(1, Math.hypot(side, forward))
     : 0;
-  const sn = Math.sin(a.yaw),
-    cs = Math.cos(a.yaw),
+  const basis = movementYaw(a, forward, side, dt);
+  const sn = Math.sin(basis),
+    cs = Math.cos(basis),
     k = 1 - Math.exp(-fieldRules.accel * dt);
   a.vx += ((sn * forward + cs * side) * v - a.vx) * k;
   a.vz += ((-cs * forward + sn * side) * v - a.vz) * k;
@@ -61,6 +59,7 @@ function travel(dt) {
   a.walked += step;
   if (a.speed > 0.05 && !a.lock && !a.slash)
     a.face += deltaAngle(Math.atan2(a.vx, -a.vz) - a.face) * (1 - Math.exp(-dt * fieldRules.turn));
+  followHeading(a, dt);
   a.move += (clamp(a.speed / 1.38, 0, 1) - a.move) * k;
   a.phase += (step * PI) / (0.43 + 0.13 * clamp((a.speed - 1.8) / 1.7, 0, 1));
   if (Math.floor(a.phase / PI) > a.steps) {
@@ -70,4 +69,4 @@ function travel(dt) {
   if (a.transfer && a.clock >= a.transfer.end) a.transfer = null;
 }
 
-export { deltaAngle, orderPose, travel };
+export { orderPose, travel };

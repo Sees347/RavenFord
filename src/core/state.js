@@ -28,6 +28,7 @@ function createOfficer() {
     hurt: 0,
     held: false,
     manual: 0,
+    steering: null,
     chain: 0,
     drilled: false,
     defeated: 0,

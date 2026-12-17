@@ -15,7 +15,7 @@ const initialNodes = [
   ['北哨', -5.4, -5.45, 0, 7, 1],
   ['松岭堡', 5.1, -6, 2, 17, 2],
   ['东隘', 14.7, -5.85, 0, 10, 1],
-  ['绞盘船', -16, river(-16), 2, 14, 0],
+  ['绞盘船', -16, river(-16), 2, 16, 0],
 ];
 // Stages share node IDs so a replay of the original battle remains deterministic.
 const chapterNames = ['', '初渡', '夺械', '双烽'];

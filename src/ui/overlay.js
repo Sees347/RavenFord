@@ -203,7 +203,11 @@ function drawCombatOverlay() {
     g.tag = [x, y];
     const msg = game.aim
       ? '破阵 · ' + g.hp + ' HP'
-      : giantNames[g.kind] + (g.wind ? ' ! ' : game.map ? ' ' : '巨人  ') + g.hp + '/10';
+      : giantNames[g.kind] +
+        (g.wind ? ' ! ' : game.map ? ' ' : '巨人  ') +
+        g.hp +
+        '/' +
+        combatRules.giantHP;
     plate(x, y, w, 39 * u);
     label(
       x,

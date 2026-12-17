@@ -1,6 +1,7 @@
 import { boatHeading, deckHeight } from '../actor/navigation.js';
-import { fieldRules } from '../config/rules.js';
+import { fieldRules, followRules } from '../config/rules.js';
 import { barriers, floorAt } from '../core/collision.js';
+import { viewOptions } from '../core/controls.js';
 import { PI, clamp, distance, groundHeight } from '../core/math.js';
 import { game } from '../core/state.js';
 import { Three, camera, fieldCam, mist, useCamera, world } from './context.js';
@@ -9,6 +10,7 @@ import { vessel } from './world.js';
 
 const look = new Three.Vector3(),
   eye = new Three.Vector3(),
+  focus = new Three.Vector3(),
   aimPoint = new Three.Vector3(),
   viewDir = new Three.Vector3();
 let snap = true,
@@ -41,7 +43,8 @@ function fieldCamera(dt) {
   world.fog = mist;
   aimPoint.copy(hero.root.position);
   aimPoint.y += 0.79;
-  const f = snap ? 1 : 1 - Math.exp(-dt * 23);
+  const damping = viewOptions.follow && !a.lock ? followRules.positionDamping : 23;
+  const f = snap ? 1 : 1 - Math.exp(-dt * damping);
   look.lerp(aimPoint, f);
   const c = Math.cos(a.pitch);
   viewDir.set(-Math.sin(a.yaw) * c, Math.sin(a.pitch), Math.cos(a.yaw) * c);
@@ -77,14 +80,17 @@ function suitCamera(dt) {
   const facing = Math.sin(a.yaw),
     lat = Math.cos(a.yaw);
   const tight = a.lock ? clamp((3.6 - distance(a, a.lock)) / 2, 0, 1) : 0;
-  const side = a.deck || a.lock ? 0.43 + 0.61 * tight : 0.13;
+  // 常规跟随把主角置于画面中心，锁敌后让出肩侧空间显示巨人。
+  const centered = viewOptions.follow && !a.lock;
+  const side = centered ? 0 : a.deck || a.lock ? 0.43 + 0.61 * tight : 0.13;
   a.shoulder = snap ? side : (a.shoulder || 0) + (side - (a.shoulder || 0)) * (1 - Math.exp(-dt * 8));
   const spacing = Math.min(a.shoulder, armLength * 0.42);
   eye.x += lat * spacing;
   eye.z += facing * spacing;
-  const focus = look.clone();
-  focus.x += lat * spacing * 0.5 + facing * 0.36;
-  focus.z += facing * spacing * 0.5 - lat * 0.36;
+  focus.copy(look);
+  const lead = centered ? 0 : 0.36;
+  focus.x += lat * spacing * 0.5 + facing * lead;
+  focus.z += facing * spacing * 0.5 - lat * lead;
   if (a.lock) focus.y += 0.13;
   camera.position.copy(eye);
   camera.lookAt(focus);

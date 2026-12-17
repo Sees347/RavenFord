@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle } from '../scripts/build.mjs';
 
-const fixtures = JSON.parse(await readFile(new URL('./fixtures/routes.json', import.meta.url), 'utf8'));
+const fixtures = JSON.parse(
+  await readFile(new URL('./fixtures/routes-v3.5.json', import.meta.url), 'utf8'),
+);
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || 'chrome',
   headless: true,
@@ -32,6 +34,18 @@ try {
   await p.waitForSelector('#load', { state: 'hidden' });
   console.log('Chrome/Edge', browser.version(), 'loaded offline');
   const press = (key) => p.keyboard.press(key);
+  await press('v');
+  await p.waitForFunction(() => document.getElementById('reserve').textContent.includes('自由视角'));
+  await press('v');
+  await p.waitForFunction(() => document.getElementById('reserve').textContent.includes('跟随视角'));
+  await p.evaluate(() => Object.assign(rfTest.game.actor, { x: 2, z: 6.3, yaw: 0, face: 0 }) && true);
+  await p.keyboard.down('d');
+  const follow = await p.evaluate(() => rfTest.checkFollow());
+  await p.keyboard.up('d');
+  assert.ok(follow.turn > 1.5 && Math.abs(follow.drift) < 0.015, JSON.stringify(follow));
+  assert.ok(follow.centerError < 0.03 && follow.maxOffset < 0.15, JSON.stringify(follow));
+  console.log('Pass: world direction and follow framing', follow);
+  await p.evaluate(() => rfTest.reset(1));
   const point = (id) => p.evaluate((i) => rfTest.point(i), id);
   await press('Tab');
   await p.waitForFunction(() => rfTest.game.map);
@@ -81,7 +95,7 @@ try {
   await p.mouse.click(...(await p.evaluate(() => rfTest.target())));
   assert.deepEqual(
     await p.evaluate(() => [rfTest.game.strike?.before, rfTest.game.strike?.after]),
-    [10, 5],
+    [12, 7],
   );
   await press('Escape');
   assert.ok(await p.evaluate(() => rfTest.panels.dialog));
@@ -104,7 +118,7 @@ try {
   const log = await p.evaluate((rows) => rfTest.routes(rows), fixtures);
   assert.deepEqual(log, fixtures);
   assert.deepEqual(errors, []);
-  console.log('Pass: 8 original routes with scene collisions');
+  console.log('Pass: 8 V3.5 routes with scene collisions');
 } finally {
   await browser.close();
   await unlink(file).catch((e) => {

@@ -11,10 +11,10 @@ import { deckState } from '../src/deck/state.js';
 import { presentation } from '../src/core/presentation.js';
 import { setView } from '../src/core/controls.js';
 
-const routes = JSON.parse(readFileSync(new URL('./fixtures/routes.json', import.meta.url)));
+const routes = JSON.parse(readFileSync(new URL('./fixtures/routes-v3.5.json', import.meta.url)));
 for (const row of routes) {
   const [level, strategy] = row;
-  test('原版完整复演 · 第' + level + '关 · 路线' + strategy, () =>
+  test('V3.5 完整复演 · 第' + level + '关 · 路线' + strategy, () =>
     assert.deepEqual(replay(level, strategy), row),
   );
 }
@@ -45,7 +45,7 @@ test('破阵仅一次，巨人至少还有 1 点生命', () => {
   first.hp = 4;
   breakGiant(first);
   breakGiant(second);
-  assert.deepEqual([first.hp, second.hp], [1, 10]);
+  assert.deepEqual([first.hp, second.hp], [1, 12]);
 });
 test('指挥官阵亡时仍可调兵，五秒后满血返回', () => {
   scene(1);

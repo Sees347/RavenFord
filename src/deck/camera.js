@@ -1,7 +1,6 @@
-import { deltaAngle } from '../actor/movement.js';
 import { sound } from '../audio/mixer.js';
 import { keys } from '../core/controls.js';
-import { PI, clamp, distance } from '../core/math.js';
+import { deltaAngle, PI, clamp, distance } from '../core/math.js';
 import { deckState } from './state.js';
 import { viewportHeight, viewportWidth } from '../render/context.js';
 

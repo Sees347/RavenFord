@@ -1,6 +1,7 @@
 import { canBoard, departure } from '../actor/boarding.js';
 import { PORT } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
+import { viewOptions } from '../core/controls.js';
 import { distance } from '../core/math.js';
 import { game } from '../core/state.js';
 import { canStrike, troops } from '../strategy/orders.js';
@@ -90,11 +91,10 @@ function fieldHud() {
   );
   change(
     $('reserve'),
-    a.deck
-      ? '中键锁定 · C 换敌 · F 离船'
-      : a.lock
-        ? '已锁定 · 左键攻击 · C 换敌'
-        : '左键攻击 · 中键锁敌 · 右拖转镜',
+    a.lock
+      ? '已锁定 · 左键攻击 · C 换敌'
+      : (a.deck ? 'F 离船 · 中键锁敌' : '左键攻击 · 中键锁敌') +
+          (viewOptions.follow ? ' · V 跟随视角' : ' · V 自由视角'),
   );
   const local = game.nodes
     .filter((o) => !o.off && !o.fired && o !== b && distance(a, o) < 3.25)

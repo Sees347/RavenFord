@@ -1,10 +1,9 @@
-import { deltaAngle } from '../actor/movement.js';
 import { hurtGiant, livingGiants, nearest } from './giants.js';
 import { combatRules, fieldRules } from '../config/rules.js';
 import { landPoint } from '../core/collision.js';
 import { setView } from '../core/controls.js';
 import { notify } from '../core/feedback.js';
-import { PI, clamp, distance } from '../core/math.js';
+import { deltaAngle, PI, clamp, distance } from '../core/math.js';
 import { presentation } from '../core/presentation.js';
 import { game } from '../core/state.js';
 import { start } from '../strategy/orders.js';
@@ -54,7 +53,7 @@ function swingStart() {
 
 function updatePlayer(dt) {
   const a = game.actor;
-  for (const k of ['cd', 'hurt', 'manual']) a[k] = Math.max(0, a[k] - dt);
+  for (const k of ['cd', 'hurt']) a[k] = Math.max(0, a[k] - dt);
   if (a.down) {
     a.down = Math.max(0, a.down - dt);
     if (!a.down) {

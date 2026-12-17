@@ -26,14 +26,24 @@ const fieldRules = Object.freeze({
   renderScale: 1.25,
 });
 
+// 角色移动时的水平跟随。转速以弧度/秒计，延迟以秒计。
+export const followRules = Object.freeze({
+  startDelay: 0.14,
+  manualDelay: 1.3,
+  damping: 5.5,
+  maxTurnRate: 2.8,
+  minSpeed: 0.15,
+  positionDamping: 16,
+});
+
 // Campaign parameters in world units and seconds. Limit updates to six real giants.
 const combatRules = Object.freeze({
-  giantHP: 10,
-  pace: 0.65,
+  giantHP: 12,
+  pace: 0.7,
   reach: 1.8,
   vision: 5,
   wind: 1.05,
-  period: 2,
+  period: 1.85,
   respawn: 30,
   limit: 6,
 

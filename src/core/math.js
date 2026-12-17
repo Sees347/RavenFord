@@ -20,3 +20,7 @@ const PI = Math.PI,
   TWO = 2 * PI;
 
 export { PI, TWO, clamp, distance, groundHeight, river, riverWidth };
+
+export function deltaAngle(v) {
+  return Math.atan2(Math.sin(v), Math.cos(v));
+}

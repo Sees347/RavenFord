@@ -1,7 +1,6 @@
-import { deltaAngle } from '../actor/movement.js';
 import { boatHeading, deckHeight } from '../actor/navigation.js';
 import { fieldRules, voyage } from '../config/rules.js';
-import { PI, distance, groundHeight, river, riverWidth } from '../core/math.js';
+import { deltaAngle, PI, distance, groundHeight, river, riverWidth } from '../core/math.js';
 import { game } from '../core/state.js';
 import { Three, camera, world } from './context.js';
 import { block, flat, pebble, std } from './geometry.js';

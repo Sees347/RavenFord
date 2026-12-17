@@ -12,6 +12,7 @@ import { camera, stage, viewportWidth, viewportHeight } from '../src/render/cont
 import { renderWorld } from '../src/render/frame.js';
 import { resetCamera, officerVisual, fieldCamera } from '../src/render/camera.js';
 import { updateHud } from '../src/ui/hud.js';
+import { hero } from '../src/render/knight.js';
 import { walkDeck, deckHeight } from '../src/actor/navigation.js';
 import { project } from '../src/ui/projection.js';
 import { deckState } from '../src/deck/state.js';
@@ -62,6 +63,22 @@ window.rfTest = {
   reset,
   point(id) {
     return [coords[id][2], coords[id][3] + stage.getBoundingClientRect().top];
+  },
+  checkFollow() {
+    const a = game.actor;
+    let maxOffset = 0,
+      centerError = 0;
+    resetCamera();
+    for (let i = 0; i < 105; i++) {
+      fixedFrame();
+      officerVisual(1 / 60);
+      fieldCamera(1 / 60);
+      camera.updateMatrixWorld();
+      const [x, y] = project(a.x, hero.root.position.y + 0.79, a.z);
+      centerError = Math.abs(x / viewportWidth - 0.5);
+      maxOffset = Math.max(maxOffset, centerError, Math.abs(y / viewportHeight - 0.5));
+    }
+    return { turn: a.yaw, drift: a.z - 6.3, maxOffset, centerError };
   },
   checkViews() {
     const a = game.actor;

@@ -1,11 +1,10 @@
 // 巨人的选敌、攻击、伤害及死亡处理。
 
-import { deltaAngle } from '../actor/movement.js';
 import { combatRules } from '../config/rules.js';
 import { shore } from '../core/collision.js';
 import { clearSelection, setView } from '../core/controls.js';
 import { notify } from '../core/feedback.js';
-import { clamp, distance, riverWidth } from '../core/math.js';
+import { deltaAngle, clamp, distance, riverWidth } from '../core/math.js';
 import { presentation } from '../core/presentation.js';
 import { game } from '../core/state.js';
 import { canStrike } from '../strategy/orders.js';

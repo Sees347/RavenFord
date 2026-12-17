@@ -205,7 +205,10 @@ function pause() {
 function help() {
   const easy = game.level === 1;
   const cards = [
-    ['指挥官', 'WASD 移动，Shift 奔跑，右键拖动转镜。<br>滚轮调整距离，中键锁敌，C 换敌。'],
+    [
+      '指挥官',
+      'WASD 移动，Shift 奔跑，V 切换跟随与自由视角。<br>右拖转镜，滚轮缩放，中键锁敌，C 换敌。',
+    ],
     [
       '近身攻击',
       '按住左键挥剑，每击 2 点，最多击中两个巨人。<br>红圈亮起时后退。阵亡后可指挥，5 秒后集结。',

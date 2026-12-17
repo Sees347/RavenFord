@@ -1,5 +1,6 @@
 import { interact } from '../actor/boarding.js';
 import { audioToggle, quietBattle, sound } from '../audio/mixer.js';
+import { toggleFollow } from '../actor/follow.js';
 import { selectGiant } from '../combat/player.js';
 import { clearKeys, clearSelection, keys } from '../core/controls.js';
 import { game } from '../core/state.js';
@@ -41,6 +42,9 @@ function bindKeyboard() {
       return;
     }
     switch (e.code) {
+      case 'KeyV':
+        if (!game.map) toggleFollow();
+        break;
       case 'KeyC':
         selectGiant(true);
         break;
