@@ -10,6 +10,23 @@ export function sevenRoute(level, active, reset=lv=>{resetState(lv);initField()}
   let peak=0;
   for(let i=0;i<6000 && game.mode==='play';i++){
     if(active){
+      if(level===7){
+        if(i===0){dispatch([0],8);dispatch([2],6,1,1);dispatch([1],2,1,.5)}
+        if(i===110)dispatch([0],9);
+        if(i===450)dispatch([0,1],4,1,1);
+        if(i===610)charge();
+        if(i===900)dispatch([2],3,1,.5);
+        if(i===1200)dispatch([0],4,1,1);
+        if(i===1400)dispatch([1],8,1,1);
+        if(i===1700)dispatch([2],3,1,.5);
+        if(i===2100)dispatch([0],4,1,1);
+        if(i===2300)dispatch([1,2],3,1,.5);
+        if(i===2600)charge();
+        if(i===2950){dispatch([0,4],8,1,.5);dispatch([2],3,1,.5)}
+        if(i===3100)dispatch([1,2],8,1,.5);
+        if(i===3650)dispatch([3],8,1,.5);
+        if(i===3350)dispatch([0,1,4,5],2,1,.5);
+      }else{
       if(i===0){dispatch([0],8);dispatch([1],2);}
       if(i===90 && level>=6)dispatch([0],9,1,1);
       if(i===160 && level===5)dispatch([5],6,1,1);
@@ -25,9 +42,11 @@ export function sevenRoute(level, active, reset=lv=>{resetState(lv);initField()}
       if(level===6 && i===3050)dispatch([0,1],8,1,1);
       if(level===6 && i===3450)dispatch([3],8,1,.5);
       if(i===2900)dispatch([1,2,7],3,1,1);
+      }
     }
     fixedFrame();
     peak=Math.max(peak,game.giants.filter(g=>g.hp>0).length);
   }
   return [level,game.mode,game.time.toFixed(1),game.ship.hp,game.war.wave,game.war.raids,peak];
 }
+

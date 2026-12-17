@@ -58,6 +58,10 @@ function updateMarkers() {
       el.className += inReach(p) && !(p.wave && p.team === 1) ? ' eligible' : ' dim';
     if (is) el.dataset.side = game.actor.deck && p.team === 1 ? '+10' : p.team === 1 ? '友' : '敌';
     if (game.selected.includes(p.id)) el.dataset.send = '派 ' + troops(p) + ' 人';
+    const replenishes=!is && !p.wave && p.team;
+    el.title=replenishes?p.name+' · 每秒补充 '+(.75*p.lv*(p.team===2 ? .7 : 1))+' 人 · 生产上限 '+40*p.lv:'';
+    el.classList.toggle('recruiting',!!replenishes && p.n<40*p.lv);
+    if(replenishes)el.style.setProperty('--trained',Math.floor(100*(p.credit||0))+'%');
     if (!p.wave) {
       change(
         el.firstElementChild,
@@ -65,7 +69,7 @@ function updateMarkers() {
           ? Math.floor((p.progress / combatRules.capture) * 100) + '%'
           : !is && p.team !== 1
             ? p.team
-              ? '敌'
+              ? Math.floor(p.n)
               : '中'
             : Math.floor(p.n),
       );

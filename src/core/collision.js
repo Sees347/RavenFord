@@ -53,7 +53,7 @@ function shore(x, bank) {
 
 function landPoint(x, z, bank, r = fieldRules.radius) {
   x = clamp(x, -fieldRules.edgeX, fieldRules.edgeX);
-  z = bank * clamp(bank * z, bank * shore(x, bank), fieldRules.edgeZ);
+  z = !bank ? clamp(z,-fieldRules.edgeZ,fieldRules.edgeZ) : bank * clamp(bank * z, bank * shore(x, bank), fieldRules.edgeZ);
   for (let k = 0; k < 4; k++) {
     let hit = false;
     for (const ob of barriers) {
@@ -67,7 +67,7 @@ function landPoint(x, z, bank, r = fieldRules.radius) {
       else z += (dz < 0 ? -1 : 1) * (pz + 0.0001);
     }
     x = clamp(x, -fieldRules.edgeX, fieldRules.edgeX);
-    z = bank * clamp(bank * z, bank * shore(x, bank), fieldRules.edgeZ);
+    z = !bank ? clamp(z,-fieldRules.edgeZ,fieldRules.edgeZ) : bank * clamp(bank * z, bank * shore(x, bank), fieldRules.edgeZ);
     if (!hit) break;
   }
   return {
@@ -101,7 +101,7 @@ function shoreExit(x, bank) {
 }
 
 function floorAt(x, z) {
-  let y = Math.max(0.04, groundHeight(x, z));
+  let y = groundHeight(x, z);
   for (const p of game.nodes) {
     if (p.off || p === game.ship) continue;
     const r = p.wave ? 1.29 : (p.lv === 2 ? 1.91 : 1.59) * (game.level === 1 ? 1.18 : 1);

@@ -1,5 +1,7 @@
 // 派兵起点、出兵预览与实际扣兵共用规则。船上始终至少留一名守卫。
 
+import {deploy} from './infantry.js';
+import {pathLength} from '../config/bridges.js';
 import { orderPose } from '../actor/movement.js';
 import { LANDING_RADIUS, SHIP, dispatchRatios } from '../config/levels.js';
 import { combatRules, voyage } from '../config/rules.js';
@@ -33,14 +35,9 @@ function canStrike() {
   return game.mode === 'play' && game.level > 1 && game.ship.team === 1 && !game.strike;
 }
 
-const onNorthBank = (node) => node.z < 0;
+function marchSpeed(){ return 3.2; }
 
-function marchSpeed(p, target) {
-  const across = onNorthBank(p) !== onNorthBank(target);
-  return 3.2 * (across && p.id !== SHIP && target.id !== SHIP ? 0.55 : 1);
-}
-
-function launch(p, target, team, n) {
+function launch(p, target, team, n, units) {
   game.armies.push({
     id: game.seq++,
     from: p.id,
@@ -52,6 +49,7 @@ function launch(p, target, team, n) {
     z: p.z,
     speed: marchSpeed(p, target),
   });
+  deploy(game.armies.at(-1),p,target,units);
 }
 
 export function gateDelay(targetX) {
@@ -73,7 +71,7 @@ function postPreview(post, ids) {
     first = Infinity;
   function include(p, n, speed) {
     if (!n) return;
-    const ticks = Math.max(0, ((distance(p, post) - 0.52) / speed) * 60);
+    const ticks = Math.max(0, (((p===game.ship?distance(p,post):pathLength(game.level,p,post)) - 0.52) / speed) * 60);
     const needed = Math.max(1, Math.floor(Math.max(ticks / 2, ticks - boosted)) + 1);
     first = Math.min(first, needed / 60);
     if (needed < limit) timely += n;
@@ -137,9 +135,9 @@ function dispatch(ids, id, team = 1, ratio = dispatchRatios[game.ratio]) {
     }
     if (p === game.ship) game.landed += n;
     p.rest = game.time + combatRules.priority;
-    p.n -= n;
+    const outgoing=p.units.splice(-n);
     total += n;
-    launch(p, target, team, n);
+    launch(p, target, team, n,outgoing);
     if (target.id === -1) game.unitId = game.armies.at(-1).id;
   }
   if (team === 1 && total) {

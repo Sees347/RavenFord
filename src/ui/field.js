@@ -5,7 +5,7 @@ import { canBoard, departure } from '../actor/boarding.js';
 import { PORT } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
 import { viewOptions } from '../core/controls.js';
-import { distance } from '../core/math.js';
+import { distance,river,riverWidth } from '../core/math.js';
 import { game } from '../core/state.js';
 import { canStrike, troops } from '../strategy/orders.js';
 import { nearestAlly, quickPair } from '../strategy/quick.js';
@@ -92,7 +92,7 @@ function fieldHud() {
 
   change(
     $('role'),
-    a.deck ? '甲板指挥官　·　' + b.n + ' 人' : '前线指挥官　·　' + (a.bank > 0 ? '南岸' : '北岸'),
+    a.deck ? '甲板指挥官　·　' + b.n + ' 人' : '前线指挥官　·　' + (Math.abs(a.z-river(a.x))<riverWidth(a.x)?'河床':a.bank>0?'南岸':'北岸'),
   );
   change(
     $('reserve'),

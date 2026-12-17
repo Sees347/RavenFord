@@ -23,7 +23,7 @@ for(const lv of [4,5,6,7])for(const active of [true,false]){
 }
 test('集结提前四秒预告，攻占源头取消出击',()=>{
   init();
-  game.time=10; waves();
+  for(let i=0;i<600;i++)fixedFrame();game.time=10; waves();
   assert.ok(game.war.plan);
   game.war.plan.from.team=1;
   waves();
@@ -53,7 +53,7 @@ test('反攻有余兵才能夺城',()=>{
     init();
     const t=game.nodes[0];
     launch(t,t,2,n);
-    marchRaid(game.armies[0],1/60);
+    for(let i=0;i<90 && !game.armies[0].done;i++)marchRaid(game.armies[0],1/60);
     assert.equal(t.team,n===42?1:2);
   }
 });

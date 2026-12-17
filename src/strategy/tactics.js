@@ -35,7 +35,7 @@ export function redirect(m, target) {
   m.enemy = null;
   m.auto = false;
   m.direct = true;
-  m.speed = 3.2 * (m.to !== SHIP && (m.z < 0) !== (target.z < 0) ? 0.55 : 1);
+  m.speed=3.2;
   game.redirects++;
   return true;
 }

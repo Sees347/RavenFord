@@ -1,3 +1,4 @@
+import {grow} from './infantry.js';
 import { chapters, objective } from '../config/chapters.js';
 // 先结算航行和渡口，再推进前线。船体损毁优先于交付，双目标交付优先于超时。
 
@@ -34,11 +35,7 @@ function tickStrategy(dt) {
 function advanceTimersAndGarrisons(dt) {
   game.time += dt;
   for (let k of ['skill', 'boost', 'gate']) game[k] = Math.max(0, game[k] - dt);
-  for (const p of game.towns) {
-    if (p.off || p.team !== 1) continue;
-    const cap = 40 * p.lv;
-    p.n = p.n > cap ? Math.max(cap, p.n - 2 * dt) : Math.min(cap, p.n + 0.75 * p.lv * dt);
-  }
+  for (const p of game.towns) grow(p,dt);
 }
 
 function advanceShip(dt) {

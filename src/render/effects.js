@@ -12,8 +12,8 @@ import { tutorialHold } from '../strategy/orders.js';
 import { $ } from '../ui/dom.js';
 import { change, place } from '../ui/projection.js';
 
-// Static foothills, ribbons of foam, visual-only infantry and event bursts.
-const flock = new Three.InstancedMesh(block, std(0xffffff), 1850);
+// Static foothills, ribbons of foam, individual infantry and event bursts.
+const flock = new Three.InstancedMesh(block, std(0xffffff), 20000);
 flock.frustumCulled = false;
 flock.instanceMatrix.setUsage(35048 /* GL_DYNAMIC_DRAW */);
 world.add(flock);
@@ -167,29 +167,9 @@ function marches() {
     item.label.classList.toggle('commanded', a.id === game.unitId);
     item.label.dataset.squad = a.id;
     item.yaw += deltaAngle(turn - item.yaw) * 0.36;
-    const v = item.yaw,
-      far = !game.map && distance(a, game.actor) > 12;
-    for (let j = 0; j < Math.min(far ? 2 : a.n > 20 ? 10 : a.n > 10 ? 8 : a.n > 5 ? 6 : 5, a.n); j++) {
-      const dx = ((j % 3) - 1) * 0.31,
-        dz = Math.floor(j / 3) * 0.32,
-        x = a.x + dx * Math.cos(v) + dz * Math.sin(v),
-        z = a.z + dz * Math.cos(v) - dx * Math.sin(v);
-      const riverbound = Math.abs(z - river(x)) < riverWidth(x);
-      if (riverbound) {
-        base.position.set(x, 0.049, z);
-        base.rotation.y = v;
-        base.scale.setScalar(1);
-        base.updateMatrix();
-        part(0, 0, 0, 0.34, 0.064, 0.42, 0x985e35);
-      }
-      soldier(
-        x,
-        Math.max(0.085, groundHeight(x, z)),
-        z,
-        v,
-        a.team,
-        Math.sin(game.time * (a.enemy ? 9 : 16) + j),
-      );
+    for(const u of a.units){
+      const y=u.span?.cross ? .47 : Math.max(.08,groundHeight(u.x,u.z));
+      soldier(u.x,y,u.z,u.yaw,a.team,u.moving?Math.sin(u.phase):0);
     }
     if (game.map) place(item.label, a.x, 1.69, a.z);
   }

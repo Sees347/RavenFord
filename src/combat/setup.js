@@ -1,3 +1,4 @@
+import {roster} from '../strategy/infantry.js';
 import {linksFor} from '../config/maps.js';
 import { chapters } from '../config/chapters.js';
 // 战役特有的初始状态与巨人生成规则。
@@ -44,6 +45,8 @@ function initCampaign() {
     cool: 0,
     threat: 0,
   });
+  game.soldierSeq=0;
+  for(const p of game.nodes)if(!p.off)roster(p);
   if (game.level === 1) {
     a.yaw = a.face = 1.29;
     summon(null, 0, -14.7, 3.04);

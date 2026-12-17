@@ -47,8 +47,7 @@ function expansion() {
       clamp(Math.floor(p.n * combatRules.ratio), combatRules.minimum, combatRules.maximum),
     );
     if (n < combatRules.minimum) continue;
-    p.n -= n;
-    launch(p, target, 1, n);
+    launch(p, target, 1, n,p.units.splice(-n));
     game.armies.at(-1).auto = true;
     game.autoCount++;
     game.arrows.push({

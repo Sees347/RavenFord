@@ -59,3 +59,12 @@ body:not(.field) #warClock:not([hidden]) ~ #companies {left:55%}
   max-height:78vh;width:min(96vw,max(42rem,308px));overflow:auto}
 #chapters button {white-space:nowrap}
 #chapters button[aria-pressed=true] {box-shadow:inset .35rem 0 #e8c16c}
+
+.pin.recruiting span::after {
+ content: ''; position:absolute; left:5%; right:5%; bottom:1px; height:2px;
+ background:linear-gradient(90deg,#ffc474 var(--trained),#251a1788 var(--trained));
+ pointer-events:none;
+}
+.pin.tm1.recruiting span::after {
+ background:linear-gradient(90deg,#8fe5ff var(--trained),#132c4388 var(--trained));
+}

@@ -4,7 +4,7 @@ import { combatRules } from '../config/rules.js';
 import { shore } from '../core/collision.js';
 import { clearSelection, setView } from '../core/controls.js';
 import { notify } from '../core/feedback.js';
-import { deltaAngle, clamp, distance, riverWidth } from '../core/math.js';
+import { deltaAngle, clamp, distance, river, riverWidth } from '../core/math.js';
 import { presentation } from '../core/presentation.js';
 import { game } from '../core/state.js';
 import { canStrike } from '../strategy/orders.js';
@@ -81,7 +81,7 @@ function giantGoal(g) {
     blue = game.towns.filter((p) => p.team === 1);
   const unit = nearest(
     g,
-    game.armies.filter((t) => t.team === 1 && t.n > 0 && !t.done),
+    game.armies.filter(t=>t.team===1&&!t.done).flatMap(t=>t.units),
     combatRules.vision,
   );
   const heroTarget = !a.down && !a.transfer && distance(a, g) < combatRules.vision ? a : null;
@@ -119,6 +119,16 @@ function hitBlue(g, p) {
     return;
   }
   if (p.team !== 1 || p.done) return;
+  if(p.uid){
+    const m=game.armies.find(m=>m.units.includes(p));
+    if(!m)return;
+    const victims=m.units.filter(u=>distance(g,u)<=g.radius+.28).sort((u,v)=>distance(u,p)-distance(v,p)).slice(0,combatRules.garrisonHit);
+    for(const u of victims)u.hp=0;
+    m.units=m.units.filter(u=>u.hp);
+    if(!m.n)m.done=true;
+    if(victims.length)textHit(p,'−'+victims.length,'#ff9870',1.13);
+    return;
+  }
   if (p === b || p.max) {
     p.threat = game.time + 3.4;
     if (p.n >= 1) {
@@ -173,7 +183,7 @@ function updateGiant(g, dt) {
   }
   const a = game.actor,
     b = game.ship;
-  if (g.think <= 0 || g.focus?.done || (g.focus === a && a.down)) {
+  if (g.think <= 0 || g.focus?.done || (g.focus?.uid && !g.focus.hp) || (g.focus === a && a.down)) {
     g.focus = giantGoal(g);
     g.think = 0.31;
   }
@@ -206,10 +216,6 @@ function updateGiant(g, dt) {
   let nx = g.x + Math.sin(ang) * speed,
     nz = g.z - Math.cos(ang) * speed;
   // Avoid a settlement centre while preserving crossings for offensive giants.
-  if (g.kind === 2 && t === b) {
-    nx = g.x + clamp(b.x - g.x, -speed, speed);
-    nz = g.z + clamp(shore(nx, g.bank) - g.z, -speed, speed);
-  }
   if (
     g.kind === 1 &&
     t?.max &&
@@ -224,6 +230,7 @@ function updateGiant(g, dt) {
     if (Math.hypot(nx - h.x, nz - h.z) < 1.62)
       nx = h.x + Math.sign(g.x - h.x || 1) * Math.sqrt(Math.max(0, 1.62 ** 2 - (nz - h.z) ** 2));
   }
+  g.bank=nz>=river(nx)?1:-1;
   g.x = nx;
   g.z = nz;
   g.moving = true;

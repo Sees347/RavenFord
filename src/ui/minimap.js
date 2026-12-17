@@ -1,3 +1,4 @@
+import {crossings,end,via,side} from '../config/bridges.js';
 import { livingGiants } from '../combat/giants.js';
 import { PORT } from '../config/levels.js';
 import { PI, TWO, river, riverWidth } from '../core/math.js';
@@ -19,7 +20,7 @@ function renderChart(a, b) {
   for(const town of game.towns) for(const id of town.links){
     if(id<=town.id)continue;
     const dest=game.nodes[id];
-    ctx.moveTo(X(town.x),Y(town.z));ctx.lineTo(X(dest.x),Y(dest.z));
+    ctx.moveTo(X(town.x),Y(town.z));for(const q of via(game.level,town,dest))ctx.lineTo(X(q.x),Y(q.z));
   }
   ctx.stroke();
   ctx.beginPath();
@@ -33,13 +34,17 @@ function renderChart(a, b) {
   ctx.fill();
   ctx.strokeStyle = '#80bdbe';
   ctx.stroke();
+  for(const x of crossings(game.level)){
+    ctx.fillStyle='#f3cb87';
+    ctx.fillRect(X(x)-5,Y(end(x,-1).z),10,20*(riverWidth(x)+.72));
+  }
   if (game.level > 1) {
     ctx.fillStyle = game.gate ? '#ff9863' : '#eabb6c';
     ctx.fillRect(218, 72, 4, 53);
   }
   for (const m of game.armies) {
     ctx.fillStyle = tokens[m.team];
-    ctx.fillRect(X(m.x) - 2, Y(m.z) - 2, 5, 5);
+    for(const u of m.units)ctx.fillRect(X(u.x)-1,Y(u.z)-1,3,3);
   }
   for (const p of game.nodes) {
     if (p.off || p.fired) continue;

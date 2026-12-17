@@ -60,7 +60,7 @@ function defend(site, dt) {
 }
 
 function occupy(town, dt) {
-  if (!town.occupying || nearest(town, livingGiants(), 2.5)) {
+  if (town.n || !town.occupying || nearest(town, livingGiants(), 2.5)) {
     town.progress = 0;
     return;
   }

@@ -23,7 +23,7 @@ import { switchView } from './view.js';
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
 const tabs = [...document.querySelectorAll('.chapters button')];
 
-const starsKey='ravenford.seven.v41.stars';
+const starsKey='ravenford.seven.v42.stars';
 let best={};
 try { const data=JSON.parse(localStorage.getItem(starsKey)); if(data && typeof data==='object') best=data; } catch {}
 function refreshStars(){
@@ -255,6 +255,7 @@ function help() {
       '东西渡口',
       '船经过时，西渡援船 16 人，东渡援港 24 人。<br>若为红方控制，则出现截击或守卫巨人。',
     ]);
+    cards.unshift(['桥梁与河床','指挥官和巨人能直接走过河床。步兵自动绕桥，登船时先到船旁岸边。<br>旗名下的细条显示补兵进度。红方以同级蓝旗 70% 的速度补兵并自动出击。']);
   if(game.war) cards.unshift(
     ['本关交付',chapters[game.level].brief+'<br>抵港后仍须同时控制船与港。'],
     ['敌营反攻','红线提前 4 秒标出反攻目标。拖兵到路上拦截。<br>占领发兵营地可取消集结，减缓巨人增援。']);
@@ -300,7 +301,7 @@ function result() {
         '',
         '下一关按 H 远程落闸。夺船后可以登陆，也可按 G 破阵。',
         '下一关争夺两座渡口，船经过时，守方将派出援军。',
-        '下一关敌营开始反攻。赤岩堡集结时，可在西境堡前插旗截援。',
+        '下一关敌营开始集结反攻。赤岩堡集结时，可在西境堡前插旗截援。',
         '下一关北哨已归我方，趁敌军集结抢下松岭堡。',
         '下一关尽早抢渡。若两渡都错过，可改攻赤岩堡。',
         '终局要守石桥镇，还要拿下一座北岸堡。第 32 秒后增援加快。',

@@ -1,56 +1,57 @@
-import { hurtGiant, livingGiants, nearest } from './giants.js';
-import { SHIP } from '../config/levels.js';
-import { combatRules } from '../config/rules.js';
-import { clamp, distance } from '../core/math.js';
-import { game } from '../core/state.js';
-import { patrolTarget } from '../strategy/tactics.js';
-import { arrive } from '../strategy/arrival.js';
+import {hurtGiant,livingGiants,nearest} from './giants.js';
+import {combatRules as rules} from '../config/rules.js';
+import {distance,river,riverWidth} from '../core/math.js';
+import {game} from '../core/state.js';
+import {patrolTarget} from '../strategy/tactics.js';
+import {arrive} from '../strategy/arrival.js';
+import {walk,centre,roster} from '../strategy/infantry.js';
 
-function updateSquad(m, dt) {
-  if (m.done) return;
-  let t = m.flag || game.nodes[m.to],
-    d = distance(m, t);
-  const old = m.enemy;
-  let g =
-    old?.hp && distance(m, old) < combatRules.search + 0.5
-      ? old
-      : nearest(m, livingGiants(), combatRules.search);
-  if (m.flag) {
-    g = patrolTarget(m, game.giants);
-    t = m.flag;
-  } else if (m.direct) {
-    // A move order bypasses distractions en route. Engage defenders inside the capture zone.
-    g = d < combatRules.search && !t.wave && t !== game.ship && t.team !== 1
-      ? nearest(t, livingGiants(), 2.5) : null;
-  }
-  if (m.to === SHIP && d < 2.2) g = null;
-  m.enemy = g;
-  m.cool = Math.max(0, (m.cool || 0) - dt);
-  if (g) {
-    const r = distance(m, g);
-    if (r <= combatRules.range + 0.02) {
-      if (!m.cool) {
-        hurtGiant(g, clamp(Math.floor(m.n / combatRules.per), 1, combatRules.cap), m);
-        m.cool = combatRules.volley;
-      }
-      return;
+export function updateSquad(m,dt){
+ if(m.done)return;
+ const patrol=m.flag?patrolTarget(m,game.giants):null;
+ const t=m.flag||game.nodes[m.to],giants=livingGiants();
+ const guard=!m.flag && t!==game.ship && !t.wave && t.team!==1?nearest(t,giants,2.5):null;
+ m.enemy=null;m.cool=Math.max(0,(m.cool||0)-dt);
+ const ready=[];
+ for(const u of m.units){
+  u.cool=Math.max(0,u.cool-dt);
+  let g=m.flag?patrol:m.direct?(distance(u,t)<rules.search?guard:null):nearest(u,giants,rules.search);
+  if(t===game.ship && Math.abs(t.x-u.x)<2.8 || !g?.hp)g=null;
+  if(g && !m.hunt && Math.abs(g.z-river(g.x))<riverWidth(g.x)-1.3)g=null;
+  u.aim=g;
+  if(g){
+   m.enemy=g;
+   if(distance(u,g)<=rules.range+.02){
+    u.moving=false;u.yaw=Math.atan2(u.x-g.x,u.z-g.z);
+    if(!u.cool){
+     // Each infantry hit contributes a fifth of a full giant damage point.
+     g.pressure=(g.pressure||0)+1;
+     if(g.pressure>=rules.per || (m.n<rules.per && u===m.units[0])){
+      hurtGiant(g,1,u);g.pressure=0;
+     }
+     u.cool=rules.volley;
     }
-  } else if (m.flag) {
-    if (distance(m, t) <= 0.1) return;
-  } else if (d < 0.58) {
-    if (t === game.ship || t.wave || t.team === m.team) {
-      arrive(t, m);
-      m.done = true;
-      return;
-    }
-    t.occupying = true;
-    return;
+    continue;
+   }
   }
-  const q = g || t,
-    ds = Math.min(distance(m, q), dt * m.speed * (game.boost > 0 ? 2 : 1)),
-    r = distance(m, q) || 1;
-  m.x += ((q.x - m.x) * ds) / r;
-  m.z += ((q.z - m.z) * ds) / r;
+  if(walk(u,g||t,dt*m.speed*(game.boost>0?2:1),!!m.flag&&!g)&&!g)ready.push(u);
+ }
+ centre(m);
+ if(m.flag||!ready.length)return;
+ if(t===game.ship||t.wave||t.team===m.team){
+  if(ready.length===m.n){arrive(t,m);m.done=true}
+  else if(!t.wave){
+   m.units=m.units.filter(u=>!ready.includes(u));
+   const arrived={team:m.team};roster(arrived,ready);
+   arrive(t,arrived);centre(m);
+  }
+  return;
+ }
+ if(t.team===2 && t.n){
+  const fallen=m.units.filter(u=>distance(u,t)<.6).slice(0,t.n);
+  t.n-=fallen.length;
+  for(const u of fallen)u.hp=0;
+  m.units=m.units.filter(u=>u.hp);centre(m);
+ }
+ if(!m.done && !t.n && m.units.some(u=>distance(u,t)<.6))t.occupying=true;
 }
-
-export { updateSquad };

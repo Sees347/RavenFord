@@ -48,11 +48,12 @@ function travel(dt) {
   let step = 0;
   if (a.deck) step = walkDeck(a, dx, dz);
   else if (Math.abs(dx) + Math.abs(dz) > 0.00001) {
-    const q = landPoint(a.x + dx, a.z + dz, a.bank);
+    const q = landPoint(a.x + dx, a.z + dz, 0);
     if (safe(q) && distance(a, q) < 0.14) {
       step = distance(a, q);
       a.x = q.x;
       a.z = q.z;
+      a.bank = a.z >= river(a.x) ? 1 : -1;
     }
   }
   a.speed = step / dt;

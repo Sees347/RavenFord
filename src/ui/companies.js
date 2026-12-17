@@ -1,3 +1,4 @@
+import {route} from '../strategy/infantry.js';
 import { warClock } from './war.js';
 import { clearSelection } from '../core/controls.js';
 import { game } from '../core/state.js';
@@ -123,7 +124,8 @@ export function paintCommand(c) {
   }
   zone(m.flag && !m.hunt ? m.flag : m,combatRules.search,'#4cbafa25','#b5ebffdf');
   zone(m,.72,'#11578155','#ffea99');
-  c.beginPath(); c.moveTo(x,y); c.lineTo(tx,ty);
+  c.beginPath(); c.moveTo(x,y);
+    for(const q of route(m,t)){const pt=project(q.x,.4,q.z);c.lineTo(pt[0],pt[1])}
   c.lineWidth=5*u; c.strokeStyle='#0d2e48aa'; c.stroke();
   c.setLineDash([8*u,6*u]); c.lineDashOffset=-game.time*24;
   c.lineWidth=2.6*u;c.strokeStyle='#fff1ad';c.stroke();

@@ -1,3 +1,4 @@
+import {transfer} from './infantry.js';
 import { leave } from '../actor/boarding.js';
 import { DECK_BONUS } from '../config/rules.js';
 import { notify } from '../core/feedback.js';
@@ -8,12 +9,12 @@ import { launch } from './orders.js';
 function arrive(p, a) {
   // A late detachment keeps marching to the same objective, but cannot flip the wave.
   if (p.fired || (p.wave && p.team === a.team)) {
-    launch(p, game.nodes[p.to], a.team, a.n);
+    launch(p, game.nodes[p.to], a.team, a.n,a.units);
     if (a.team === 1) notify('部队继续前往' + game.nodes[p.to].name);
     return;
   }
   if (p.team === a.team) {
-    p.n += a.n;
+    transfer(p,a);
     if (a.team === 1) presentation.sound('join');
     return;
   }
@@ -32,14 +33,16 @@ function arrive(p, a) {
   const count = a.n;
   if (!count) return;
   if (game.actor) presentation.flashAt(p, a.team);
-  p.n -= count;
-  if (p.n >= 0) {
+  const defenders=p.n;
+  p.n-=count;
+  if (defenders>=count) {
+    if(a.units)a.n=0;
     presentation.sound('hit');
     return;
   }
   const old = p.team;
   p.team = a.team;
-  p.n = Math.max(1, Math.round(-p.n));
+  if(a.units){a.n=count-defenders;transfer(p,a)}else p.n=count-defenders;
   game.selected = game.selected.filter((i) => i !== p.id);
   if (p === game.ship) {
     game.changes++;

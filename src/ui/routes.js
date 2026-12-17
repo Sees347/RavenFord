@@ -1,3 +1,4 @@
+import {route} from '../strategy/infantry.js';
 import { drawThreat } from './war.js';
 import { paintCommand } from './companies.js';
 import { destination } from '../strategy/tactics.js';
@@ -113,11 +114,12 @@ function drawRoutes() {
   }
   for (let a of game.armies) {
     if (a.raid || a.id === game.unitId) continue;
-    let t = destination(a),
-      p = project(a.x, 0.34, a.z),
-      q = project(t.x, 0.4, t.z);
-    if (Math.max(Math.abs(p[2]), Math.abs(q[2])) <= 1)
-      arrow(p[0], p[1], q[0], q[1], tokens[a.team], true);
+    let p=project(a.x,.4,a.z);
+    for(const v of route(a,destination(a))){
+      const q=project(v.x,.4,v.z);
+      arrow(p[0],p[1],q[0],q[1],tokens[a.team],true);
+      p=q;
+    }
   }
   if (pointer.drag?.moved) {
     for (let i of game.selected) {

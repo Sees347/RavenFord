@@ -1,3 +1,4 @@
+import {crossings,end,via,side} from '../config/bridges.js';
 import {roads} from '../config/levels.js';
 import {game} from '../core/state.js';
 import {maps,linksFor} from '../config/maps.js';
@@ -110,6 +111,11 @@ function surface(terrain, easy) {
     ctx.restore();
   }
   function path(a, b) {
+    const start=game.nodes[a],target=game.nodes[b];
+    if(side(start)!==side(target)){
+      const pts=[[start.x,start.z],...via(game.level,start,target).map(q=>[q.x,q.z])];
+      line(pts,'#6c613b66',1.17);line(pts,'#ddc18c',1.07);line(pts,map?.road??'#f2d298',.8);return;
+    }
     let A = layout[a],
       B = layout[b],
       pts = [];
@@ -238,7 +244,7 @@ function surface(terrain, easy) {
     // Small wooded groves beyond the roads. Keep the approach to each node clear.
     for(let k=0;k<110;k++){
       const x=rand(-18,18),z=pick([-1,1])*rand(3.2,8.8);
-      if(Math.abs(z-river(x))<riverWidth(x)+1 || Math.abs(x)<2 ||
+      if(crossings(game.level).some(b=>Math.abs(x-b)<1.3 && Math.abs(z-river(x))<4.1) || Math.abs(z-river(x))<riverWidth(x)+1 || Math.abs(x)<2 ||
         game.nodes.some(p=>Math.hypot(p.x-x,p.z-z)<(p.wave?2.25:3.2)) ||
         Math.hypot(x+17.46,z-3.79)<1.7)continue;
       const y=groundHeight(x,z),h=rand(.45,1.18),r=h*.32;

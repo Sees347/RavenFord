@@ -1,3 +1,4 @@
+import {route} from '../strategy/infantry.js';
 import { game } from '../core/state.js';
 import { chapters, mission } from '../config/chapters.js';
 import { enemyBases } from '../strategy/counter.js';
@@ -25,7 +26,7 @@ export function warClock(){
 }
 export function drawThreat(c){
   const w=game.war;
-  if(!w)return;
+  if(!w && !game.armies.some(m=>m.raid))return;
   const u=Math.min(1.4,viewportWidth/1440);
   c.save();
   const bases=enemyBases();
@@ -39,9 +40,11 @@ export function drawThreat(c){
     c.stroke();
   }
   const plans=game.armies.filter(m=>m.raid).map(m=>({from:m,to:game.nodes[m.to]}));
-  if(w.plan)plans.push(w.plan);
+  if(w?.plan)plans.push(w.plan);
   for(const {from,to} of plans){
-    const [x,y]=project(from.x,.45,from.z), [a,b]=project(to.x,.45,to.z);
+    let [x,y]=project(from.x,.45,from.z);
+    for(const q of route(from,to)){
+    const [a,b]=project(q.x,.45,q.z);
     c.save();
     c.translate(x,y);c.rotate(Math.atan2(b-y,a-x));
     const len=Math.hypot(a-x,b-y);
@@ -55,6 +58,9 @@ export function drawThreat(c){
       c.beginPath();c.moveTo(i,0);c.lineTo(i-9*u,6*u);c.lineTo(i-9*u,-6*u);c.fill();
     }
     c.restore();
+    x=a;y=b;
+    }
+    const [a,b]=project(to.x,.45,to.z);
     c.beginPath();
     c.ellipse(a,b,(32+4*Math.sin(game.time*7))*u,22*u,0,0,Math.PI*2);
     c.lineWidth=3*u;c.strokeStyle='#ff623d';c.stroke();

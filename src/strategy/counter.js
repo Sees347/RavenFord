@@ -1,3 +1,4 @@
+import {walk,centre,skirmish} from './infantry.js';
 import { game } from '../core/state.js';
 import { distance } from '../core/math.js';
 import { notify } from '../core/feedback.js';
@@ -5,7 +6,7 @@ import { chapters } from '../config/chapters.js';
 import { summon } from '../combat/setup.js';
 import { launch } from './orders.js';
 import { arrive } from './arrival.js';
-import { deckState } from '../deck/state.js';
+
 
 export function enemyBases() {
   return (chapters[game.level].bases || []).map(i=>game.nodes[i]).filter(t=>t.team===2);
@@ -13,6 +14,7 @@ export function enemyBases() {
 
 export function beginWaves() {
   const c=chapters[game.level];
+  game.nextSortie=game.level===1?32:12;
   if (!c.raid) return;
   game.war={ nextGiant:c.giant, nextRaid:c.raid, wave:0, raids:0, stopped:0, blocked:0, plan:null };
 }
@@ -20,17 +22,28 @@ export function beginWaves() {
 // Consider recently lost and lightly guarded targets, distance and this chapter's priority.
 function planRaid(bases,c) {
   let best=null;
-  for (const from of bases) for (const to of [...game.towns,game.ship]) {
+  for (const from of bases.filter(p=>p.n>=3)) for (const to of [...game.towns,game.ship]) {
     if (to.team!==1 || game.armies.some(m=>m.raid && m.to===to.id)) continue;
     const rank=c.priority.indexOf(to.id);
     const score=(rank<0?0:16-rank*2.2)+(c.bases.includes(to.id)?9:0)
       -distance(from,to)*.5-Math.min(35,to.n)*.39+(to.threat>game.time?4:0);
-    if (!best || score>best.score) best={from,to,score,n:c.force+(game.time>=35?3:0)};
+    if (!best || score>best.score) best={from,to,score,n:Math.min(from.n,c.force+(game.time>=35?3:0))};
   }
   return best;
 }
 export function waves() {
   const w=game.war;
+  if(game.time>=game.nextSortie){
+    game.nextSortie+=6;
+    for(const p of game.towns){
+      if(p.team!==2 || p.n<(game.level===1?9:game.level<=3?7:6) || p===w?.plan?.from || chapters[game.level].bases?.includes(p.id))continue;
+      const target=[...game.towns,game.ship].filter(q=>q.team===1).sort((a,b)=>distance(p,a)-distance(p,b))[0];
+      if(!target)continue;
+      const n=Math.min(game.level===1?9:game.level<=3?4:9,Math.floor(p.n*.8));
+      launch(p,target,2,n,p.units.splice(-n));
+      Object.assign(game.armies.at(-1),{raid:true,speed:2.15});
+    }
+  }
   if (!w) return;
   const c=chapters[game.level], bases=enemyBases(), now=game.time;
   const pace=game.level===7 && now>=32 ? .78 : 1;
@@ -65,7 +78,9 @@ export function waves() {
   }
   if (w.plan && now>=w.nextRaid) {
     const {from,to,n}=w.plan;
-    launch(from,to,2,n);
+    const size=Math.min(n,from.n);
+    if(!size){w.plan=null;w.nextRaid=now+4;return}
+    launch(from,to,2,size,from.units.splice(-size));
     const m=game.armies.at(-1);
     m.raid=true;
     m.speed=2.15;
@@ -76,37 +91,29 @@ export function waves() {
 }
 
 // Red columns do not use blue capture progress or auto-target their own giants.
+
 export function marchRaid(m,dt) {
-  const t=game.nodes[m.to];
-  if(t.team!==1){ m.done=true; return; }
-  const d=distance(m,t);
-  const defender=game.armies.find(a=>a.team===1 && !a.done && a.n>0 && distance(m,a)<1.05);
-  if (defender) {
-    const losses=Math.min(m.n,defender.n);
-    m.n-=losses; defender.n-=losses;
-    if(!defender.n) defender.done=true;
-    game.fx.push({x:m.x,z:m.z,height:1.4,msg:'截援 −'+losses,color:'#ffe2a0',life:1});
-    if(!m.n){m.done=true;game.war.stopped++;return;}
-  }
-  if(d<.55) {
-    m.done=true;
-    if(t===game.ship) {
-      arrive(t,m);
-      if(!deckState.duel) notify('敌军登船 · '+m.n+' 人','raid');
-    } else {
-      t.threat=game.time+3;
-      if(m.n>t.n) {
-        t.occupying=false;t.team=2;t.n=0;t.hp=t.max;t.progress=0;t.revive=game.time+15;
-        game.selected=game.selected.filter(i=>i!==t.id);
-        notify(t.name+' 被反攻夺回','loss');
-      } else {
-        t.n-=m.n;
-        game.war.stopped++;
-        notify(t.name+' 守住反攻 · 折损 '+m.n+' 人','join');
-      }
-    }
-    return;
-  }
-  const step=Math.min(1,dt*m.speed/d);
-  m.x+=(t.x-m.x)*step;m.z+=(t.z-m.z)*step;
+ if(m.done)return;
+ const t=game.nodes[m.to];
+ skirmish(m);
+ if(m.done)return;
+ let ready=0;
+ for(const u of m.units)if(walk(u,t,dt*m.speed))ready++;
+ centre(m);
+ if(ready!==m.n)return;
+ m.done=true;
+ if(t===game.ship || t.team===2){arrive(t,m);return}
+ const before=m.n;
+ t.threat=game.time+3;
+ arrive(t,m);
+ if(t.team===2){
+   t.occupying=false;t.hp=t.max;t.progress=0;t.revive=game.time+15;
+   notify(t.name+' 被反攻夺回','loss');
+ }else{
+   if(game.war)game.war.stopped++;
+   notify(t.name+' 守住反攻 · 折损 '+before+' 人','join');
+ }
 }
+
+
+

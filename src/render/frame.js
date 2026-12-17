@@ -7,12 +7,19 @@ import { camera, over, renderer, useCamera, world } from './context.js';
 import { effects, marches } from './effects.js';
 import { drawGiants } from './giants.js';
 import { tokens } from './models.js';
-import { hunter, posts, shutter, teamMat, towns, vessel, village, waterFlow } from './world.js';
+import { landscapes, hunter, posts, shutter, teamMat, towns, vessel, village, waterFlow } from './world.js';
 import { updateMarkers } from '../ui/markers.js';
 import { drawCombatOverlay } from '../ui/overlay.js';
 
 function renderWorld(t, dt = 0) {
   const b = game.ship;
+  for(const span of landscapes[game.level-1].spans){
+    const boat=Math.abs(span.x-b.x);
+    const patrol=game.patrol==null?Infinity:Math.abs(span.x-game.patrol)+.55;
+    const hero=game.map || Math.abs(game.actor.z-river(span.x))>2.9?Infinity:Math.abs(game.actor.x-span.x)+1.05;
+    const alpha=Math.min(1,Math.max(.22,Math.min(boat,patrol,hero)-1.38));
+    for(const material of span.materials){material.opacity=alpha;material.depthWrite=alpha===1;}
+  }
   world.userData.dashed.visible = game.map;
   officerVisual(dt);
   if (!game.map) fieldCamera(dt);

@@ -1,3 +1,4 @@
+import {crossings,end} from '../config/bridges.js';
 import {maps} from '../config/maps.js';
 import { PORT, SHIP } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
@@ -237,7 +238,32 @@ function setLandscape() {
     id = game.level-1;
   if (!landscapes[id]) {
     let g = group();
+    const spans=[];
+    for(const x of crossings(game.level)){
+      const half=end(x,1).z-river(x),span=group(g,x,0,river(x));
+      const n=Math.ceil(half*6);
+      const timber=std(0xb27b46);
+      box(span,wood,0,.28,0,1.68,.21,2*half);
+      for(let i=0;i<n;i++)box(span,i%3?oak:timber,0,.414,(i+.5)*2*half/n-half,1.64,.105,2*half/n-.022);
+      for(const s of [-1,1]){
+        box(span,wood,s*.81,.68,0,.085,.105,2*half);
+        for(const k of [-1,0,1]){
+          box(span,wood,s*.81,.38,k*(half-.1),.16,.92,.16);
+          box(span,gold,s*.81,.85,k*(half-.1),.19,.1,.19);
+        }
+      }
+      // Each bridge has its own materials for a local cutaway above passing boats.
+      const mats=new Map();
+      for(const mesh of span.children){
+        if(!mats.has(mesh.material)){
+          const m=mesh.material.clone();m.transparent=true;mats.set(mesh.material,m);
+        }
+        mesh.material=mats.get(mesh.material);
+      }
+      spans.push({x,materials:[...mats.values()]});
+    }
     landscapes[id] = {
+      spans,
       g,
       flow: surface(g, easy),
       stems:stemBatch,
