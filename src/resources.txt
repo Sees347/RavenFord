@@ -1,0 +1,1 @@
+const MUSIC="__INLINE_1__",ASSET="__INLINE_0__";
