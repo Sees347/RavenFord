@@ -1,3 +1,4 @@
+import { chapters, objective } from '../config/chapters.js';
 // 先结算航行和渡口，再推进前线。船体损毁优先于交付，双目标交付优先于超时。
 
 import { updateFront } from '../combat/front.js';
@@ -44,7 +45,7 @@ function advanceShip(dt) {
   const ship = game.ship,
     port = game.nodes[PORT];
   if (!game.arrived) {
-    game.speed = game.level === 1 ? (ship.team === 1 && port.team === 1 ? 3 : 1) : voyage.speed;
+    game.speed = game.level === 1 ? (ship.team === 1 && port.team === 1 ? 3 : 1) : chapters[game.level].speed ?? voyage.speed;
     let nx = game.actor && tutorialHold() ? ship.x : ship.x + dt * game.speed;
     if (game.gate > 0 && ship.x < 0 && nx >= voyage.gateX) {
       nx = Math.max(ship.x, voyage.gateX);
@@ -55,7 +56,7 @@ function advanceShip(dt) {
     }
     ship.x = Math.min(voyage.portX, nx);
     ship.z = river(ship.x);
-    if (game.level === 3) callReserves();
+    if (game.nodes.length > 9) callReserves();
     if (ship.x >= voyage.portX) {
       game.arrived = true;
       notify('到达港口！' + voyage.deliverySeconds + ' 秒内同时控制港口和船', 'arrival');
@@ -108,9 +109,9 @@ function checkOutcome() {
     finish(false, '绞盘船耐久耗尽，器械未能抵港');
     return;
   }
-  if (game.arrived && ship.team === 1 && port.team === 1) finish(true, '绞盘船已安全交付蓝湾港');
+  if (game.arrived && ship.team === 1 && port.team === 1 && !objective(game)) finish(true, '绞盘船已安全交付蓝湾港');
   else if (game.delivery <= 0)
-    finish(false, ship.team !== 1 ? '期限已到，绞盘船仍在敌方手中' : '未能在卸货前夺下蓝湾港');
+    finish(false, ship.team !== 1 ? '期限已到，绞盘船仍在敌方手中' : port.team !== 1 ? '未能在卸货前夺下蓝湾港' : '交付超时 · 还需' + objective(game));
   else if (
     !game.towns.some(canDispatch) &&
     !game.armies.some((a) => a.team === 1) &&

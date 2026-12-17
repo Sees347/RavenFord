@@ -1,3 +1,4 @@
+import {sevenRoute} from './seven.js';
 // Only the browser test bundle imports this entry point.
 import '../src/main.js';
 import { game } from '../src/core/state.js';
@@ -61,6 +62,7 @@ window.rfTest = {
   get duel() {
     return deckState.duel;
   },
+  seven(lv,active=true){return sevenRoute(lv,active,reset);},
   runFrames,
   checkCamera,
   reset,

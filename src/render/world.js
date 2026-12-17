@@ -245,7 +245,7 @@ function setLandscape() {
   waterFlow = landscapes[id].flow;
   forts.visible = locks.visible = !easy;
   vessel.scale.setScalar(1);
-  posts.forEach((o) => (o.root.visible = game.level === 3));
+  posts.forEach((o) => (o.root.visible = game.nodes.length > 9));
   shutter.position.y = 0.13;
   shadows(landscapes[id].g);
   shadows(forts);

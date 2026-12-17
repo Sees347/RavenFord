@@ -1,3 +1,4 @@
+import { chapters } from '../config/chapters.js';
 // 初始据点和相邻关系。0–7 为城镇，8 为绞盘船，9 和 10 是双烽的渡口。
 
 import { river } from '../core/math.js';
@@ -18,7 +19,7 @@ const initialNodes = [
   ['绞盘船', -16, river(-16), 2, 16, 0],
 ];
 // Stages share node IDs so a replay of the original battle remains deterministic.
-const chapterNames = ['', '初渡', '夺械', '双烽'];
+const chapterNames = chapters.map(c=>c?.name || '');
 const roads = [
   [1, 4],
   [0, 2, 5],
@@ -57,7 +58,14 @@ export function createNodes(level) {
     nodes[PORT].n = 14;
     nodes[SHIP].n = 9;
   }
-  if (level === 3) {
+  const c=chapters[level];
+  if (c.start) {
+    [nodes[0].n,nodes[1].n,nodes[SHIP].n]=c.start;
+    if(c.bases.includes(7)) nodes[7].team=2;
+    if(level===5) {nodes[5].team=1;nodes[5].n=22;}
+    if(level===7) {nodes[2].team=1;nodes[2].n=24;}
+  }
+  if (c.posts) {
     for (const [id, name, x, side, n, wave, to] of [
       [9, '西渡', -10, 1, 8, 16, SHIP],
       [10, '东渡', 10, -1, 12, 24, PORT],

@@ -244,6 +244,32 @@ try {
   await press('Tab');
   assert.ok(await p.evaluate(()=>!rfTest.game.map && rfTest.game.unitId===null && rfTest.game.armies[0].flag));
   console.log('Pass: deployment, selection, redirection, intercept, ship, hotkeys and return');
+  await p.evaluate(()=>rfTest.reset(1));
+  await p.click('#brand');
+  assert.equal(await p.locator('#chapters button').count(),7);
+  assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('#chapters button')).every(b=>{
+    const r=b.getBoundingClientRect();
+    return r.top>0 && r.bottom<=innerHeight && b.contains(document.elementFromPoint(r.left+20,r.top+r.height/2));
+  })));
+  if(process.env.RF_SHOTS) await p.screenshot({path:process.env.RF_SHOTS+'/menu.png'});
+  await p.locator('#chapters button').nth(6).click();
+  assert.equal(await p.evaluate(()=>rfTest.game.level),7);
+  await press('Tab');
+  await p.click('#start');
+  await p.evaluate(()=>rfTest.runFrames(320));
+  await p.waitForSelector('#warClock.alert');
+  if(process.env.RF_SHOTS) await p.screenshot({path:process.env.RF_SHOTS+'/map.png'});
+  for(const lv of [4,5,6,7]){
+    const idle=await p.evaluate(n=>rfTest.seven(n,false),lv);
+    const run=await p.evaluate(n=>rfTest.seven(n),lv);
+    console.log('Chapter',idle,run);
+    assert.equal(idle[1],'loss');
+    assert.equal(run[1],'win');
+    await p.waitForSelector('#shade:not([hidden])');
+    if(process.env.RF_SHOTS && lv===7) await p.screenshot({path:process.env.RF_SHOTS+'/end.png'});
+    await p.click('#ok');
+    assert.equal(await p.evaluate(()=>rfTest.game.level),Math.min(7,lv+1));
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

@@ -1,3 +1,4 @@
+import { warClock } from './war.js';
 import { clearSelection } from '../core/controls.js';
 import { game } from '../core/state.js';
 import { notify } from '../core/feedback.js';
@@ -35,6 +36,7 @@ export function cycle(dir) {
   pick(teams[i < 0 ? (dir > 0 ? 0 : teams.length-1) : (i+dir+teams.length)%teams.length]);
 }
 export function updateCompanies() {
+  warClock();
   const all = squads(), unit = chosen();
   const start = clamp(all.indexOf(unit) - 1, 0, Math.max(0,all.length-3));
   const visible = all.slice(start,start+3);

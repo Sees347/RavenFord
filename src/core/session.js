@@ -1,3 +1,4 @@
+import { beginWaves } from '../strategy/counter.js';
 // 战役固定步长入口。地图视角不暂停战役，独立甲板战暂停战役。
 
 import { travel } from '../actor/movement.js';
@@ -18,6 +19,7 @@ function initField(treeStems = []) {
   fieldLayout(treeStems);
   presentation.resetCamera();
   initCampaign();
+  beginWaves();
 }
 
 function fixedFrame() {

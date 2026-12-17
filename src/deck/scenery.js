@@ -93,7 +93,7 @@ function deckScenery(scene) {
       const bridge = instance(locks);
       bridge.children[locks.children.indexOf(shutter)].visible = game.gate > 0 && Math.abs(b.x) > 1.95;
     }
-    if (game.level === 3) for (const o of posts) instance(o.root);
+    if (game.nodes.length > 9) for (const o of posts) instance(o.root);
     if (game.patrol !== null && Math.abs(game.patrol - b.x) > 2.2) {
       const chaser = instance(hunter);
       chaser.position.set(game.patrol, 0.067, river(game.patrol));

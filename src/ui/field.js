@@ -1,3 +1,4 @@
+import { chapters, mission } from '../config/chapters.js';
 import { cursorReleased } from '../input/mouse-look.js';
 import { canBoard, departure } from '../actor/boarding.js';
 import { PORT } from '../config/levels.js';
@@ -70,7 +71,8 @@ function fieldHud() {
               ? '抵港'
               : '第 ' + Math.floor(game.time) + ' 秒'),
   );
-  if ($('quest').textContent !== title)
+  const heading=game.war && game.mode==='ready' ? '截船夺港 · '+chapters[game.level].name : title;
+  if ($('quest').textContent !== heading)
     $('quest').animate(
       [
         {
@@ -84,8 +86,9 @@ function fieldHud() {
         duration: 360,
       },
     );
-  change($('quest'), title);
-  change($('brief'), detail);
+  change($('quest'), heading);
+  change($('brief'), game.war ? mission(game) : detail);
+
   change(
     $('role'),
     a.deck ? '甲板指挥官　·　' + b.n + ' 人' : '前线指挥官　·　' + (a.bank > 0 ? '南岸' : '北岸'),
@@ -128,6 +131,8 @@ function fieldHud() {
   } else if (canBoard()) msg = 'F　登上绞盘船';
   else if (!owned) msg = easy ? 'Tab　打开战术地图' : 'Q　就近调兵　 /　Tab　全局指挥';
   else if (!easy) msg = '移动鼠标环顾　·　Shift 奔跑';
+  if(game.war && game.mode==='ready') msg = 'Tab 调兵 · '+chapters[game.level].brief;
+  if(game.war?.plan) msg = game.war.plan.from.name+' → '+game.war.plan.to.name+' · '+Math.ceil(game.war.nextRaid-game.time)+' 秒后反攻';
   if (a.transfer) msg = '正在转移';
   if (game.mode === 'win') msg = '蓝湾港 · 交付完成';
   $('prompt').classList.toggle('live', !a.deck && !a.lock && msg.startsWith('F'));

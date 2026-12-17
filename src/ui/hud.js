@@ -1,3 +1,4 @@
+import { chapters, objective, mission } from '../config/chapters.js';
 import { updateCompanies } from './companies.js';
 import { chosen, titleFor } from '../strategy/tactics.js';
 import { voyage } from '../config/rules.js';
@@ -105,6 +106,7 @@ function updateHud() {
             ? '攻占蓝湾港'
             : '等待抵港',
   );
+  if(game.war && b.team===1 && port.team===1 && objective(game) && !game.arrived) change($('deliver'),objective(game));
   if (!game.map) {
     fieldHud();
     return;
@@ -137,7 +139,7 @@ function updateHud() {
     hint = '按 F 远程落闸 · 早拦绞盘船，晚拦追艇';
   if (!game.used && b.x >= 0 && game.patrol !== null && game.patrol < 0)
     hint = '按 F 远程落闸 · 拦住追艇 4 秒可阻止 16 人增援';
-  if (game.level === 3 && !game.selected.length) {
+  if (game.nodes.length > 9 && !game.selected.length) {
     const post = game.nodes.slice(9).find((p) => !p.fired);
     if (post && post.team === 2 && (eta(post.x) <= 14 || game.mode === 'ready'))
       hint = '抢占' + post.name + ' · ' + eta(post.x) + ' 秒后将出现敌方巨人';
@@ -201,6 +203,8 @@ function updateHud() {
     else if (!game.nodes[pointer.hover]?.wave)
       hint = '登陆 ' + n + ' 人 · 留船 ' + (b.n - n) + ' 人　选择高亮据点 / 右键取消';
   }
+  if(game.war && !game.selected.length && game.time>=game.until && !chosen() && !game.nodes[pointer.hover]?.wave && (game.arrived || game.mode==="ready" || game.war.plan))
+    hint = game.mode==='ready' ? chapters[game.level].brief : game.arrived ? mission(game)+' · 船港须同时控制' : '沿红线布防 · 在路上截援，或夺取正在集结的敌营';
   if (game.aim) {
     hint = '破阵 · 点击巨人或血条，扣除 5 点生命，最低留 1 点　/　Esc 取消';
   }

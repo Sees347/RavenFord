@@ -1,3 +1,4 @@
+import { chapters } from '../config/chapters.js';
 import { SHIP } from '../config/levels.js';
 import { combatRules, voyage } from '../config/rules.js';
 import { pointer } from '../core/controls.js';
@@ -68,7 +69,7 @@ function updateMarkers() {
               : '中'
             : Math.floor(p.n),
       );
-      change(el.lastElementChild, p.name);
+      change(el.lastElementChild, (p.team===2 && chapters[game.level].bases?.includes(p.id) ? '营 · ' : '') + p.name);
     }
     if (p.wave) {
       el.className += ' post';

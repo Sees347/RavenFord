@@ -1,3 +1,4 @@
+import { chapters, mission } from '../config/chapters.js';
 import { syncMouseLook } from '../input/mouse-look.js';
 import { frameClock } from '../app/clock.js';
 import { quietBattle, resetAudio, sound, startMusic } from '../audio/mixer.js';
@@ -21,6 +22,17 @@ import { switchView } from './view.js';
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
 const tabs = [...document.querySelectorAll('.chapters button')];
 
+const starsKey='ravenford.seven.v4.stars';
+let best={};
+try { const data=JSON.parse(localStorage.getItem(starsKey)); if(data && typeof data==='object') best=data; } catch {}
+function refreshStars(){
+  tabs.forEach((btn,i)=>{
+    const n=Math.min(3,Math.max(0,Number(best[i+1])||0));
+    btn.dataset.stars='★'.repeat(n)+'☆'.repeat(3-n);
+    btn.title=chapters[i+1].tip+' · 交付、耐久至少24、亲自命中巨人各一星';
+  });
+}
+refreshStars();
 function menu(open, resume = true) {
   if (panels.menuOpen === open) return;
   panels.menuOpen = open;
@@ -200,7 +212,7 @@ function pause() {
   show(
     'pause',
     '战局暂停',
-    '<b>' + status + '</b><p>' + tip + '</p>' + shortcuts() + '<p>当前战局计时已停止，按空格继续。</p>',
+    '<b>' + status + '</b><p>' + (game.war ? mission(game)+' · '+chapters[game.level].brief : tip) + '</p>' + shortcuts() + '<p>当前战局计时已停止，按空格继续。</p>',
     '继续战役',
     '重新开始',
   );
@@ -235,11 +247,14 @@ function help() {
       ['落闸与追艇', 'H 远程闭闸 12 秒。可挡船，或等船过闸后<br>再挡追艇 4 秒，阻止敌方增援 16 人。'],
       ['指挥与增援', '前线 Q 快捷派兵，地图 X 切换出兵比例。<br>从船拖向圈内据点即可登陆，至少留一人。'],
     );
-  if (game.level === 3)
+  if (game.nodes.length > 9)
     cards.push([
       '东西渡口',
       '船经过时，西渡援船 16 人，东渡援港 24 人。<br>若为红方控制，则出现截击或守卫巨人。',
     ]);
+  if(game.war) cards.unshift(
+    ['本关交付',chapters[game.level].brief+'<br>抵港后仍须同时控制船与港。'],
+    ['敌营反攻','红线提前 4 秒标出反攻目标。拖兵到路上拦截。<br>占领发兵营地可取消集结，减缓巨人增援。']);
   const body = cards
     .map(
       ([title, desc], i) =>
@@ -260,7 +275,13 @@ function help() {
 
 function result() {
   const win = game.mode === 'win',
-    next = win && game.level < 3;
+    next = win && game.level < tabs.length;
+  const stars=win ? 1+Number(game.ship.hp>=24)+Number(game.hits>0) : 0;
+  if(win){
+    best[game.level]=Math.max(best[game.level]||0,stars);
+    refreshStars();
+    try {localStorage.setItem(starsKey,JSON.stringify(best));}catch{}
+  }
   const row = [
     ['首次夺船', game.seized === null ? '未夺船' : game.seized.toFixed(1) + ' 秒'],
     game.level === 1 ? ['出兵次数', game.orders + ' 次'] : ['落闸结果', game.gateHit],
@@ -276,7 +297,11 @@ function result() {
         '',
         '下一关按 H 远程落闸。夺船后可以登陆，也可按 G 破阵。',
         '下一关争夺两座渡口，船经过时，守方将派出援军。',
-        '三关已完成。再试一次，看看能否让更多护卫抵港。',
+        '下一关敌营开始反攻。赤岩堡集结时，可在西境堡前插旗截援。',
+        '下一关北哨已归我方，趁敌军集结抢下松岭堡。',
+        '下一关尽早抢渡。若两渡都错过，可改攻赤岩堡。',
+        '终局要守石桥镇，还要拿下一座北岸堡。第 32 秒后增援加快。',
+        '七关战役终章交付成功。可从选关菜单挑战更高的船体耐久。',
       ][game.level]
     : game.why.includes('岸上')
       ? '保留后方守军，避免一次派出全部兵力。'
@@ -284,7 +309,7 @@ function result() {
         ? '先从西境堡截船，再联合南哨夺港。'
         : game.ship.team !== 1
           ? '留一队援兵，在追艇靠近前增援绞盘船。'
-          : game.level === 3
+          : game.nodes.length > 9
             ? '提前夺下东渡，让 24 名援军帮你守住蓝湾港。'
             : '先夺石桥镇，缩短增援蓝湾港的距离。';
   const voyage =
@@ -296,7 +321,7 @@ function result() {
     game.ship.hp +
     ' / 30</p>';
   const extra =
-    game.level === 3
+    game.nodes.length > 9
       ? '<p>' +
         game.nodes
           .slice(9)
@@ -306,8 +331,8 @@ function result() {
       : '';
   show(
     win ? 'win' : 'loss',
-    win ? '交付成功' : '交付失败',
-    '<b>' + game.why + '。</b>' + stats + tips + voyage + extra,
+    win ? '交付成功　'+'★'.repeat(stars)+'☆'.repeat(3-stars) : '交付失败',
+    '<b>' + game.why + '。</b>' + (win?'<p>交付 ✓　耐久 ≥ 24 '+(game.ship.hp>=24?'✓':'—')+'　亲自命中巨人 '+(game.hits?'✓':'—')+'</p>':'') + stats + (game.war && !win ? chapters[game.level].brief : tips) + voyage + extra + (game.war ? '<p>巨人增援 '+game.war.wave+' 名　敌方反攻 '+game.war.raids+' 次　阻击 '+game.war.stopped+' 次</p>' : ''),
     next ? '下一关 · ' + chapterNames[game.level + 1] : '再战一局',
     '返回布阵',
   );

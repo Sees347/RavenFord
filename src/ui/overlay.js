@@ -193,7 +193,7 @@ function drawCombatOverlay() {
       if (y < 190 * u && x < 394 * u) x = 394 * u;
       if (y < 200 * u && x > viewportWidth - 325 * u) x = viewportWidth - 325 * u;
     }
-    const w = (game.map ? 112 : 148) * u;
+    const w = (game.map ? 112 : 161) * u;
     for (
       let i = 0;
       i < 6 && marks.some((q) => Math.abs(q[0] - x) < w && Math.abs(q[1] - y) < 43 * u);
@@ -204,11 +204,11 @@ function drawCombatOverlay() {
     g.tag = [x, y];
     const msg = game.aim
       ? '破阵 · ' + g.hp + ' HP'
-      : giantNames[g.kind] +
+      : (g.reinforcement ? '援' : '') + giantNames[g.kind] +
         (g.wind ? ' ! ' : game.map ? ' ' : '巨人  ') +
         g.hp +
         '/' +
-        combatRules.giantHP;
+        (g.maxHp ?? combatRules.giantHP);
     plate(x, y, w, 39 * u);
     label(
       x,
@@ -217,7 +217,7 @@ function drawCombatOverlay() {
       g.wind || game.aim ? '#ffad7a' : locked ? '#fff4ac' : '#ffe2bf',
       game.map ? 14 : 16,
     );
-    meter(x, y + 6 * u, w - 14 * u, g.hp / combatRules.giantHP, g.wind ? '#ffbc48' : '#ec6250');
+    meter(x, y + 6 * u, w - 14 * u, g.hp / (g.maxHp ?? combatRules.giantHP), g.wind ? '#ffbc48' : '#ec6250');
     if (g.wind) {
       meter(x, y + 20 * u, w, 1 - g.wind / combatRules.wind, '#ffdc65');
       if (!game.map) label(x, y + 42 * u, '！蓄力', '#ffb464', 17);

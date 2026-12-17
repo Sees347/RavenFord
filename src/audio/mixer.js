@@ -89,7 +89,7 @@ function startMusic() {
     !unlockAudio()
   )
     return;
-  const track = scores[game.level];
+  const track = scores[game.level] ?? scores[game.level % 2 ? 3 : 2];
   if (scoreName !== track) {
     scoreName = track;
     music.src = 'data:audio/mpeg;base64,' + AUDIO[track];

@@ -1,3 +1,4 @@
+import { chapters } from '../config/chapters.js';
 // 每次重开都替换 game。其他模块读取 ES 模块的实时绑定，避免缓存上一局对象。
 
 import { SHIP, createNodes } from '../config/levels.js';
@@ -50,7 +51,7 @@ function createGame(level = 1) {
   const nodes = createNodes(level);
   return {
     level,
-    speed: level === 1 ? 1 : voyage.speed,
+    speed: level === 1 ? 1 : chapters[level].speed ?? voyage.speed,
     nodes,
     ship: nodes[SHIP],
     armies: [],

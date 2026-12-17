@@ -1,3 +1,4 @@
+import { chapters } from '../config/chapters.js';
 // 战役特有的初始状态与巨人生成规则。
 
 import { livingGiants } from './giants.js';
@@ -54,7 +55,7 @@ function initCampaign() {
 }
 
 function summon(home, kind, x, z) {
-  if (livingGiants().length >= combatRules.limit) return false;
+  if (livingGiants().length >= (chapters[game.level].cap ?? combatRules.limit)) return false;
   const h = home || game.nodes[0];
   const q = landPoint(x ?? h.x, z ?? h.z - 2.35 * Math.sign(h.z), Math.sign(z ?? h.z), 0.39);
   const g = {

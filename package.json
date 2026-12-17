@@ -1,6 +1,6 @@
 {
   "name": "ravenford-giant-campaign",
-  "version": "3.7.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/campaign.test.js tests/follow.test.js tests/tactics.test.js",
+    "test": "node --test tests/campaign.test.js tests/follow.test.js tests/tactics.test.js tests/seven.test.js",
     "test:browser": "node tests/browser.mjs",
     "check": "npm run build && npm test && npm run test:browser"
   },
@@ -17,4 +17,5 @@
     "playwright-core": "1.56.1"
   }
 }
+
 

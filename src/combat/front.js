@@ -1,3 +1,4 @@
+import { waves, marchRaid } from '../strategy/counter.js';
 // 处理战斗、自动推进与占领进度。改变调用顺序会影响同一帧的归属。
 
 import { hurtGiant, livingGiants, nearest, updateGiant } from './giants.js';
@@ -79,6 +80,7 @@ function occupy(town, dt) {
 export function updateFront(dt) {
   expireFeedback(dt);
   prepareTowns();
+  waves();
   if (game.nextWave <= game.time) {
     game.nextWave += combatRules.expand;
     expansion();
@@ -88,7 +90,8 @@ export function updateFront(dt) {
   game.giants = game.giants.filter((g) => g.hp || g.dead > 0);
   triggerAmbush();
   for (const m of game.armies) {
-    updateSquad(m, dt);
+    if (m.raid) marchRaid(m,dt);
+    else updateSquad(m, dt);
     if (deckState.duel) return;
   }
   game.armies = game.armies.filter((m) => !m.done);

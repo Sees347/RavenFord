@@ -70,7 +70,7 @@ function bindActions() {
   $('ok').onclick = () => {
     if (panels.panelKind === 'switch') reset(panels.pending);
     else if (panels.panelKind === 'reset') reset();
-    else if (panels.panelKind === 'win' && game.level < 3) reset(game.level + 1);
+    else if (panels.panelKind === 'win' && game.level < tabs.length) reset(game.level + 1);
     else if (panels.panelKind === 'win' || panels.panelKind === 'loss') {
       reset();
       start();
