@@ -1,0 +1,24 @@
+158.0.8127.108 [
+  'ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  0
+]
+{
+  map: false,
+  frames: 743,
+  seconds: 4.502400000000001,
+  fps: 165.0230987917555,
+  sim: 4.4999999999999885,
+  draw: [ 1920, 838 ],
+  calls: 413,
+  geometries: 103
+}
+{
+  map: true,
+  frames: 742,
+  seconds: 4.5025,
+  fps: 164.79733481399222,
+  sim: 4.516666666666743,
+  draw: [ 1920, 838 ],
+  calls: 438,
+  geometries: 111
+}

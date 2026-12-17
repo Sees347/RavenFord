@@ -1,0 +1,12 @@
+2 | shore | false | 未使用 | win | 57.42 | 0 | 33 | -17.46 | 3.79 | 9
+2 | deck | true | 未使用 | win | 57.42 | 6 | 39 | -11.01 | 2.15 | 9
+2 | 22 | false | 拦住绞盘船 | win | 63.53 | 0 | 43 | -17.46 | 3.79 | 9
+2 | 33 | false | 逼退追艇 | win | 57.42 | 0 | 49 | -17.46 | 3.79 | 9
+2 | shore | false | 未使用 | win | 57.42 | 0 | 32 | -17.46 | 3.79 | 11
+2 | deck | true | 未使用 | win | 57.42 | 6 | 38 | 14.50 | -0.29 | 11
+2 | 22 | false | 拦住绞盘船 | win | 63.53 | 0 | 42 | -17.46 | 3.79 | 11
+2 | 33 | false | 逼退追艇 | win | 57.42 | 0 | 48 | -17.46 | 3.79 | 11
+3 | 33 | false | 逼退追艇 | win | 57.42 | 0 | 31 | -17.46 | 3.79 | 10
+3 | 33 | false | 逼退追艇 | win | 57.42 | 0 | 7 | -17.46 | 3.79 | 11
+3 | deck | true | 未使用 | win | 57.42 | 6 | 21 | -11.01 | 2.15 | 10
+PASS: 12 campaigns, 750 shore samples, keep and boundary sweeps, repeated boarding and limited support
