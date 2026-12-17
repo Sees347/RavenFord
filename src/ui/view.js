@@ -18,6 +18,7 @@ function viewChanged(map, quiet) {
   stage.style.cursor = map ? 'default' : '';
   syncMouseLook(!map && !quiet);
   change($('follow').firstElementChild, '返回前线');
+  $('follow').title = '向前滚动滚轮或按 Tab 返回前线';
   if (!quiet) {
     sound('page');
     stage.animate(

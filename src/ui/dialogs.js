@@ -23,7 +23,7 @@ import { switchView } from './view.js';
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
 const tabs = [...document.querySelectorAll('.chapters button')];
 
-const starsKey='ravenford.seven.v42.stars';
+const starsKey='ravenford.seven.v43.stars';
 let best={};
 try { const data=JSON.parse(localStorage.getItem(starsKey)); if(data && typeof data==='object') best=data; } catch {}
 function refreshStars(){
@@ -226,12 +226,13 @@ function help() {
   const cards = [
     [
       '指挥官',
-      'WASD 移动，Shift 奔跑，移动鼠标转镜，滚轮缩放。<br>中键锁敌，C 换敌，V 切换视角，Esc 释放鼠标。',
+      'WASD 移动，Shift 奔跑，移动鼠标转镜，滚轮拉远至战术地图，向前滚返回。<br>中键锁敌，C 换敌，V 切换视角，Esc 释放鼠标。',
     ],
     [
       '近身攻击',
       '按住左键挥剑，每击 2 点，最多击中两个巨人。<br>红圈亮起时后退。阵亡后可指挥，5 秒后集结。',
     ],
+    ['地图指挥官', 'A / D 左右移动，按住 Shift 奔跑。近身自动迎击巨人，不追击。<br>自动命中不计入亲自命中星。Tab 也能切换视角。'],
     ['出兵与合围', 'Tab 打开实时地图，从蓝旗拖向目标。<br>划过蓝旗合兵，拖到空地设岸防旗。'],
     ['小队改令', '地图点兵数或 Q / E 切队，再点地面驻守、点巨人迎击。<br>点船或据点进驻，右键或 Esc 取消选择。'],
     ['推进与驻守', '右键点击蓝旗切换驻守。自动部队消耗驻军。<br>手动派兵后，该据点暂停自动推进 5 秒。'],
@@ -336,7 +337,7 @@ function result() {
   show(
     win ? 'win' : 'loss',
     win ? '交付成功　'+'★'.repeat(stars)+'☆'.repeat(3-stars) : '交付失败',
-    '<b>' + game.why + '。</b>' + (win?'<p>交付 ✓　耐久 ≥ 24 '+(game.ship.hp>=24?'✓':'—')+'　亲自命中巨人 '+(game.hits?'✓':'—')+'</p>':'') + stats + (game.war && !win ? chapters[game.level].brief : tips) + voyage + extra + (game.war ? '<p>巨人增援 '+game.war.wave+' 名　敌方反攻 '+game.war.raids+' 次　阻击 '+game.war.stopped+' 次</p>' : ''),
+    '<b>' + game.why + '。</b>' + (win?'<p>交付 ✓　耐久 ≥ 24 '+(game.ship.hp>=24?'✓':'—')+'　前线手动命中巨人 '+(game.hits?'✓':'—')+'</p>':'') + stats + (game.war && !win ? chapters[game.level].brief : tips) + voyage + extra + (game.war ? '<p>巨人增援 '+game.war.wave+' 名　敌方反攻 '+game.war.raids+' 次　阻击 '+game.war.stopped+' 次</p>' : ''),
     next ? '下一关 · ' + chapterNames[game.level + 1] : '再战一局',
     '返回布阵',
   );

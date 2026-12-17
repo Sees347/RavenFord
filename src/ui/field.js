@@ -130,9 +130,9 @@ function fieldHud() {
     const out = departure(a);
     msg = out ? 'F　离船　·　' + (out.bank > 0 ? '南岸' : '北岸') : '靠近岸边即可离船';
   } else if (canBoard()) msg = 'F　登上绞盘船';
-  else if (!owned) msg = easy ? 'Tab　打开战术地图' : 'Q　就近调兵　 /　Tab　全局指挥';
+  else if (!owned) msg = easy ? '滚轮拉远或 Tab 打开战术地图' : 'Q　就近调兵　 /　Tab　全局指挥';
   else if (!easy) msg = '移动鼠标环顾　·　Shift 奔跑';
-  if(maps[game.level] && game.mode==='ready') msg='Tab 调兵 · '+maps[game.level].hint;
+  if(maps[game.level] && game.mode==='ready') msg='滚轮拉远或 Tab 调兵 · '+maps[game.level].hint;
   if(game.war?.plan) msg = game.war.plan.from.name+' → '+game.war.plan.to.name+' · '+Math.ceil(game.war.nextRaid-game.time)+' 秒后反攻';
   if (a.transfer) msg = '正在转移';
   if (game.mode === 'win') msg = '蓝湾港 · 交付完成';

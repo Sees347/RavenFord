@@ -22,14 +22,14 @@ function travel(dt) {
     presentation.riverVolume(
       a.deck ? 0.09 : clamp(0.09 - Math.abs(a.z - river(a.x)) * 0.01, 0.022, 0.08),
     );
-  const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+  const forward = game.map ? 0 : Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
   const side = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
-  const move = !game.map && !a.transfer;
+  const move = !a.down && !a.transfer;
   const v = move
     ? (keys.has('ShiftLeft') || keys.has('ShiftRight') ? fieldRules.run : fieldRules.walk) /
       Math.max(1, Math.hypot(side, forward))
     : 0;
-  const basis = movementYaw(a, forward, side, dt);
+  const basis = game.map ? 0 : movementYaw(a, forward, side, dt);
   const sn = Math.sin(basis),
     cs = Math.cos(basis),
     k = 1 - Math.exp(-fieldRules.accel * dt);
@@ -58,9 +58,9 @@ function travel(dt) {
   }
   a.speed = step / dt;
   a.walked += step;
-  if (a.speed > 0.05 && !a.lock && !a.slash)
+  if (a.speed > 0.05 && (game.map || !a.lock) && !a.slash)
     a.face += deltaAngle(Math.atan2(a.vx, -a.vz) - a.face) * (1 - Math.exp(-dt * fieldRules.turn));
-  followHeading(a, dt);
+  if (!game.map) followHeading(a, dt);
   a.move += (clamp(a.speed / 1.38, 0, 1) - a.move) * k;
   a.phase += (step * PI) / (0.43 + 0.13 * clamp((a.speed - 1.8) / 1.7, 0, 1));
   if (Math.floor(a.phase / PI) > a.steps) {

@@ -23,6 +23,7 @@ function initCampaign() {
     nextWave: combatRules.expand,
     arrows: [],
     hits: 0,
+    autoHits: 0,
   });
   game.towns = game.nodes.slice(0, SHIP).filter((p) => !p.off);
   for (const p of game.towns) {

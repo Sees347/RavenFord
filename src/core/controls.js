@@ -31,6 +31,7 @@ function setView(map, quiet = true) {
   if (!game.actor || !['ready', 'play'].includes(game.mode)) return;
   if (!map && game.actor.down) return;
   game.actor.slash = 0;
+  game.actor.pull = 0;
   clearSelection();
   clearKeys();
   presentation.resetCamera();

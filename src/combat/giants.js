@@ -41,7 +41,10 @@ function hurtGiant(g, n, source) {
   g.hp -= n;
   g.flash = 0.19;
   textHit(g, '−' + n, source === game.actor ? '#ffed9e' : '#fff6dd', 2.47);
-  if (source === game.actor) game.hits++;
+  if (source === game.actor) {
+    if (game.map) game.autoHits++;
+    else game.hits++;
+  }
   if (!g.hp) {
     g.dead = 0.8;
     g.wind = 0;

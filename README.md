@@ -1,6 +1,14 @@
-# 渡鸦河 V4.2 · 桥头争夺
+# 渡鸦河 V4.3 · 地图指挥官
 
-用支持 WebGL 2 的桌面浏览器打开 [RavenFord_v4.2.html](dist/RavenFord_v4.2.html)，点击左上角游戏名可任选关卡。Tab 切换地图，P 暂停。关卡星数与 V4.1 分开保存。
+用支持 WebGL 2 的桌面浏览器打开 [RavenFord_v4.3.html](dist/RavenFord_v4.3.html)，点击左上角游戏名可任选关卡。Tab 切换地图，P 暂停。关卡星数与 V4.2 分开保存。
+
+## V4.3 操作
+
+- 在游戏区域向后滚动拉远。到达最远档自动切换战术地图，岸上距离为 5.4，船上为 4.32。向前滚动可返回前线。Tab 仍可随时切换。暂停、菜单和独立甲板遭遇期间不触发。
+- 战术地图中按 A 或 D 向屏幕左、右移动，Shift 加速。调兵时也能移动。战役待命时首次按下移动键会开战。
+- 主角在战斗中自动面向 2.2 范围内最近的巨人，不主动追赶。攻击间隔 0.8 秒，前摇 0.2 秒，每次 2 点伤害，100 度范围内最多命中两名巨人。地图显示主角血条和挥击扇形。返回前线后恢复手动攻击。
+- 自动命中独立计数，亲自命中星仍需前线手动取得。初渡主动路线从 1 次巨人击倒变为 2 次，交付仍为 43.7 秒。
+- 滚轮输入在 src/input/orbit.js，移动在 src/actor/movement.js，攻击在 src/combat/player.js，自动化检查在 tests/zoom.test.js 和 tests/browser.mjs。
 
 ## 五条河道与各自的支援路线
 
@@ -26,7 +34,7 @@
 
 每秒 60 步固定指令。七关待机全部失败。主动路线中，初渡 43.7 秒、夺械 57.4 秒，双烽三种打法为 57.4、61.5、57.4 秒。回锋 62.0 秒、断援 64.6 秒、争渡 58.5 秒、合围 67.4 秒。最后一关用西桥进攻赤岩堡，后段从西侧调兵回守石桥镇。以上是脚本验收样本，未测量真人胜率。
 
-安装 Node.js 20 或更新版及 Chrome。在工程目录执行 npm ci，再执行 npm run check，依次构建、运行 57 项测试和浏览器回归。仅生成单文件可用 npm run build。生产与移动见 src/strategy/infantry.js，作战见 src/combat/squads.js，敌方派兵见 src/strategy/counter.js。回归日志在 check.log，五张实机图在 screenshots 文件夹。
+安装 Node.js 20 或更新版及 Chrome。在工程目录执行 npm ci，再执行 npm run check，依次构建、运行 62 项测试和浏览器回归。仅生成单文件可用 npm run build。生产与移动见 src/strategy/infantry.js，作战见 src/combat/squads.js，敌方派兵见 src/strategy/counter.js。回归日志在 check.log，五张 V4.2 地图参考图和 V4.3 自动命中截图在 screenshots 文件夹。
 
 ## 战术地图
 

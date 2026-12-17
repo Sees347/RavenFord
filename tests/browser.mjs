@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { bundle } from '../scripts/build.mjs';
 
 const fixtures = JSON.parse(
-  await readFile(new URL('./fixtures/routes-v4.2.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/routes-v4.3.json', import.meta.url), 'utf8'),
 );
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || 'chrome',
@@ -89,6 +89,28 @@ try {
   assert.notEqual(await p.locator('#board').evaluate((el) => getComputedStyle(el).cursor), 'none');
   await p.evaluate(() => rfTest.reset(1));
   console.log('Pass: button-free mouse look, right drag ignored, pause and Esc release');
+  await p.mouse.move(630,330);
+  await p.mouse.wheel(0,120);
+  await p.waitForFunction(()=>rfTest.game.actor.zoom>3 && !rfTest.game.map);
+  await p.mouse.wheel(0,1500);
+  await p.waitForFunction(()=>rfTest.game.map);
+  await locked(null);
+  assert.equal(await p.evaluate(()=>rfTest.game.mode),'ready');
+  await p.evaluate(()=>{
+    const {actor,giants}=rfTest.game;
+    Object.assign(actor,{x:2,z:6.3,yaw:2.7});
+    Object.assign(giants[0],{x:3.7,z:6.3});
+  });
+  await p.keyboard.down('d');
+  await p.waitForFunction(()=>rfTest.game.actor.x>2.25 && rfTest.game.autoHits>0);
+  await p.keyboard.up('d');
+  await p.keyboard.down('a');
+  await p.waitForFunction(()=>rfTest.game.actor.x<2);
+  await p.keyboard.up('a');
+  await p.mouse.wheel(0,-120);
+  await p.waitForFunction(()=>!rfTest.game.map && rfTest.game.actor.zoom<5.4);
+  await p.evaluate(()=>rfTest.reset(1));
+  console.log('Pass: wheel zoom, tactical A/D, automatic melee and wheel return');
   const point = (id) => p.evaluate((i) => rfTest.point(i), id);
   await press('Tab');
   await p.waitForFunction(() => rfTest.game.map);
@@ -113,7 +135,10 @@ try {
   await checkMouse(680, 599);
   assert.ok(await p.evaluate(() => rfTest.game.actor.looked));
   await p.mouse.wheel(0, 2400);
-  await p.waitForFunction(() => rfTest.game.actor.zoom === 4.32);
+  await p.waitForFunction(() => rfTest.game.actor.zoom === 4.32 && rfTest.game.map);
+  await locked(null);
+  await press('Tab');
+  await locked('board');
   assert.ok(await p.evaluate(() => rfTest.game.actor.pitch <= 0.335 && rfTest.checkViews()));
   for (const [width, height] of [
     [1280, 720],

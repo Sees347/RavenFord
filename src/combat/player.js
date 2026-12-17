@@ -43,6 +43,10 @@ function swingStart() {
       livingGiants().filter((g) => Math.cos(Math.atan2(g.x - a.x, a.z - g.z) - a.yaw) > 0.18),
       combatRules.swordRange + 0.42,
     );
+  beginSwing(a, q);
+}
+
+function beginSwing(a, q) {
   a.face = q ? Math.atan2(q.x - a.x, a.z - q.z) : a.yaw;
   a.cd = combatRules.attack;
   a.slash = combatRules.anticipation + combatRules.recover;
@@ -91,12 +95,16 @@ function updatePlayer(dt) {
     a.face += deltaAngle(aim - a.face) * (1 - Math.exp(-19 * dt));
     a.pitch += (0.129 - a.pitch) * (1 - Math.exp(-4 * dt));
   }
-  if (a.held && !a.cd) swingStart();
+  if (game.map && game.mode === 'play' && !a.transfer && !a.cd && !a.slash) {
+    // Face the closest giant without turning the player's camera or moving to chase.
+    const target = nearest(a, livingGiants(), combatRules.swordRange);
+    if (target) beginSwing(a, target);
+  } else if (a.held && !a.cd) swingStart();
   if (a.slash) {
     a.slash = Math.max(0, a.slash - dt);
     if (!a.doneHit && a.slash <= combatRules.recover) {
       a.doneHit = true;
-      if (!game.map && !a.transfer) {
+      if (!a.transfer && game.mode === 'play') {
         const targets = livingGiants().filter(
           (g) =>
             distance(a, g) <= combatRules.swordRange &&

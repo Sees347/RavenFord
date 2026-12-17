@@ -96,6 +96,30 @@ function drawCombatOverlay() {
       }
     }
   } else {
+    if (!a.down && !a.transfer) {
+      const [x,y] = project(a.x, 1.6, a.z);
+      const width = 33*u;
+      meter(x,y-22*u,width,a.hp/combatRules.playerHP,a.hp<=3?'#ff7754':'#62e7b0');
+      if (a.slash) {
+        const half = combatRules.arc * Math.PI / 360;
+        const base = hero.root.position.y + .55;
+        const origin = project(a.x,base,a.z);
+        c.save();
+        c.beginPath();
+        c.moveTo(origin[0],origin[1]);
+        for(let i=0;i<=24;i++){
+          const angle=a.face + half*(i/12-1);
+          const pt=project(a.x+Math.sin(angle)*combatRules.swordRange,base,a.z-Math.cos(angle)*combatRules.swordRange);
+          c.lineTo(pt[0],pt[1]);
+        }
+        c.closePath();
+        c.globalAlpha = a.doneHit ? a.slash/combatRules.recover : .68;
+        c.fillStyle = a.doneHit ? '#fff7ac90' : '#ffbd4533';
+        c.strokeStyle = '#ffde84';
+        c.lineWidth = 2*u;
+        c.fill(); c.stroke(); c.restore();
+      }
+    }
     for (const ar of game.arrows) {
       const [x, y] = project(ar.x, 0.62, ar.z),
         [xx, yy] = project(ar.to.x, 0.62, ar.to.z);
