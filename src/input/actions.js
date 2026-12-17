@@ -1,3 +1,4 @@
+import { toggleLesson } from '../ui/lesson.js';
 import { interact } from '../actor/boarding.js';
 import { audioToggle, sound } from '../audio/mixer.js';
 import { notify } from '../core/feedback.js';
@@ -13,6 +14,13 @@ import { panels, ratios } from '../ui/state.js';
 import { switchView, toggleStrike } from '../ui/view.js';
 
 function bindActions() {
+  $('orderToggle').onclick = toggleLesson;
+  $('orderAction').onclick = () => {
+    if (!panels.dialog && !panels.menuOpen && !deckState.duel) {
+      if ($('orderAction').dataset.key === 'F') interact();
+      else switchView();
+    }
+  };
   $('practice').onclick = () => {
     if (
       !panels.menuOpen &&

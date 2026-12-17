@@ -9,11 +9,12 @@ import { game } from '../core/state.js';
 import { viewportHeight, viewportWidth } from '../render/context.js';
 import { tokens } from '../render/models.js';
 import { $ } from './dom.js';
-import { lessonPlan } from './lesson.js';
+import { lessonPlan, lessonActive } from './lesson.js';
 import { coords } from './markers.js';
 import { mapArrow } from './minimap.js';
 import { project } from './projection.js';
 
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ink = $('arrows').getContext('2d');
 
 function drawRoutes() {
@@ -55,7 +56,7 @@ function drawRoutes() {
   drawOrders();
   paintCommand(ink);
   drawThreat(ink);
-  if (game.level === 1 && game.unitId == null && !pointer.drag?.moved) {
+  if (lessonActive() && game.unitId == null && !pointer.drag?.moved) {
     const seq = lessonPlan().path;
     for (let k = 1; k < seq.length; k++) {
       const p = coords[seq[k - 1]],
@@ -84,7 +85,7 @@ function drawRoutes() {
         ink.lineTo(x + 10, y - 8);
         ink.lineTo(x + 10, y + 8);
         ink.fill();
-        const t = (performance.now() % 1600) / 1600,
+        const t = reduceMotion ? .5 : (performance.now() % 1600) / 1600,
           u = 1 - t;
         ink.fillStyle = '#fff';
         ink.beginPath();
@@ -105,7 +106,7 @@ function drawRoutes() {
       const start = Math.min(0.23, 47 / d),
         end = 1 - Math.min(0.24, 39 / d);
       arrow(p[2] + dx * start, p[3] + dy * start, p[2] + dx * end, p[3] + dy * end, '#fff1aa');
-      let t = start + ((end - start) * (performance.now() % 1600)) / 1600;
+      let t = start + (end - start) * (reduceMotion ? .5 : (performance.now() % 1600) / 1600);
       ink.beginPath();
       ink.arc(p[2] + dx * t, p[3] + dy * t, 5, 0, Math.PI * 2);
       ink.fillStyle = '#fff';

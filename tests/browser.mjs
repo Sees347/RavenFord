@@ -322,6 +322,55 @@ try {
     await p.click('#ok');
     assert.equal(await p.evaluate(()=>rfTest.game.level),Math.min(7,lv+1));
   }
+  // Use the actual highlighted flags. Wait for the moving label to reproject
+  // after advancing the simulation, even on low frame-rate WebGL devices.
+  const readOrder = name => p.waitForFunction(title => document.querySelector('#orderTitle').textContent===title,name);
+  async function clickGuide(type) {
+    const target=p.locator('.pin[data-guide="'+type+'"]');
+    await target.waitFor({state:'visible'});
+    const r=await target.boundingBox(), card=await p.locator('#scroll').boundingBox();
+    assert.ok(r.y>card.y+card.height || r.x>card.x+card.width || r.x+r.width<card.x, '军令遮住了旗标');
+    await p.mouse.click(r.x+r.width/2,r.y+r.height/2);
+  }
+  await p.evaluate(()=>rfTest.reset(1));
+  await readOrder('护送绞盘船');
+  await press('i');
+  assert.ok(await p.locator('#scroll').isHidden());
+  assert.ok(await p.evaluate(()=>document.querySelector('#orderToggle').getBoundingClientRect().top >
+     document.querySelector('#objective').getBoundingClientRect().bottom));
+  await p.click('#orderToggle');
+  await p.click('#orderAction');
+  await readOrder('征调守军');
+  await clickGuide('flag');
+  await readOrder('增援绞盘船');
+  assert.equal(await p.evaluate(()=>rfTest.game.time),0);
+  await clickGuide('ship');
+  await p.waitForFunction(()=>rfTest.game.escort.landed===18);
+  await p.evaluate(()=>rfTest.runFrames(210));
+  await readOrder('随船护卫');
+  const shipFlag=await p.locator('.pin.ship').boundingBox();
+  const letter=await p.locator('#scroll').boundingBox();
+  assert.ok(shipFlag.x+shipFlag.width<letter.x || shipFlag.y>letter.y+letter.height);
+  await p.evaluate(()=>rfTest.runFrames(400));
+  await readOrder('南岸接防');
+  await clickGuide('flag');
+  await readOrder('增援绞盘船');
+  await clickGuide('ship');
+  await p.waitForFunction(()=>rfTest.game.escort.waves===2);
+  await p.evaluate(()=>rfTest.runFrames(1150));
+  await p.waitForSelector('#chainWork:not([hidden])');
+  assert.ok(await p.evaluate(()=>rfTest.game.delivery>0 && rfTest.game.delivery<=20));
+  await press('p');
+  await p.waitForSelector('#shade:not([hidden])');
+  await press('Space');
+  await p.evaluate(()=>rfTest.runFrames(1220));
+  await p.waitForSelector('#shade:not([hidden])');
+  assert.equal(await p.evaluate(()=>rfTest.game.mode),'win');
+  await p.click('#ok');
+  assert.equal(await p.evaluate(()=>rfTest.game.level),2);
+  assert.ok(await p.locator('#orders').isHidden());
+  assert.equal(await p.locator('[data-guide]').count(),0);
+  console.log('Pass: optional tutorial, two reinforcements, hold, victory and chapter switch');
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

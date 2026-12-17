@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>渡鸦河 · 护航 | 河谷战记 · V__VERSION__ · 巨人战役</title>
+    <title>渡鸦河 · 初渡军令 | 河谷战记 · V__VERSION__ · 巨人战役</title>
     <!-- STYLE -->
   </head>
   <body>
@@ -192,6 +192,51 @@
           <span>返回前线</span>
           <kbd>Tab</kbd>
         </button>
+        <aside id="orders" aria-label="初渡新手军令" hidden>
+          <article id="scroll">
+            <div class="commission">
+              <svg id="marshal" viewBox="0 0 100 108" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brass" x1="0%" y1="5%" x2="92%" y2="85%">
+                    <stop stop-color="#fff4b3"/><stop offset=".4" stop-color="#e6b257"/><stop offset=".62" stop-color="#a56b2e"/><stop offset="1" stop-color="#ffc971"/>
+                  </linearGradient>
+                  <linearGradient id="steel"><stop stop-color="#435970"/><stop offset=".44" stop-color="#a9c1cb"/><stop offset=".48" stop-color="#546d83"/><stop offset="1" stop-color="#202e43"/></linearGradient>
+                </defs>
+                <path d="M49 4 94 24v39Q91 87 50 105Q9 87 6 63V24Z" fill="#091627" stroke="#172031" stroke-width="5"/>
+                <path d="M49 4 94 24v39Q91 87 50 105Q9 87 6 63V24Z" fill="#284c65" stroke="url(#brass)" stroke-width="3"/>
+                <path d="M50 11 88 28v33Q86 82 50 98Q14 82 12 61V28Z" fill="#152e47" stroke="#6891a0"/>
+                <path d="M12 62 37 55H66L88 64 81 77 50 99 21 79Z" fill="#265487"/>
+                <path d="M33 60 36 70 47 91 20 77 12 63ZM70 61 65 72 53 92 82 77 88 64Z" fill="url(#steel)" stroke="#152433" stroke-width="2"/>
+                <path d="M16 65 29 71M21 73 33 79M83 65 69 72M77 74 65 80" stroke="url(#brass)" stroke-width="3"/>
+                <path d="M26 38Q28 13 52 14Q76 18 76 39L70 59 55 75 33 62Z" fill="url(#steel)" stroke="#071625" stroke-width="3"/>
+                <path d="M39 40 51 15 56 38 65 40 68 56 52 76 40 63Z" fill="#e8b05e"/>
+                <path d="M29 40 52 46 75 39 72 51 53 59 32 52Z" fill="#061727"/>
+                <path d="M29 43 52 48 74 42 72 60 54 78 31 60Z" fill="url(#steel)" stroke="#1c2939" stroke-width="2"/>
+                <path d="M31 44 52 49 75 42 73 49 52 56 31 51Z" fill="#061625"/>
+                <path d="M29 39 53 43 77 37 77 42 55 48 54 75 50 78 49 48 28 44Z" fill="url(#brass)"/>
+                <path d="M35 55v5m5-3v7m5-5v9m16-11v9m5-11v6" fill="none" stroke="#162032" stroke-width="2.8"/>
+                <path d="M28 50 19 46 9 28 20 35 7 16 24 26 14 6 34 21 36 31 30 39Z" fill="url(#brass)" stroke="#2e2521" stroke-width="1.4"/>
+                <circle cx="30" cy="43" r="5" fill="#a53427" stroke="#ffdb80" stroke-width="2"/>
+                <path d="M31 64 50 80 73 62 67 77 50 86 35 77Z" fill="url(#brass)"/>
+                <path d="m50 77 6 6-6 7-6-7Z" fill="#a9322a" stroke="#ffe6ab" stroke-width="1.5"/>
+              </svg>
+              <div><div class="commissionName">初 渡 <i></i> 护 航 军 令</div><strong id="speaker"></strong></div>
+              <div class="orderStage"><b id="folio"></b><span id="seals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <div class="vellum">
+              <div class="scriptTitle"><h2 id="orderTitle" aria-live="polite"></h2><span></span></div>
+              <p id="orderText"></p>
+              <div id="chainWork" hidden>
+                <span>升起铁索</span><div id="links" aria-hidden="true"></div><b></b>
+              </div>
+              <div id="orderCue">
+                <button id="orderAction" type="button"><kbd></kbd><strong></strong><i>›</i></button>
+                <div id="orderHint"><kbd></kbd><strong></strong></div>
+              </div>
+            </div>
+          </article>
+          <button id="orderToggle" type="button" aria-controls="scroll" aria-expanded="true"><kbd>I</kbd><span>收起军令</span></button>
+        </aside>
         <div id="tip"></div>
         <div class="fieldOnly" id="horizon">
           <div id="nav" class="rim">
@@ -207,7 +252,7 @@
             <small id="phase"></small>
             <b id="quest"></b>
             <span id="brief"></span>
-            <div id="lessonBar"></div>
+
           </div>
           <div id="prompt" class="rim"></div>
           <div id="event"></div>

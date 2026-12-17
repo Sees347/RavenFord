@@ -31,7 +31,7 @@ export function cycle(dir) {
   const teams = squads();
   const i = teams.indexOf(chosen());
   if (!teams.length) {
-    notify('从蓝旗拖向岸边空地或目标，派出第一队','notify',1.5);
+    notify('先点蓝旗，再点绞盘船派出援军','notify',1.5);
     return;
   }
   pick(teams[i < 0 ? (dir > 0 ? 0 : teams.length-1) : (i+dir+teams.length)%teams.length]);

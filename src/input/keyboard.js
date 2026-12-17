@@ -1,3 +1,4 @@
+import { toggleLesson } from '../ui/lesson.js';
 import { cycle } from '../ui/companies.js';
 import { interact } from '../actor/boarding.js';
 import { audioToggle, quietBattle, sound } from '../audio/mixer.js';
@@ -44,6 +45,9 @@ function bindKeyboard() {
       return;
     }
     switch (e.code) {
+      case 'KeyI':
+        if(!e.ctrlKey && !e.altKey && !e.metaKey) toggleLesson();
+        break;
       case 'KeyV':
         if (!game.map) toggleFollow();
         break;

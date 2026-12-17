@@ -79,6 +79,7 @@ function createGame(level = 1) {
     changes: 0,
     captured: 0,
     orders: 0,
+    escort: { waves: 0, landed: 0, lastAt: -Infinity },
     notice: '',
     noticeCategory: null,
     until: 0,

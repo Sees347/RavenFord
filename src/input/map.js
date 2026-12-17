@@ -143,7 +143,7 @@ function bindMap() {
     } else if (game.selected.length) dispatch(game.selected.slice(), id);
     else if (game.nodes[id].wave)
       notify(game.nodes[id].fired ? '已完成增援' : '从蓝色据点拖到这里，阻止敌方巨人增援');
-    else if (id === SHIP) notify('从蓝方据点拖线至金色绞盘船，兵力超过守卫即可占领');
+    else if (id === SHIP) notify('先点一面蓝旗，再点绞盘船补充驻军');
   };
   window.addEventListener('pointerup', (ev) => {
     if (ev.button === 0 && game.actor) game.actor.held = false;

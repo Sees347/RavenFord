@@ -27,7 +27,7 @@ export async function bundle(entry = 'src/main.js') {
   checkDependencies(result.metafile.inputs);
   const scripts = [await read('vendor/three.r171.js'), result.outputFiles[0].text];
   const styles = await Promise.all(
-    ['base', 'field', 'deck', 'campaign'].map((n) => read('src/styles/' + n + '.css')),
+    ['base', 'field', 'deck', 'campaign', 'lesson'].map((n) => read('src/styles/' + n + '.css')),
   );
   const atlas = await read('assets/components.png', 'base64');
   const css = styles.join('\n').replace('__UI_ATLAS__', () => atlas);

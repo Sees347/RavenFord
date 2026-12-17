@@ -11,7 +11,7 @@ import { game } from '../core/state.js';
 import { canStrike, troops } from '../strategy/orders.js';
 import { nearestAlly, quickPair } from '../strategy/quick.js';
 import { $ } from './dom.js';
-import { fieldLessonUI, lessonField } from './lesson.js';
+import { fieldLessonUI, lessonActive } from './lesson.js';
 import { renderChart } from './minimap.js';
 import { change, eta } from './projection.js';
 
@@ -142,6 +142,10 @@ function fieldHud() {
   change($('fieldStrike').lastElementChild, game.strike ? '破阵已用' : owned ? '破阵 ×1' : '夺船解锁');
   renderChart(a, b);
   fieldLessonUI();
+  if (easy && lessonActive() && !a.deck && !a.transfer && !game.arrived) {
+    $('prompt').classList.remove('live');
+    change($('prompt'), a.held ? '红圈亮起时，后退避开巨人' : 'WASD 移动　·　左键挥剑　·　中键锁敌');
+  }
   if (a.lock)
     change(
       $('prompt'),

@@ -1,0 +1,475 @@
+/* 初渡的随军手令。战图上只占用北岸的空白区域，提示不拦截调兵。 */
+#orders {
+  position: absolute;
+  z-index: 5;
+  top: 2.3rem;
+  left: 2.4rem;
+  width: 45rem;
+  pointer-events: none;
+  font-size: 1.91rem;
+  filter: drop-shadow(0 0.5rem 0.85rem #09182259);
+}
+#orders button {
+  pointer-events: auto;
+}
+#orders article {
+  border: 1px solid #643d1c;
+  background: #a57d3b;
+  padding: 0.27rem;
+  clip-path: polygon(
+    0 1.1rem,
+    1.1rem 0,
+    calc(100% - 1.1rem) 0,
+    100% 1.1rem,
+    100% calc(100% - 1.1rem),
+    calc(100% - 1.1rem) 100%,
+    1.1rem 100%,
+    0 calc(100% - 1.1rem)
+  );
+  background: linear-gradient(128deg, #fce4a9, #ae7330 24%, #f5d389 49%, #8b5723 79%, #ffe8a6);
+}
+#orders .commission {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 7.55rem;
+  padding: 1rem 1.9rem 1rem 10.2rem;
+  color: #fff5d0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 3px, #f1faff04 3px 4px),
+    linear-gradient(112deg, #162b3f, #1a3c50 56%, #0a1e30);
+  box-shadow:
+    inset 0 0 0 0.3rem #142236,
+    inset 0 0 0 0.42rem #c99e5c;
+}
+#orders #marshal {
+  position: absolute;
+  left: 1rem;
+  top: 0.1rem;
+  width: 8.4rem;
+  z-index: 2;
+  filter: drop-shadow(0 0.35rem 0.22rem #32190888);
+}
+.commissionName {
+  font: 600 1.42rem var(--serif);
+  color: #ecd098;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.commissionName i {
+  display: inline-block;
+  transform: rotate(45deg);
+  vertical-align: middle;
+  margin: 0 0.7rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: #f0c476;
+}
+#speaker {
+  font: 700 2.02rem var(--serif);
+  letter-spacing: 0.07em;
+}
+.orderStage {
+  margin-left: auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+}
+#folio {
+  font: 600 1.95rem/1 var(--roman);
+  letter-spacing: 0.12em;
+  color: #fbd999;
+}
+#seals {
+  display: flex;
+  gap: 0.95rem;
+}
+#seals i {
+  width: 0.83rem;
+  height: 0.83rem;
+  transform: rotate(45deg);
+  border: 1px solid #a5977a;
+}
+#seals i.active {
+  background: #ffe298;
+  border-color: #fff4bd;
+  box-shadow: 0 0 0.75rem #f8ae2f;
+}
+#seals i.done {
+  background: #a08048;
+  border-color: #e1bc80;
+}
+#orders .vellum {
+  position: relative;
+  isolation: isolate;
+  padding: 1.55rem 2.4rem 1.9rem;
+  color: #292319;
+  background:
+    radial-gradient(ellipse at 52% 38%, #fff7dbbb 4%, transparent 75%),
+    repeating-linear-gradient(178deg, #94622009 0 1px, transparent 1px 4px),
+    linear-gradient(100deg, #ebc58b, #f8e9c0 15%, #f6e2b5 80%, #d9ae71);
+  box-shadow:
+    inset 0 0 1.2rem #8453288a,
+    inset 0 0.45rem 0.65rem #7850283d;
+}
+.vellum:before {
+  content: '';
+  position: absolute;
+  inset: 0.65rem;
+  border: 1px solid #8a582f80;
+  outline: 1px solid #fff1bd80;
+  z-index: -1;
+}
+.scriptTitle {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0 0 0.7rem;
+}
+#orderTitle {
+  font: 900 2.74rem/1.28 var(--serif);
+  letter-spacing: 0.06em;
+  color: #562615;
+}
+.scriptTitle span {
+  flex: 1;
+  height: 1px;
+  background: #986a37a6;
+  position: relative;
+  margin-right: 0.75rem;
+}
+.scriptTitle span:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: #91632f;
+  transform: translate(50%, -50%) rotate(45deg);
+}
+#orderText {
+  font:
+    500 1.9rem/1.55 'Microsoft YaHei',
+    sans-serif;
+  text-wrap: pretty;
+}
+#orderCue {
+  margin-top: 1.15rem;
+}
+#orders kbd {
+  width: auto;
+  height: auto;
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    700 1.75rem/1.22 'Georgia',
+    'Microsoft YaHei',
+    sans-serif;
+  background: #ffdfa0;
+  color: #322312;
+  border: 1px solid #93622b;
+  border-radius: 0.46rem;
+  min-width: 4.4rem;
+  padding: 0.27rem 0.78rem;
+  box-shadow: 0 0.2rem 0 #aa743d;
+}
+#orderHint,
+#orderAction {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font: 700 2rem var(--serif);
+}
+#orderHint {
+  padding: 1rem 0 0;
+  border-top: 1px solid #84573070;
+  color: #143e54;
+}
+#orderHint kbd {
+  background: #234358;
+  color: #fff3c9;
+  box-shadow: 0 0.2rem 0 #1c2527;
+  border-color: #304354;
+}
+#orderAction {
+  justify-content: center;
+  width: 100%;
+  padding: 1.1rem 1.6rem;
+  background: linear-gradient(#2a5465, #122e43);
+  border: 1px solid #3a2913;
+  box-shadow:
+    inset 0 0 0 0.23rem #122534,
+    inset 0 0 0 0.35rem #b99b5a,
+    0 0.25rem 0.3rem #693c2255;
+  border-radius: 0.55rem;
+  color: #fff2c8;
+}
+#orderAction i {
+  font: 700 2.8rem/1 var(--roman);
+  color: #ffcd7c;
+}
+#orders #orderToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3.5rem;
+  margin-top: 0.65rem;
+  background: #11283aed;
+  padding: 0.58rem 1.15rem;
+  border: 1px solid #bc975a;
+  border-radius: 0.45rem;
+  color: #f4e3bf;
+  font-size: 1.53rem;
+  letter-spacing: 0.06rem;
+}
+#orders #orderToggle kbd {
+  min-width: 2rem;
+  padding: 0.05rem 0.42rem;
+  font-size: 1.37rem;
+  box-shadow: none;
+}
+#orders .receipt .commission {
+  background: linear-gradient(135deg, #103132, #1c5348);
+}
+#orders .receipt #orderHint kbd {
+  background: #235744;
+}
+#orders .urgent .commission {
+  background: linear-gradient(122deg, #50221f, #852c1d);
+}
+#orders .urgent #orderTitle {
+  color: #872714;
+}
+#orders:has(article.intro) {
+  width: 47rem;
+}
+#orders .intro #orderTitle {
+  font-size: 3.08rem;
+}
+#orders .intro .vellum {
+  padding: 2.1rem 2.55rem 2.15rem;
+}
+#orders .intro #orderText {
+  font-size: 2.05rem;
+  line-height: 1.66;
+}
+#orders .intro #orderCue {
+  margin-top: 1.75rem;
+}
+.guided #objective {
+  display: none;
+}
+body:not(.field) #orders {
+  top: 1.15rem;
+  left: 1.55rem;
+  width: 46rem;
+}
+body:not(.field) #orders .commission {
+  min-height: 5.15rem;
+  padding: 0.75rem 1.75rem 0.75rem 7.5rem;
+}
+body:not(.field) #orders #marshal {
+  width: 5.95rem;
+  top: -0.05rem;
+}
+body:not(.field) #orders .commissionName {
+  display: none;
+}
+body:not(.field) #orders .orderStage {
+  display: flex;
+  gap: 1.3rem;
+  align-items: center;
+}
+body:not(.field) #orders .vellum {
+  padding: 1.05rem 2rem 1.3rem;
+}
+body:not(.field) #orders .scriptTitle {
+  margin-bottom: 0.45rem;
+}
+body:not(.field) #orderText {
+  font-size: 1.82rem;
+  line-height: 1.48;
+}
+body:not(.field) #orderTitle {
+  font-size: 2.32rem;
+}
+body:not(.field) #orderCue {
+  margin-top: 0.55rem;
+}
+body:not(.field) #orderHint {
+  padding-top: 0.65rem;
+}
+body:not(.field) #orderAction {
+  padding: 0.65rem 1rem;
+}
+body:not(.field) #orders #orderToggle {
+  position: absolute;
+  right: 1.8rem;
+  bottom: 1.25rem;
+  margin: 0;
+  min-height: 3rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 1.4rem;
+}
+body:not(.field) #orders #orderToggle[aria-expanded='false'] {
+  position: static;
+}
+body:not(.field) #orderCue {
+  margin-right: 11.8rem;
+}
+body.guided #game #warClock {
+  display: none;
+}
+body.guided #game #companies {
+  left: auto;
+  right: 1.5rem;
+  top: 1.2rem;
+  transform: none;
+}
+body.guided #markers .pin[data-guide] {
+  clip-path: none;
+  z-index: 7;
+  --line: #fff1a0;
+  outline: 0.38rem solid #ffdf62;
+  outline-offset: 0.56rem;
+  border-radius: 0.35rem;
+  filter: drop-shadow(0 0 0.4rem #342107) drop-shadow(0 0 0.65rem #ffb71b);
+  animation: raven-focus 1.45s ease-in-out infinite;
+}
+body.guided #markers .pin.ship[data-guide]:before {
+  clip-path: var(--shape);
+}
+body.guided #markers .pin[data-guide]:not(.sel):after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -3.6rem;
+  transform: translateY(-50%);
+  border: 1.25rem solid transparent;
+  border-right: 1.65rem solid #ffe16f;
+  filter: drop-shadow(0.2rem 0.25rem 0.15rem #572e11);
+}
+@keyframes raven-focus {
+  50% {
+    outline-color: #fff5c6;
+    outline-offset: 0.88rem;
+    filter: drop-shadow(0 0 0.45rem #3a1906) drop-shadow(0 0 1rem #ffc851);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.guided #markers .pin[data-guide],
+  body.guided #switchMap.teach {
+    animation: none;
+  }
+}
+/* 战图上军令置于船的对岸，收起时为原任务板和最后攻势计时留位。 */
+.field #orders:has(#scroll[hidden]) {
+  top: 15.2rem;
+}
+body:not(.field) #game:has(#warClock:not([hidden])) #orders:has(#scroll[hidden]) {
+  top: 6.5rem;
+}
+body.guided:not(.field) #orders.west {
+  left: auto;
+  right: 1.55rem;
+}
+body.guided:not(.field) #game:has(#orders.west) #companies {
+  left: 1.5rem;
+  right: auto;
+}
+
+@media (min-aspect-ratio: 37/20) {
+  body:not(.field) #orders {
+    width: 48rem;
+  }
+  body:not(.field) #orders .vellum {
+    padding: 1rem 1.8rem;
+  }
+  body:not(.field) #orderText {
+    font-size: 1.72rem;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 1050px) and (min-height: 570px) {
+  #orders #orderText {
+    font-size: clamp(12px, 1.95rem, 16px);
+  }
+}
+
+#chainWork {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  margin: 0.55rem 0;
+  color: #64291b;
+  font: bold 1.65rem var(--serif);
+}
+#chainWork b {
+  min-width: 5rem;
+  text-align: right;
+  font-size: 1.95rem;
+}
+#links {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 0.3rem;
+}
+#links i {
+  flex: 1;
+  height: 1.32rem;
+  margin: 0 -0.27rem;
+  border: 0.28rem solid #947e61;
+  border-radius: 0.8rem;
+  box-shadow: 0 0.15rem #fff9deb0;
+}
+#links i:nth-child(even) {
+  height: 0.71rem;
+}
+#links i.raised {
+  border-color: #205360;
+  background: #55908188;
+  box-shadow: 0 0.12rem 0.1rem #0d202e66;
+}
+body.guided #game #orders .urgent #orderText {
+  font-size: 1.76rem;
+}
+body.guided #game #orders .urgent #orderCue {
+  margin-top: 0.18rem;
+}
+body.guided #game #orders .urgent #orderHint {
+  padding-top: 0.4rem;
+}
+body.guided #game #orders .urgent .vellum {
+  padding-top: 0.95rem;
+}
+body.guided #game #orders .urgent .scriptTitle {
+  margin-bottom: 0.35rem;
+}
+body.guided #game #orders .urgent #chainWork {
+  margin: 0.15rem 0;
+}
+body.guided #fieldBar #embarkKey {
+  background: #b3915f;
+  --face: linear-gradient(#29475a, #1b3141);
+  color: #f7dfb4;
+  --line: #b3915f;
+  text-shadow: 0 1px #13262c;
+}
+body.guided #fieldBar #embarkKey:after {
+  background: var(--face);
+  outline: 1px solid #ae8643;
+}
+body.guided #fieldBar #embarkKey:before {
+  background: #172c39;
+}
+@media (max-aspect-ratio: 4/3) {
+  body.guided #companies span {
+    display: none;
+  }
+}

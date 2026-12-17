@@ -38,6 +38,14 @@ export function updateSquad(m,dt){
  }
  centre(m);
  if(m.flag||!ready.length)return;
+ // Count individual arrivals before the squad splits. Automatic reserves do not
+ // complete the player's order. Redirecting a company gives it manual control.
+ if(game.level===1 && t===game.ship && m.team===1 && !m.auto){
+  if(!m.delivered)game.escort.waves++;
+  m.delivered=true;
+  game.escort.landed+=ready.length;
+  game.escort.lastAt=game.time;
+ }
  if(t===game.ship||t.wave||t.team===m.team){
   if(ready.length===m.n){arrive(t,m);m.done=true}
   else if(!t.wave){

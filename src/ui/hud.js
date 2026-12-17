@@ -9,7 +9,7 @@ import { game } from '../core/state.js';
 import { canStrike, inReach, postPreview, troops, tutorialHold } from '../strategy/orders.js';
 import { $ } from './dom.js';
 import { fieldHud } from './field.js';
-import { lessonPlan } from './lesson.js';
+import { renderLesson, lessonActive } from './lesson.js';
 import { change, contents, eta } from './projection.js';
 import { ratios } from './state.js';
 
@@ -19,7 +19,7 @@ function updateHud() {
     clock = Math.floor(game.time);
   const pad = (x) => String(x).padStart(2, '0');
   change($('clock'), pad(Math.floor(clock / 60)) + ':' + pad(clock % 60));
-  const label = game.mode === 'ready' ? (game.level === 1 ? '开始调兵' : '开始战役') : '暂停战役';
+  const label = game.mode === 'ready' ? (game.level === 1 ? '立即启航' : '开始战役') : '暂停战役';
   if ($('start').textContent !== label || !$('start').childElementCount) {
     const ready = game.mode === 'ready';
     $('start').classList.toggle('primary', ready);
@@ -32,11 +32,7 @@ function updateHud() {
     $('dInfo'),
     game.strike ? '本局已使用' : b.team !== 1 ? '夺船解锁' : game.aim ? '点击取消' : '巨人 −5 · 1 次',
   );
-  if (game.level === 1) {
-    let l = lessonPlan();
-    change($('lesson'), l.title);
-    change($('guide'), l.tip);
-  }
+  renderLesson();
   function skill(id, sub, active, used, fraction, txt) {
     const el = $(id);
     el.disabled = active || used;
@@ -97,10 +93,6 @@ function updateHud() {
     return;
   }
   updateCompanies();
-  if (game.level === 1) {
-    const step = lessonPlan().step;
-    change($('step'), '0' + step + ' / 08');
-  }
   if (game.level > 1 && !game.selected.length && game.gate > 0 && game.blocked > 0)
     change(
       $('gInfo'),
@@ -120,7 +112,9 @@ function updateHud() {
     if (post && post.team === 2 && (eta(post.x) <= 14 || game.mode === 'ready'))
       hint = '抢占' + post.name + ' · ' + eta(post.x) + ' 秒后将出现敌方巨人';
   }
-  if (game.level === 1) hint = lessonPlan().msg;
+  if (game.level === 1) hint = lessonActive() ?
+    (game.mode==='ready'?'启航前可从容调兵 · 确认派兵后开战':'随时按 P 暂停 · 船上驻军优先承伤') :
+    '先点蓝旗，再点绞盘船补兵 · 驻军先承伤';
   if (game.arrived)hint='最后攻势 · 驻军优先承伤，守住绞盘船！';
   if (game.level > 1 && b.team === 1 && !game.arrived && pointer.hover === SHIP)
     hint = '从绞盘船拖向附近据点即可登陆，至少留 1 人护船';
@@ -134,8 +128,8 @@ function updateHud() {
       n +
       ' 人　　' +
       (pointer.hover >= 0 && !game.selected.includes(pointer.hover)
-        ? '松开前往' + game.nodes[pointer.hover].name
-        : '拖向目标或空地布防') +
+        ? (pointer.drag?.moved?'松开前往':'点击前往') + game.nodes[pointer.hover].name
+        : '点选船旗补兵，或拖至空地布防') +
       '　/　右键取消';
   }
   if (game.nodes[pointer.hover]?.wave && !game.nodes[pointer.hover].fired) {

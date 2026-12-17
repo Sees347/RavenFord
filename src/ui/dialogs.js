@@ -166,7 +166,7 @@ function shortcuts() {
   return (
     '<div class="keys rule">' +
     (game.level === 1
-      ? '拖线出兵　　划过友军合兵'
+      ? '点蓝旗再点船补兵　　I 开关军令'
       : (game.map ? '<kbd>X</kbd> ' : '<kbd>Q</kbd> ') +
         (game.map ? '出兵比例' : '就近调兵') +
         '　<kbd>H</kbd> 远程落闸　<kbd>' + (game.map ? 'T' : 'E') + '</kbd> 急行令　<kbd>G</kbd> 破阵') +
@@ -227,7 +227,7 @@ function help() {
       '按住左键挥剑，每击 2 点，最多击中两个巨人。<br>红圈亮起时后退。阵亡后可指挥，5 秒后集结。',
     ],
     ['地图指挥官', 'WASD 按地图方向移动，Shift 奔跑。近身自动迎击巨人，不追击。<br>自动命中不计入亲自命中星。Tab 也能切换视角。'],
-    ['出兵与合围', 'Tab 打开实时地图，从蓝旗拖向目标。<br>划过蓝旗合兵，拖到空地设岸防旗。'],
+    ['出兵与合围', 'Tab 打开实时地图，先点蓝旗，再点目标。<br>划过蓝旗合兵，拖到空地设岸防旗。'],
     ['小队改令', '地图点兵数或 Q / E 切队，再点地面驻守、点巨人迎击。<br>点船或据点进驻，右键或 Esc 取消选择。'],
     ['推进与驻守', '右键点击蓝旗切换驻守。自动部队消耗驻军。<br>手动派兵后，该据点暂停自动推进 5 秒。'],
     ['占领地区', '小队会主动围攻巨人。清理守卫后，<br>至少一名士兵进驻 3 秒才能占领。'],
@@ -266,7 +266,7 @@ function help() {
     '<div class="manual">' +
       body +
       '</div><div class="keys rule">' +
-      (easy ? '' : 'H　远程落闸　 /　') +
+      (easy ? 'I　开关军令　 /　' : 'H　远程落闸　 /　') +
       'Tab　切换视角　 /　 M　静音　 /　 空格　开始或暂停　 /　 R　重开确认</div><div class="credits">第二关配乐 · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1100884" target="_blank" rel="noopener noreferrer">Crusade</a> — Kevin MacLeod (incompetech.com) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 已剪辑、调音及转码</div>',
     '明白了',
   );
@@ -294,7 +294,7 @@ function result() {
   const tips = win
     ? [
         '',
-        '下一关按 H 远程落闸。护航时可以登陆，也可按 G 破阵。',
+        '铁索已升，蓝湾港得救了！下一关等船过闸后，按 H 拦截追艇。',
         '下一关争夺两座渡口，船经过时，守方将派出援军。',
         '下一关敌营开始集结反攻。赤岩堡集结时，可在西境堡前插旗截援。',
         '下一关北哨已归我方，趁敌军集结抢下松岭堡。',
@@ -302,6 +302,9 @@ function result() {
         '终局可选支线是守石桥镇和一座北岸堡。第 32 秒后增援加快。',
         '七关战役终章护航成功。可从选关菜单挑战更高的船体耐久。',
       ][game.level]
+     : game.level===1 ? (!game.escort.landed
+        ? '罗兰的战报 · 援军未能登船。下次先按 Tab，点西境堡蓝旗，再点绞盘船。'
+        : '罗兰的战报 · 援军已有 '+game.escort.landed+' 人登船。下次让南哨提前增援，别等驻军耗尽。')
     : '提前把援军调到船上，抢占蓝湾港可缩短最后 20 秒的增援路线。';
   const voyage =
     '<p>击退巨人 ' +
@@ -323,7 +326,7 @@ function result() {
   show(
     win ? 'win' : 'loss',
     win ? '护航成功　'+'★'.repeat(stars)+'☆'.repeat(3-stars) : '护航失败',
-    '<b>' + game.why + '。</b>' + (win?'<p>坚守 20 秒 ✓　耐久 ≥ 24 '+(game.ship.hp>=24?'✓':'—')+'　前线手动命中巨人 '+(game.hits?'✓':'—')+'</p>':'') + stats + tips + voyage + extra + (game.war ? '<p>巨人增援 '+game.war.wave+' 名　敌方反攻 '+game.war.raids+' 次　阻击 '+game.war.stopped+' 次</p>' : ''),
+    '<b>' + game.why.replace(/[。！]$/, '') + '。</b>' + (win?'<p>坚守 20 秒 ✓　耐久 ≥ 24 '+(game.ship.hp>=24?'✓':'—')+'　前线手动命中巨人 '+(game.hits?'✓':'—')+'</p>':'') + stats + tips + voyage + extra + (game.war ? '<p>巨人增援 '+game.war.wave+' 名　敌方反攻 '+game.war.raids+' 次　阻击 '+game.war.stopped+' 次</p>' : ''),
     next ? '下一关 · ' + chapterNames[game.level + 1] : '再战一局',
     '返回布阵',
   );

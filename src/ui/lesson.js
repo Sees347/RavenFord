@@ -1,60 +1,109 @@
 import { canBoard } from '../actor/boarding.js';
-import { livingGiants } from '../combat/giants.js';
-import { PORT } from '../config/levels.js';
 import { game } from '../core/state.js';
+import { voyage } from '../config/rules.js';
+import { SHIP } from '../config/levels.js';
+import { lessonPlan } from '../strategy/lesson.js';
 import { $ } from './dom.js';
+import { pins } from './markers.js';
 import { change } from './projection.js';
 
-function lessonField() {
-  const [step, title, detail] = lessonStage();
-  return [String(step).padStart(2, '0'), title, detail];
+let open = true;
+let marked = null;
+
+export function lessonActive() {
+  return game.level === 1 && open && (game.mode === 'ready' || game.mode === 'play');
 }
 
-function lessonPlan() {
-  const [step, title, tip, msg, path] = lessonStage();
-  return {
-    step,
-    title,
-    tip,
-    msg,
-    path,
-  };
+export function toggleLesson() {
+  if (game.level !== 1 || !['ready', 'play'].includes(game.mode)) return;
+  open = !open;
+  renderLesson();
 }
 
-function fieldLessonUI() {
+function markPin(id) {
+  const next = id == null ? null : pins[id];
+  if (marked === next) return;
+  if (marked) delete marked.dataset.guide;
+  marked = next;
+  if (marked) marked.dataset.guide = id === SHIP ? 'ship' : 'flag';
+}
+
+export function renderLesson() {
+  const show = lessonActive();
+  const easy = game.level === 1;
+  $('orders').hidden = !easy || !['ready', 'play'].includes(game.mode);
+  document.body.classList.toggle('guided', show);
+  if (!show || !game.map) markPin(null);
+  if (!easy) return;
+  const l = lessonPlan();
+  $('scroll').hidden = !show;
+  $('orderToggle').setAttribute('aria-expanded', String(show));
+  change($('orderToggle').lastElementChild, show ? '收起军令' : '展开军令');
+  const step = '0' + l.step + ' / 05';
+  change($('step'), show ? step : '护航');
+  change($('lesson'), show ? l.title : game.arrived ? '守住船体' : '护送绞盘船');
+  change($('guide'), l.report);
+  if (!show) return;
+  if (game.map) markPin(l.target);
+  $('orders').classList.toggle('west', game.ship.x < 0);
+  $('chainWork').hidden = !game.arrived;
+  if (game.arrived) {
+    const left = Math.ceil(game.delivery);
+    change($('chainWork').lastElementChild, left + ' 秒');
+    const links = $('links');
+    if (!links.childElementCount) {
+      for (let i = 0; i < 10; i++) links.appendChild(document.createElement('i'));
+    }
+    if (links.dataset.left !== String(left)) {
+      links.dataset.left = String(left);
+      const progress = 1 - left / voyage.deliverySeconds;
+      Array.from(links.children).forEach((link, i) =>
+        link.classList.toggle('raised', i / 10 < progress),
+      );
+    }
+  }
+  const scroll = $('scroll');
+  scroll.classList.toggle('intro', !!l.intro);
+  scroll.classList.toggle('receipt', !!l.success);
+  scroll.classList.toggle('urgent', l.urgent);
+  const scene = l.step + ':' + l.title;
+  if (scroll.dataset.scene !== scene) {
+    scroll.dataset.scene = scene;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      scroll.animate(
+        [
+          { transform: 'translateY(-5px)', filter: 'brightness(1.18)' },
+          { transform: 'none', filter: 'none' },
+        ],
+        { duration: 340 },
+      );
+    }
+  }
+  change($('speaker'), l.role);
+  change($('folio'), step);
+  Array.from($('seals').children).forEach((seal, i) => {
+    seal.classList.toggle('done', i < l.step - 1);
+    seal.classList.toggle('active', i === l.step - 1);
+  });
+  change($('orderTitle'), l.title);
+  change($('orderText'), l.tip);
+  const actionable = ['Tab', 'F'].includes(l.key);
+  const cue = $(actionable ? 'orderAction' : 'orderHint');
+  $('orderAction').hidden = !actionable;
+  $('orderHint').hidden = actionable;
+  if (actionable) cue.dataset.key = l.key;
+  change(cue.firstElementChild, l.key);
+  change(cue.children[1], l.action);
+}
+
+export function fieldLessonUI() {
   const easy = game.level === 1,
     a = game.actor;
-  $('practice').hidden = !easy;
-  $('embarkKey').hidden = $('skipDeck').hidden =
-    !easy || game.ship.team !== 1 || a.drilled || a.deck || a.boarded;
-  $('switchMap').classList.remove('teach');
-  if (!easy) return;
-  const [s, title, desc, msg] = lessonStage();
-  change($('embarkKey'), canBoard() ? 'F　登上绞盘船' : 'F　接引登船');
-  $('switchMap').classList.toggle('teach', s === 3 || s === 4 || s === 7);
-  $('practice').hidden = s === 5 || s === 6 || a.deck;
-  const bar = $('lessonBar');
-  if (bar.dataset.step !== String(s)) {
-    bar.dataset.step = s;
-    bar.innerHTML = Array.from(
-      {
-        length: 8,
-      },
-      (_, i) => '<i class="' + (i < s - 1 ? 'done' : i === s - 1 ? 'now' : '') + '"></i>',
-    ).join('');
-  }
-  if (!a.transfer && s < 8 && !a.lock && !a.deck) change($('prompt'), msg);
+  $('practice').hidden = !easy || a.deck;
+  $('embarkKey').hidden = !easy || game.ship.team !== 1 || a.drilled || a.deck || a.boarded;
+  $('skipDeck').hidden = $('embarkKey').hidden || (lessonActive() && !game.escort.waves);
+  $('switchMap').classList.toggle('teach', lessonActive() && !a.seenMap);
+  if (easy) change($('embarkKey'), canBoard() ? 'F　登上绞盘船' : 'F　接引登船');
 }
 
-function lessonStage(){
- const b=game.ship;
- if(game.arrived)return [8,'守住绞盘船','坚守 '+Math.ceil(game.delivery)+' 秒','敌军总攻 · 赶快给船补兵',[]];
- if(game.relief && b.hp<15)return [7,'蓝卫救援','蓝卫巨人会主动拦截敌方巨人。','蓝卫已出动 · 继续补充驻军',[]];
- if(b.x>10)return [6,'准备总攻','抵港将吹响号角，随后坚守 20 秒。','从附近蓝旗向船上增兵',[]];
- if(b.x>2)return [5,'夺港补给','占港可以就近增援，胜负只看船体。','主角可走桥，也可直接涉水',[]];
- if(b.x>-6)return [4,'中段护航','船上不能自动生产驻军。','Tab 调兵 · 靠近船按 F 登船',[]];
- if(game.orders)return [3,'掩护船队','抵港后保持船体存活 20 秒。','WASD 移动 · 地图自动迎击巨人',[]];
- if(!game.map)return [1,'保护绞盘船','船已归我方，驻军先承伤。','滚轮拉远或 Tab 打开战术地图',[]];
- return [2,'补充驻军','从西境堡拖向绞盘船。','沿金线派兵 · 驻军优先承伤',[0,8]];
-}
-export { fieldLessonUI, lessonField, lessonPlan };
+export { lessonPlan };

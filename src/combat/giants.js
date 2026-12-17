@@ -56,7 +56,7 @@ function hurtGiant(g, n, source) {
     if (game.actor.lock === g) game.actor.lock = null;
     presentation.sound('seize');
     presentation.flashAt(g, 1);
-    if (game.level === 1 && !g.home) notify('河岸已安全 · Tab 打开地图，派兵护船', 'capture');
+    if (game.level === 1 && !g.home) notify(game.map ? '河岸已安全 · 继续护送绞盘船' : '河岸已安全 · Tab 查看护航路线', 'capture');
   } else if (game.map || distance(g, game.actor) < 7) presentation.sound('hit');
 }
 
