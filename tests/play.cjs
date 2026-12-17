@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),engine=fs.readFileSync('src/battle.js','
 function run(plan,log=false,level=2){
  const cues=[]
  const ctx={G:null,sound(name){cues.push(name)},startMusic(){}}
- vm.runInNewContext(engine+';G=initialize(level);this.s=G;this.run={tick,command,charge,gate,start,postPreview}',Object.assign(ctx,{level}))
+ vm.runInNewContext(engine+';G=initialize(level);this.s=G;this.run={tick,command,charge,gate,start,postPreview,strike}',Object.assign(ctx,{level}))
  const {s:g,run:r}=ctx
  r.start()
  let events=[],old
@@ -88,4 +88,24 @@ assert.equal(both.cues.filter(c=>c==='reserve').length,2)
 assert.equal(skip.cues.filter(c=>c==='raid').length,2)
 assert.equal(early.cues.filter(c=>c==='gate').length,1)
 assert.equal(early.cues.filter(c=>c==='block').length,1)
-console.log('PASS: 13 battles across three levels')
+// Repeat the same failed route. At 55s only vary the vessel orders.
+function landing(useSkill,ratio){
+ return run((g,r,t)=>{
+  ai(g,r,t)
+  if(t===33)r.gate()
+  if(t!==55)return
+  assert.equal(g.ship.n,31)
+  assert.equal(g.nodes[3].team,2)
+  assert.equal(Math.floor(g.nodes[3].n),20)
+  if(useSkill)assert(r.strike(3))
+  if(ratio)r.command([8],3,1,ratio)
+ },false,3)
+}
+const variants=[landing(true,0),landing(false,.25),landing(true,.25),landing(false,.5),landing(true,.5)]
+assert.deepEqual(variants.map(g=>g.mode),['loss','loss','win','win','win'])
+assert.deepEqual(variants.map(g=>g.landed),[0,7,7,15,15])
+assert.deepEqual(variants.map(g=>g.time.toFixed(2)),['75.42','75.42','59.22','59.22','57.42'])
+assert.equal(variants[2].ship.n,34)
+assert.equal(variants[2].strike.after,10)
+assert.equal(variants[2].cues.filter(c=>c==='strike').length,1)
+console.log('PASS: 18 battles across three levels')

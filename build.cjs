@@ -5,4 +5,4 @@ const bank=Object.fromEntries(fs.readdirSync('assets/audio').filter(n=>n.endsWit
 const body='const AUDIO='+JSON.stringify(bank)+',ASSET="'+embed('assets/river-kit/RiverKit.glb')+'";\n'+['battle','land','view','audio','input','dialog'].map(n=>text('src/'+n+'.js')).join('\n')
 const hud=text('src/hud.css').replace('/*SPRITES*/',()=>embed('assets/ui/components.png'))
 const html=text('src/shell.html').replace('/*HUD*/',()=>hud).replace('/*LIB*/',()=>text('vendor/three.r171.js')).replace('/*BUILD*/',()=>body)
-fs.writeFileSync('RavenFord.html',html)
+fs.writeFileSync('RavenFord_v2.3.html',html)

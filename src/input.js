@@ -1,4 +1,4 @@
-const icons={clock:'M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12M12 6V12L16 14',gate:'M3 4H21V7H3ZM5 8V20M19 8V20M9 7V17L10 19M15 7V17L14 19M5 12H19M5 16H19',rush:'M2 7H10L16 12L10 17H2L8 12ZM14 5L22 12L14 19'}
+const icons={strike:'M12 2V7M12 17V22M2 12H7M17 12H22M4 12A8 8 0 1 1 20 12A8 8 0 1 1 4 12M10 12L12 10L14 12L12 14Z',clock:'M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12M12 6V12L16 14',gate:'M3 4H21V7H3ZM5 8V20M19 8V20M9 7V17L10 19M15 7V17L14 19M5 12H19M5 16H19',rush:'M2 7H10L16 12L10 17H2L8 12ZM14 5L22 12L14 19'}
 function icon(k,w=20){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 let dialog=false,drag=null,hover=-1
@@ -30,8 +30,10 @@ function updateMarkers(){
   const el=pins[p.id],is=p.id===SHIP
   if(p.off||p.fired){el.hidden=true;coords[p.id]=null;continue}
   el.className='pin tm'+p.team+(is?' ship':'')+(G.selected.includes(p.id)?' sel':'')+(hover===p.id?' hover':'')
+  if(G.aim&&!is)el.className+=validStrike(p)?' eligible':' dim'
+  if(G.selected.includes(SHIP)&&!is)el.className+=inReach(p)&&!(p.wave&&p.team===1)?' eligible':' dim'
   if(is)el.dataset.side=p.team===1?'友':'敌'
-  if(G.selected.includes(p.id))el.dataset.send='派 '+Math.floor(p.n*squads[G.ratio])+' 人'
+  if(G.selected.includes(p.id))el.dataset.send='派 '+troops(p)+' 人'
   if(!p.wave){change(el.firstChild,Math.floor(p.n));change(el.lastChild,p.name)}
   if(p.wave){
    el.className+=' post'
@@ -66,6 +68,7 @@ function lines(){
   ink.setLineDash(thin?[4,5]:drag?.moved?[8,4]:[]);ink.beginPath();ink.moveTo(0,0);ink.lineTo(d-8,0);ink.stroke()
   ink.beginPath();ink.moveTo(d,0);ink.lineTo(d-11,-5);ink.lineTo(d-11,5);ink.fill();ink.restore()
  }
+ drawOrders()
  if(G.level===1&&!follow&&!drag?.moved){
   const seq=lessonPlan().path
   for(let k=1;k<seq.length;k++){
@@ -99,6 +102,50 @@ function lines(){
   }
  }
 }
+function drawOrders(){
+ const b=G.ship
+ ink.save()
+ if(G.selected.includes(SHIP)&&!follow){
+  ink.beginPath()
+  for(let i=0;i<=96;i++){
+   const angle=i*TWO/96
+   const [x,y]=project(b.x+LANDING_RADIUS*Math.cos(angle),.12,b.z+LANDING_RADIUS*Math.sin(angle))
+   ink.lineTo(x,y)
+  }
+  ink.fillStyle='#fce8a51a';ink.fill()
+  ink.setLineDash([7,5]);ink.lineWidth=2;ink.strokeStyle='#ffe295';ink.stroke()
+ }
+ if(G.aim){
+  for(const p of G.nodes){
+   if(!validStrike(p)||!coords[p.id]?.[5])continue
+   const [x,y]=project(p.x,.28,p.z),r=W*(hover===p.id?.039:.031)
+   ink.beginPath();ink.ellipse(x,y,r,r*.63,0,0,TWO)
+   ink.strokeStyle='#fff4cb';ink.shadowColor='#ff4317';ink.shadowBlur=8;ink.lineWidth=3;ink.stroke()
+   ink.fillStyle='#ff672448';ink.fill()
+  }
+ }
+ const fx=G.strike
+ if(fx&&G.time-fx.time<1.15){
+  const t=(G.time-fx.time)/1.15,p=G.nodes[fx.id]
+  const [x,y]=project(p.x,1,p.z),[u,v]=project(fx.x,1,fx.z)
+  ink.setLineDash([]);ink.globalAlpha=1-t;ink.shadowColor='#ff622b';ink.shadowBlur=10
+  ink.strokeStyle='#ffe6a0';ink.lineWidth=4
+  if(t<.22){ink.beginPath();ink.moveTo(u,v);ink.lineTo(x,y);ink.stroke()}
+  for(let i=0;i<12;i++){
+   const a=i*TWO/12,r=(.018+.055*t)*W
+   ink.beginPath();ink.moveTo(x+.6*r*Math.cos(a),y+.6*r*Math.sin(a))
+   ink.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));ink.stroke()
+  }
+  ink.font='bold '+Math.max(19,W*.022)+'px Georgia';ink.textAlign='center'
+  ink.fillStyle='#fff6c8';ink.fillText('−'+(fx.before-fx.after),x,y-t*W*.04)
+ }
+ ink.restore()
+}
+function toggleStrike(){
+ if(G.aim){cancel();return}
+ if(!canStrike())return
+ setFollow(false);G.aim=true;sound('select')
+}
 function locate(e){
  let rect=stage.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,id=-1,score=1e4
  for(let i=0;i<G.nodes.length;i++){
@@ -108,26 +155,33 @@ function locate(e){
  }
  return {x,y,id}
 }
-function cancel(){drag=null;G.selected=[];hover=-1}
+function cancel(){G.aim=false;drag=null;G.selected=[];hover=-1}
 stage.oncontextmenu=e=>{e.preventDefault();cancel()}
 stage.onpointerdown=e=>{
  if(e.button!==0||dialog||menuOpen){cancel();return}
  let p=locate(e)
  stage.setPointerCapture(e.pointerId)
+ if(G.aim){drag={aim:true,src:p.id};return}
  if(p.id<0){cancel();return}
  drag={...p,src:p.id,sx:p.x,sy:p.y,old:G.selected.slice(),moved:false}
+ if(G.selected.length&&(G.selected.includes(SHIP)||p.id===SHIP))return
  if(source(G.nodes[p.id])&&!G.selected.includes(p.id)){G.selected.push(p.id);sound(G.selected.length===1?'select':'add')}
 }
 stage.onpointermove=e=>{
- const p=locate(e);hover=p.id;stage.style.cursor=p.id>=0?'pointer':drag?'crosshair':'default'
- if(!drag)return
+ const p=locate(e);hover=p.id;stage.style.cursor=G.aim?'crosshair':p.id>=0?'pointer':drag?'crosshair':'default'
+ if(!drag||drag.aim)return
  Object.assign(drag,p)
  if(Math.hypot(drag.sx-p.x,drag.sy-p.y)>6)drag.moved=true
- if(drag.moved&&p.id>=0&&source(G.nodes[p.id])&&!G.selected.includes(p.id)){G.selected.push(p.id);sound(G.selected.length===1?'select':'add')}
+ if(drag.moved&&drag.src!==SHIP&&!G.selected.includes(SHIP)&&p.id>=0&&p.id!==SHIP&&source(G.nodes[p.id])&&!G.selected.includes(p.id)){G.selected.push(p.id);sound(G.selected.length===1?'select':'add')}
 }
 stage.onpointerup=e=>{
  if(!drag||dialog||menuOpen)return
  const {id}=locate(e),d=drag;drag=null;hover=-1
+ if(d.aim){
+  if(G.aim&&d.src===id&&id>=0){if(!strike(id))sound('notify')}
+  else cancel()
+  return
+ }
  if(id<0){cancel();return}
  if(id===d.src&&!d.moved&&source(G.nodes[id])){
   if(d.old.includes(id))G.selected=G.selected.filter(n=>n!==id)
@@ -158,6 +212,10 @@ function hud(){
   const ready=G.mode==='ready'
   $('start').classList.toggle('primary',ready);contents('start',label,ready)
  }
+ $('strike').hidden=G.level===1
+ $('strike').disabled=!canStrike()
+ $('strike').setAttribute('aria-pressed',String(G.aim))
+ change($('dInfo'),G.strike?'本局已使用':b.team!==1?'夺船解锁':G.aim?'点击取消':'守军减半 · 1 次')
  if(G.level===1){
   let l=lessonPlan()
   change($('step'),'0'+l.step+' / 03');change($('lesson'),l.title);change($('guide'),l.tip)
@@ -178,11 +236,15 @@ function hud(){
   $(id).classList.toggle('done',t.team===1)
   change($(id).lastChild,t.team===1?'已控':'敌控')
  }
+ const tight=!escortMet()&&15-b.x+G.escorted-ROUTE*ESCORT_GOAL<4
+ $('escort').className=escortMet()?'met':tight?'danger':''
+ change($('escortLabel'),'护送 '+escortPct()+'% / '+GOAL_LABEL+(escortMet()?' ✓':''))
+ $('escort').lastChild.firstChild.style.width=clamp(G.escorted/(ROUTE*ESCORT_GOAL)*100,0,100)+'%'
  $('trail').className='tm'+b.team
  const urgent=G.arrived&&G.mode!=='win'
  $('deliver').classList.toggle('urgent',urgent);$('routeMsg').classList.toggle('urgent',urgent)
- change($('deliver'),G.mode==='win'?'护送成功':urgent?'交付剩余 '+Math.ceil(G.delivery)+' 秒':b.team===1?'护送入港':port.team===1?'截获绞盘船':'同时控制船与港')
- let hint=G.mode==='ready'?'从蓝方据点拖向目标，划过友军可合兵。夺船、夺港先后不限。':b.team!==1?'拖线派兵截获绞盘船，船上兵力必须超过守军':port.team!==1?'已截获绞盘船，向东进攻蓝湾港':'守住船和港口，注意敌方增援'
+ change($('deliver'),G.mode==='win'?'护送成功':urgent?'交付剩余 '+Math.ceil(G.delivery)+' 秒':b.team===1?'护送入港':port.team===1?'截获绞盘船':G.level>1?'截船护送 '+GOAL_LABEL:'同时控制船与港')
+ let hint=G.mode==='ready'?'尽早截船，护送至少一半航程，再控制船和港口。':b.team!==1?'拖线派兵截获绞盘船，船上兵力必须超过守军':port.team!==1?'已截获绞盘船，向东进攻蓝湾港':'守住船和港口，注意敌方增援'
  if(!G.used&&G.mode==='play'&&b.x>-5&&b.x<0)hint='按 F 可截停绞盘船，等它过闸再按可拦追艇'
  if(!G.used&&b.x>=0&&G.patrol!==null&&G.patrol<0)hint='现在按 F 关闭河闸 · 拦住追艇 4 秒可阻止 16 人增援'
  if(G.level===3&&!G.selected.length){
@@ -192,11 +254,13 @@ function hud(){
  if(G.level===1)hint=G.ship.team===1&&port.team===1?'护送中 · 按 C 可切换跟船视角':G.ship.team===1?'拖线划过多个蓝色据点，合兵攻港':'蓝方是你 · 每次派出一半兵力，超过守军即可占领'
  if(G.arrived)hint=(b.team===1?'立即夺下蓝湾港':'立即夺回绞盘船')+' · 交付还剩 '+Math.ceil(G.delivery)+' 秒'
  if(port.team===1&&b.team!==1&&!G.arrived&&G.level===2)hint='蓝湾港已占领，集中兵力截获绞盘船。'
+ if(G.level>1&&b.team===1&&!G.arrived&&hover===SHIP)hint='从绞盘船拖向附近据点即可登陆，至少留 1 人护船'
  if(G.time<G.until)hint=G.notice
- if(G.arrived&&G.mode==='play')hint=b.team===1?'立即夺取蓝湾港，同时守住绞盘船。':port.team===1?'立即夺回绞盘船，同时守住蓝湾港。':'尽快夺取绞盘船与蓝湾港。'
+ if(tight&&b.team!==1)hint='护送距离即将不足！立即夺回绞盘船'
+ if(G.arrived&&G.mode==='play'&&G.time>=G.until)hint=b.team===1?'立即夺取蓝湾港，同时守住绞盘船。':port.team===1?'立即夺回绞盘船，同时守住蓝湾港。':'尽快夺取绞盘船与蓝湾港。'
 
  if(G.selected.length){
-  const n=G.selected.reduce((s,i)=>s+Math.floor(G.nodes[i].n*squads[G.ratio]),0)
+  const n=G.selected.reduce((s,i)=>s+troops(G.nodes[i]),0)
   hint='已选 '+G.selected.length+' 处　·　派出 '+n+' 人　　'+(hover>=0&&!G.selected.includes(hover)?'松开前往'+G.nodes[hover].name:'拖向目标')+'　/　右键取消'
  }
  if(G.nodes[hover]?.wave&&!G.nodes[hover].fired){
@@ -207,8 +271,18 @@ function hud(){
   else if(!count)hint='守军 '+p.n+' 人 · '+eta(p.x)+' 秒内抢下'+p.name+'，让 '+p.wave+' 人驰援'+dest
   else hint='最快约 '+first.toFixed(1)+' 秒 · 预计赶到 '+timely+'/'+count+' 人 · '+(timely>p.n?'可夺'+p.name:'需超过 '+p.n+' 名守军')
  }
- if(follow&&G.time>=G.until&&!G.selected.length&&!G.arrived&&!G.nodes[hover]?.wave)hint='跟船视角　·　从岸边拖线增援，按 C 返回全局'
- $('tip').classList.toggle('focus',G.selected.length>0||urgent||G.time<G.until);change($('tip'),hint)
+ if(follow&&!tight&&G.time>=G.until&&!G.selected.length&&!G.arrived&&!G.nodes[hover]?.wave)hint='跟船视角　·　从岸边拖线增援，按 C 返回全局'
+ if(G.selected.includes(SHIP)){
+  const n=troops(b)
+  if(!n)hint='当前无法出兵 · 至少留 1 人护船，请增援或提高比例'
+  else if(hover>=0&&hover!==SHIP&&!inReach(G.nodes[hover]))hint='超出登陆范围 · 选择船边高亮的据点'
+  else if(!G.nodes[hover]?.wave)hint='登陆 '+n+' 人 · 留船 '+(b.n-n)+' 人　选择高亮据点 / 右键取消'
+ }
+ if(G.aim){
+  const p=G.nodes[hover]
+  hint=validStrike(p)?'破阵 · '+p.name+' 守军 '+Math.floor(p.n)+' → '+afterStrike(p)+' 人　点击确认 / 右键取消':p?'此处无法破阵 · 请选择至少有 2 人的红方据点　/　Esc 取消':'破阵 · 点击高亮的敌方据点，守军减半　/　Esc 取消'
+ }
+ $('tip').classList.toggle('focus',G.aim||G.selected.length>0||urgent||G.time<G.until);change($('tip'),hint)
 }
 let last=0,accum=0
 function loop(ts){

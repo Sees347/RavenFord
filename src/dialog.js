@@ -69,7 +69,7 @@ function resetPrompt(){
  show('reset','重新开始？','本局进度将清空，所有据点和技能将回到初始状态。<p>按 Esc 可取消并返回原界面。</p>','确认重开','取消')
 }
 function shortcuts(){
- return '<div class="keys rule">'+(G.level===1?'拖线出兵　　划过友军合兵': '<kbd>Q</kbd> 出兵比例　<kbd>F</kbd> 落闸　<kbd>E</kbd> 急行令')+'　<kbd>C</kbd> 切换镜头</div>'
+ return '<div class="keys rule">'+(G.level===1?'拖线出兵　　划过友军合兵': '<kbd>Q</kbd> 出兵比例　<kbd>F</kbd> 落闸　<kbd>E</kbd> 急行令　<kbd>D</kbd> 破阵')+'　<kbd>C</kbd> 切换镜头</div>'
 }
 function pause(){
  if(dialog)return
@@ -78,7 +78,7 @@ function pause(){
  const post=G.nodes.slice(9).find(p=>!p.fired)
  const tip=G.arrived?'在交付倒计时结束前，同时控制船与港。':G.level===1?lessonPlan().tip:post?post.name+'将在约 '+eta(post.x)+' 秒后派出 '+post.wave+' 人增援'+G.nodes[post.to].name+'。':G.used?'岸上据点会自行补兵，船上的护卫需要你派兵增援。':'等绞盘船通过河闸，再拦住追艇 4 秒，可阻止敌方增援。'
  const status=(own?'我方护送':'敌方押运')+'　/　'+task+'　/　'+(G.arrived?'交付剩余 '+Math.ceil(G.delivery)+' 秒':'约 '+eta(15)+' 秒抵港')
- show('pause','战局暂停','<b>'+status+'</b><p>'+tip+'</p>'+shortcuts()+'<p>当前战局计时已停止，按空格继续。</p>','继续战役','重新开始')
+ show('pause','战局暂停','<b>'+status+(G.level>1?' · 护送 '+escortPct()+'% / '+GOAL_LABEL:'')+'</b><p>'+tip+'</p>'+shortcuts()+'<p>当前战局计时已停止，按空格继续。</p>','继续战役','重新开始')
 }
 function help(){
  const easy=G.level===1
@@ -88,18 +88,20 @@ function help(){
  easy?['截获绞盘船','从西境堡拖向金船，松手派出一半兵力。<br>船旗变蓝，就表示你已夺船。']:['据点与行军','大堡每秒补充 1.5 人，小哨每秒补充 0.75 人。<br>跨河进攻对岸据点会减速，船上不招兵。'],
  easy?['合兵夺港','从西境堡拖过南哨，在蓝湾港松开。<br>每处派出一半兵力，两支部队分别抵达。']:['落闸与追艇','仅能落闸一次，持续 12 秒。可提前截船，<br>或在船过闸后拦住追艇 4 秒，阻断 16 人增援。'],
  easy?['护送入港','教学关的红方只防守。夺下船与港后，<br>绞盘船会加速入港。']:['出兵与急行','Q 切换 25%、50%、100% 的出兵比例。<br>E 使行军速度翻倍 6 秒，冷却 20 秒。'],
- ['交付与胜负','抵港后 18 秒内同时控制船与港，即可获胜。<br>失去全部岸上据点且没有在途部队也会失败。']]
+ easy?['交付与胜负','抵港时同时控制船与港即可获胜。<br>失去其一还有 18 秒夺回。']:['护送与交付','蓝方控船行驶至少一半航程，停船不计。<br>抵港后 18 秒内必须同时控制船与港。']]
+ if(!easy)cards.push(['船上派兵','从蓝船拖向圈内据点，至少留 1 人护船。<br>船上不补兵，需从岸上增援。'],['破阵 · 每局一次','夺船后按 D，点击红方据点使守军减半。<br>至少留 1 名守军，仍需派兵占领。'])
  if(G.level===3)cards.push(['渡口与援军','西渡援船 16 人，东渡援港 24 人。船经过时，<br>渡口为占领方发兵一次，守军不能调出。'],['抢渡时机','拖向渡口可预估能及时赶到的人数。<br>迟到的部队会转向目标，无法改变援军归属。'])
- const body=cards.map(([title,desc],i)=>'<div><b><em>0'+(i+1)+'</em>'+title+'</b>'+desc+'</div>').join('')
+ const body=cards.map(([title,desc],i)=>'<div><b><em>'+String(i+1).padStart(2,'0')+'</em>'+title+'</b>'+desc+'</div>').join('')
  show('manual','夺械与护送','<div class="manual">'+body+'</div><div class="keys rule">'+(easy?'':'F　落闸　 /　')+'C　切换镜头　 /　 M　静音　 /　 空格　开始或暂停　 /　 R　重开确认</div><div class="credits">第二关配乐 · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1100884" target="_blank" rel="noopener noreferrer">Crusade</a> — Kevin MacLeod (incompetech.com) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 已剪辑、调音及转码</div>','明白了')
 }
 function result(){
  const win=G.mode==='win',next=win&&G.level<3
  const row=[['首次夺船',G.seized===null?'未夺船':G.seized.toFixed(1)+' 秒'],G.level===1?['出兵次数',G.orders+' 次']:['落闸结果',G.gateHit],['船只易手',G.changes+' 次'],['战局用时',G.time.toFixed(1)+' 秒']]
  const stats='<div class="stats">'+row.map(([label,v])=>'<div>'+label+'<strong>'+v+'</strong></div>').join('')+'</div>'
- const tips=win?['','下一关将开放出兵比例、急行与河闸。红方也会主动进攻。','下一关争夺两座渡口，船经过时，守方将派出援军。','三关已完成。再试一次，看看能否让更多护卫抵港。'][G.level]:G.why.includes('岸上')?'保留后方守军，避免一次派出全部兵力。':G.level===1?'先从西境堡截船，再联合南哨夺港。':G.ship.team!==1?'留一队援兵，在追艇靠近前增援绞盘船。':G.level===3?'提前夺下东渡，让 24 名援军帮你守住蓝湾港。':'先夺石桥镇，缩短增援蓝湾港的距离。'
+ const tips=win?['','下一关需护送一半航程。夺船后可以登陆，也可按 D 破阵。','下一关争夺两座渡口，船经过时，守方将派出援军。','三关已完成。再试一次，看看能否让更多护卫抵港。'][G.level]:escortLost()?'尽早截获绞盘船。蓝旗下走过的航程可以累积，停靠时不增加。':G.why.includes('岸上')?'保留后方守军，避免一次派出全部兵力。':G.level===1?'先从西境堡截船，再联合南哨夺港。':G.ship.team!==1?'留一队援兵，在追艇靠近前增援绞盘船。':G.level===3?'提前夺下东渡，让 24 名援军帮你守住蓝湾港。':'先夺石桥镇，缩短增援蓝湾港的距离。'
+ const voyage=G.level===1?'':'<p>护送 '+escortPct()+'% / '+GOAL_LABEL+'　·　登陆 '+G.landed+' 人　·　破阵 '+(G.strike?G.nodes[G.strike.id].name:'未使用')+'</p>'
  const extra=G.level===3?'<p>'+G.nodes.slice(9).map(p=>p.name+'　'+(!p.fired?'未发兵':p.team===1?'我方增援':'敌方增援')).join('　　 ')+'</p>':''
- show(win?'win':'loss',win?'护送成功':'护送失败','<b>'+G.why+'。</b>'+stats+tips+extra,next?'下一关 · '+chapters[G.level+1]:'再战一局','返回布阵')
+ show(win?'win':'loss',win?'护送成功':'护送失败','<b>'+G.why+'。</b>'+stats+tips+voyage+extra,next?'下一关 · '+chapters[G.level+1]:'再战一局','返回布阵')
 }
 function dismiss(){
  if(panelKind==='reset'){
@@ -114,7 +116,7 @@ function dismiss(){
 function showPaused(){dialog=false;pause()}
 $('audio').onclick=audioToggle;$('help').onclick=help;$('pause').onclick=pause;$('reset').onclick=resetPrompt
 $('follow').onclick=()=>setFollow(!follow)
-$('gate').onclick=gate;$('rush').onclick=charge
+$('strike').onclick=toggleStrike;$('gate').onclick=gate;$('rush').onclick=charge
 const ratios=[...$('ratio').querySelectorAll('button')]
 ratios.forEach((b,i)=>b.onclick=()=>{if(G.level!==1){G.ratio=i;sound('ratio')}})
 $('start').onclick=()=>G.mode==='ready'?start():pause()
@@ -141,9 +143,10 @@ document.addEventListener('keydown',e=>{
  switch(e.code){
  case 'KeyC':setFollow(!follow);break
  case 'KeyQ':if(G.level!==1){G.ratio=(G.ratio+1)%3;sound('ratio')};break
+ case 'KeyD':toggleStrike();break
  case 'KeyF':gate();break
  case 'KeyE':charge();break
- case 'Escape':G.selected.length?cancel():pause();break
+ case 'Escape':G.aim||G.selected.length?cancel():pause();break
  case 'KeyP':pause();break
  case 'Space':case 'Enter':$('start').click();break
  }

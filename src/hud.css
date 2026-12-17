@@ -184,3 +184,39 @@ kbd{display:inline-grid;place-items:center;color:var(--gold);border:1px solid #9
 @media(max-aspect-ratio:1/1){.act small{font-size:1.97rem}.objectives{padding:0;justify-content:space-evenly}}
 
 .credits{position:relative;color:#d5c7ac;font-size:1.5rem;margin-top:.8rem;line-height:1.6}.credits a{color:var(--gold);text-underline-offset:.22em}
+
+/* Vessel orders and distance meter */
+#strike{position:absolute;left:2.5rem;bottom:1.65rem;display:grid;align-items:center;grid-template-columns:4rem 1fr 3rem;grid-template-rows:1fr 1fr;width:20rem;height:6.6rem;padding:.7rem 1.35rem;z-index:3;text-align:left;color:var(--gold);--face:linear-gradient(#513326,#241921)}
+#strike [data-icon]{grid-row:1/3;width:3rem;height:3rem}
+#strike strong{font:600 2rem var(--serif);color:var(--iv)}
+#strike small{grid-column:2/4;font-size:1.42rem;white-space:nowrap}
+#strike:disabled{--line:#7b827a;--face:var(--navy);color:#c2cacc}
+#strike[aria-pressed=true]{--line:#ffebae;--face:linear-gradient(#ac432d,#60221b)}
+.pin.eligible{--line:#ffe59b;filter:drop-shadow(0 0 .6rem #f9bd40)}
+.pin.dim{opacity:.54}
+.pin.ship.sel{clip-path:none;border:1px solid #ffde77;background:#174669}
+.pin.ship.sel:before{clip-path:none}
+#escort{display:flex;gap:1.15rem;align-items:center;color:var(--gold);font-size:1.55rem;line-height:2rem;margin-top:.55rem}
+#escort div{flex:1;height:.62rem;background:#071621;box-shadow:0 0 0 1px #ffffff36}
+#escort i{display:block;height:100%;background:currentColor}
+#escort.met{color:var(--mint)}
+#escort.danger{color:var(--wine)}
+body:not([data-chapter="1"]) #routeLine{margin-block:1rem 1.15rem}
+body[data-chapter="1"] #escort{display:none}
+@media(max-aspect-ratio:1/1){
+ #strike{bottom:3rem;width:25rem;height:8rem}
+ #strike strong,#strike small{font-size:2rem}
+ #escort{font-size:1.85rem}
+}
+
+@media(min-aspect-ratio: 5/4){
+ .dialog[data-kind=manual]{padding-block:1.9rem 2.4rem}
+ .dialog[data-kind=manual] h2{margin-top:.25rem;font-size:3rem}
+ .dialog[data-kind=manual] #detail{margin:1.15rem auto 1.55rem}
+ .dialog[data-kind=manual] .manual{gap:1.25rem 4.5rem;line-height:1.58}
+ .dialog[data-kind=manual] .manual b{margin-bottom:.48rem}
+ .dialog[data-kind=manual] #detail .keys.rule{margin-top:1.55rem;padding-top:1.15rem}
+}
+.dialog[data-kind=manual]{max-height:92dvh;display:flex;flex-direction:column}
+.dialog[data-kind=manual] #detail{overflow-y:auto;scrollbar-color:#c29b59 #1b2d34;scrollbar-width:thin}
+.dialog[data-kind=manual] .options,.dialog[data-kind=manual] .fl{flex-shrink:0}

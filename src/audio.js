@@ -90,7 +90,7 @@ function sound(kind){
  const cooldown=({hit:.36,send:.16,join:.3,capture:.35,loss:.52,select:.06,add:.06})[kind]??.12
  if(now-(played.get(kind)??-1)<cooldown)return
  played.set(kind,now)
- if(['seize','loss','gate','arrival','urgent','reserve','raid'].includes(kind))duckScore()
+ if(['seize','loss','gate','arrival','urgent','strike','reserve','raid'].includes(kind))duckScore()
  switch(kind){
  case 'select':cue('pick',.28);break
  case 'add':cue('add',.26,0,1.14);break
@@ -101,6 +101,7 @@ function sound(kind){
   cue('order',.245);cue('boot',.32,.055);cue('step',.26,.235);break
  case 'join':cue('buckle',.18);cue('board',.24,.08);break
  case 'hit':cue(variant++%2?'steel':'clash',.18);break
+ case 'strike':cue('drop',.55,0,.64);cue('clash',.28,.11,.75);cue('dock',.31,.18,.78);break
  case 'gate':
   cue('chain',.33,0,.78);cue('drop',.53,.46,.85);cue('catch',.29,.54);break
  case 'block':cue('dock',.37);cue('chain',.18,.06);break

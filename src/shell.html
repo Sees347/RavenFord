@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>渡鸦河 · 夺械 | 河谷战记</title>
+<title>渡鸦河 · 夺械 | 河谷战记 · V2.3</title>
 <style>/*HUD*/</style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
@@ -16,9 +16,9 @@
 </defs></svg>
 <div id="app">
 <header>
-<button id="brand" title="切换关卡" aria-haspopup="true" aria-expanded="false" aria-controls="chapters"><i class="crest"></i><span><strong id="gameTitle">渡鸦河 · 初渡</strong><small>THE RAVEN FORD</small></span><i class="chev"></i></button>
+<button id="brand" title="切换关卡" aria-haspopup="true" aria-expanded="false" aria-controls="chapters"><i class="crest"></i><span><strong id="gameTitle">渡鸦河 · 初渡</strong><small>THE RAVEN FORD · 2.3</small></span><i class="chev"></i></button>
 <nav class="chapters ornate" id="chapters" aria-label="选择关卡" hidden>
-<button><em>Ⅰ</em>初渡<small>拖线与合兵</small></button><button><em>Ⅱ</em>夺械<small>截船与落闸</small></button><button><em>Ⅲ</em>双烽<small>争夺两岸渡口</small></button></nav>
+<button><em>Ⅰ</em>初渡<small>拖线与合兵</small></button><button><em>Ⅱ</em>夺械<small>登陆与破阵</small></button><button><em>Ⅲ</em>双烽<small>争夺两岸渡口</small></button></nav>
 <div class="objectives split">
 <div id="own" class="obj"><i></i>绞盘船<span>敌控</span></div>
 <div id="port" class="obj"><i></i>蓝湾港<span>敌控</span></div>
@@ -35,6 +35,7 @@
 </header>
 <main id="game">
 <canvas id="board"></canvas><canvas id="arrows"></canvas><div id="markers"></div>
+<button id="strike" hidden class="rim double" title="夺船后每局一次。点击敌方据点使守军减半，仍需派兵占领。"><span data-icon="strike"></span><strong>破阵</strong><kbd>D</kbd><small id="dInfo">夺船解锁</small></button>
 <button id="follow" class="rim double"><span>跟船视角</span><kbd>C</kbd></button>
 <div id="tip"></div>
 </main>
@@ -47,7 +48,7 @@
 <button class="act rim double" title="仅能落闸一次，持续 12 秒。拦住绞盘船可争取时间，追艇连续受阻 4 秒会撤退。" id="gate"><span data-icon="gate"></span><strong>落闸</strong><kbd>F</kbd><small id="gInfo">仅 1 次 · 持续 12 秒</small><i></i></button>
 <button class="act rim double" title="全军行军速度翻倍，持续 6 秒，冷却 20 秒。" id="rush"><span data-icon="rush"></span><strong>急行令</strong><kbd>E</kbd><small id="eInfo">速度翻倍 · 6 秒</small><i></i></button>
 </div></div>
-<div class="route split"><p><span>西岸</span><span id="mid">河闸</span><span>蓝湾港</span></p><div id="routeLine"><div id="trail"></div></div><div id="routeMsg"></div></div>
+<div class="route split"><p><span>西岸</span><span id="mid">河闸</span><span>蓝湾港</span></p><div id="routeLine"><div id="trail"></div></div><div id="routeMsg"></div><div id="escort"><span id="escortLabel"></span><div><i></i></div></div></div>
 <div class="primaryArea split"><button class="primary rim double" id="start">开始战役</button></div>
 </footer>
 <section id="shade" hidden><div class="dialog ornate" role="dialog" aria-modal="true" aria-labelledby="title">
@@ -55,8 +56,8 @@
 <div id="detail"></div>
 <div class="options"><button class="rim double" id="again">重新开始</button><button class="primary rim double" id="ok">继续战役</button></div>
 </div></section>
-<section id="load" class="ornate"><i class="crest"></i><h2>渡鸦河 · 夺械</h2><small>THE RAVEN FORD</small><svg class="fl"><use href="#flourish"/></svg>
-<strong id="loading">正在展开战场…</strong><div id="meter"></div><p id="advice">先夺船或先夺港都可以，抵港后同时控制两者即可获胜。</p>
+<section id="load" class="ornate"><i class="crest"></i><h2>渡鸦河 · 夺械</h2><small>THE RAVEN FORD · 2.3</small><svg class="fl"><use href="#flourish"/></svg>
+<strong id="loading">正在展开战场…</strong><div id="meter"></div><p id="advice">夺下绞盘船和蓝湾港。第二、三关还要护送至少一半航程。</p>
 <button class="primary rim double" id="retry" hidden onclick="location.reload()">重新载入</button></section>
 </div>
 <script>
