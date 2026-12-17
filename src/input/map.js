@@ -5,7 +5,6 @@ import { SHIP } from '../config/levels.js';
 import { clearKeys, clearSelection, pointer } from '../core/controls.js';
 import { notify } from '../core/feedback.js';
 import { game } from '../core/state.js';
-import { turnView } from './orbit.js';
 import { stage, viewportHeight, viewportWidth } from '../render/context.js';
 import { canDispatch, dispatch } from '../strategy/orders.js';
 import { locate } from '../ui/markers.js';
@@ -50,11 +49,7 @@ function bindMap() {
         selectGiant();
         return;
       }
-      stage.setPointerCapture(e.pointerId);
-      pointer.orbit = {
-        x: e.clientX,
-        y: e.clientY,
-      };
+      e.preventDefault();
       return;
     }
     if (
@@ -95,16 +90,7 @@ function bindMap() {
     }
   };
   stage.onpointermove = (e) => {
-    if (!game.map) {
-      if (pointer.orbit && !panels.dialog && !panels.menuOpen) {
-        turnView(e.clientX - pointer.orbit.x, e.clientY - pointer.orbit.y);
-        pointer.orbit = {
-          x: e.clientX,
-          y: e.clientY,
-        };
-      }
-      return;
-    }
+    if (!game.map) return;
     const p = locate(e);
     pointer.hover = p.id;
     stage.style.cursor = game.aim
@@ -132,7 +118,6 @@ function bindMap() {
   };
   stage.onpointerup = (e) => {
     game.actor.held = false;
-    pointer.orbit = null;
     if (!game.map || !pointer.drag || panels.dialog || panels.menuOpen) return;
     const { id } = locate(e),
       d = pointer.drag;

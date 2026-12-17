@@ -58,6 +58,9 @@ window.rfTest = {
     return viewportWidth;
   },
   panels,
+  get duel() {
+    return deckState.duel;
+  },
   runFrames,
   checkCamera,
   reset,

@@ -14,7 +14,7 @@ function deckView() {
     lock: true,
     target: null,
     manual: 0,
-    press: null,
+    autoLock: true,
   };
 }
 
@@ -29,6 +29,7 @@ function deckTarget(d, cycle = false) {
   const facing = (e) => Math.atan2(e.x - p.x, p.z - e.z);
   const score = (e) => distance(p, e) + 0.52 * (1 - Math.cos(facing(e) - v.yaw));
   if (cycle) {
+    v.autoLock = false;
     const at = list.indexOf(v.target);
     v.lock = true;
     v.target = list[(at + 1) % list.length];
@@ -43,6 +44,7 @@ function unlockOrbit(v) {
 
 function toggleFocus(d) {
   const v = d.view;
+  v.autoLock = false;
   v.lock = !v.lock;
   v.target = null;
   v.manual = 1.2;
@@ -86,7 +88,7 @@ function followStep(d, dt) {
   }
   d.dodge = false;
   p.roll = Math.max(0, p.roll - dt);
-  p.block = !p.roll && (keys.has('KeyK') || d.right);
+  p.block = !p.roll && keys.has('KeyK');
   if (p.roll) {
     dx = p.rx;
     dz = p.rz;

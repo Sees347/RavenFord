@@ -34,21 +34,66 @@ try {
   await p.waitForSelector('#load', { state: 'hidden' });
   console.log('Chrome/Edge', browser.version(), 'loaded offline');
   const press = (key) => p.keyboard.press(key);
+  const locked = async (id) => {
+    await p.waitForFunction((expected) => (document.pointerLockElement?.id ?? null) === expected, id, {
+      timeout: 6000,
+    });
+    if (id)
+      assert.equal(await p.locator('#' + id).evaluate((el) => getComputedStyle(el).cursor), 'none');
+  };
+  const angles = () =>
+    p.evaluate(() => {
+      const a = rfTest.duel?.view ?? rfTest.game.actor;
+      return [a.yaw, a.pitch];
+    });
+  const checkMouse = async (x, y) => {
+    const [yaw, pitch] = await angles();
+    await p.mouse.move(x, y);
+    const [next, tilt] = await angles();
+    assert.ok(next > yaw && tilt > pitch, JSON.stringify({ yaw, pitch, next, tilt }));
+  };
+  assert.equal(await p.locator('#board').evaluate((el) => getComputedStyle(el).cursor), 'none');
+  await p.mouse.move(495, 310);
+  await checkMouse(525, 326);
+  await p.evaluate(() => rfTest.reset(1));
   await press('v');
   await p.waitForFunction(() => document.getElementById('reserve').textContent.includes('自由视角'));
   await press('v');
   await p.waitForFunction(() => document.getElementById('reserve').textContent.includes('跟随视角'));
   await p.evaluate(() => Object.assign(rfTest.game.actor, { x: 2, z: 6.3, yaw: 0, face: 0 }) && true);
   await p.keyboard.down('d');
+  await locked('board');
   const follow = await p.evaluate(() => rfTest.checkFollow());
   await p.keyboard.up('d');
   assert.ok(follow.turn > 1.5 && Math.abs(follow.drift) < 0.015, JSON.stringify(follow));
   assert.ok(follow.centerError < 0.03 && follow.maxOffset < 0.15, JSON.stringify(follow));
   console.log('Pass: world direction and follow framing', follow);
+  await checkMouse(575, 342);
+  const held = await angles();
+  await p.mouse.down({ button: 'right' });
+  await p.mouse.move(620, 362);
+  await p.mouse.up({ button: 'right' });
+  assert.deepEqual(await angles(), held);
+  await press('p');
+  await locked(null);
+  assert.ok(await p.evaluate(() => rfTest.panels.dialog));
+  await p.mouse.move(570, 311);
+  assert.deepEqual(await angles(), held);
+  await press('Space');
+  await locked('board');
+  await press('Escape');
+  await locked(null);
+  await p.mouse.move(680, 360);
+  await p.waitForFunction(() => document.getElementById('reserve').textContent.includes('鼠标已释放'));
+  assert.deepEqual(await angles(), held);
+  assert.notEqual(await p.locator('#board').evaluate((el) => getComputedStyle(el).cursor), 'none');
   await p.evaluate(() => rfTest.reset(1));
+  console.log('Pass: button-free mouse look, right drag ignored, pause and Esc release');
   const point = (id) => p.evaluate((i) => rfTest.point(i), id);
   await press('Tab');
   await p.waitForFunction(() => rfTest.game.map);
+  await locked(null);
+  assert.notEqual(await p.locator('#board').evaluate((el) => getComputedStyle(el).cursor), 'none');
   for (const auto of [false, true]) {
     await p.mouse.click(...(await point(0)), { button: 'right' });
     assert.equal(await p.evaluate(() => rfTest.game.nodes[0].auto), auto);
@@ -60,13 +105,13 @@ try {
   assert.equal(await p.evaluate(() => rfTest.game.orders), 1);
   await p.evaluate(() => rfTest.runFrames(480));
   await press('Tab');
+  await locked('board');
   await press('f');
   await p.evaluate(() => rfTest.runFrames(36));
   assert.ok(await p.evaluate(() => rfTest.game.actor.deck));
   await p.mouse.move(510, 315);
-  await p.mouse.down({ button: 'right' });
-  await p.mouse.move(680, 599, { steps: 2 });
-  await p.mouse.up({ button: 'right' });
+  await checkMouse(680, 599);
+  assert.ok(await p.evaluate(() => rfTest.game.actor.looked));
   await p.mouse.wheel(0, 2400);
   await p.waitForFunction(() => rfTest.game.actor.zoom === 4.32);
   assert.ok(await p.evaluate(() => rfTest.game.actor.pitch <= 0.335 && rfTest.checkViews()));
@@ -81,8 +126,15 @@ try {
   }
   console.log('Pass: dispatch, boarding, 20 view switches, 1296 camera positions');
   await p.setViewportSize({ width: 1366, height: 768 });
+  await press('Tab');
+  await locked(null);
+  await p.mouse.move(550, 330);
   await p.evaluate(() => rfTest.reset(1));
-  await p.mouse.click(550, 330, { button: 'middle' });
+  await p.mouse.down({ button: 'middle' });
+  await p.mouse.up({ button: 'middle' });
+  await locked('board');
+  assert.ok(await p.evaluate(() => !!rfTest.game.actor.lock));
+  await p.mouse.move(578, 343);
   assert.ok(await p.evaluate(() => !!rfTest.game.actor.lock));
   await p.keyboard.down('w');
   await p.mouse.down();
@@ -92,6 +144,7 @@ try {
   assert.ok(await p.evaluate(() => rfTest.game.hits > 0));
   await p.evaluate(() => rfTest.setupStrike());
   await press('g');
+  await locked(null);
   await p.mouse.click(...(await p.evaluate(() => rfTest.target())));
   assert.deepEqual(
     await p.evaluate(() => [rfTest.game.strike?.before, rfTest.game.strike?.after]),
@@ -104,7 +157,21 @@ try {
   await p.click('#practice');
   await p.click('#dYes');
   assert.equal(await p.locator('#battleTitle strong').textContent(), '甲板演练');
+  await locked('deckMode');
+  await p.mouse.move(480, 320);
+  await checkMouse(530, 334);
+  await p.keyboard.down('k');
+  await p.waitForFunction(() => rfTest.duel.player.block);
+  await p.keyboard.up('k');
+  await press('q');
+  await press('p');
+  await locked(null);
+  assert.equal(await p.evaluate(() => rfTest.duel.phase), 'pause');
+  await p.click('#dYes');
+  await locked('deckMode');
   assert.equal(await p.evaluate(() => rfTest.practice()), 6);
+  await locked(null);
+  console.log('Pass: deck mouse look, K guard, resume, release at result');
   await p.click('#dYes');
   assert.equal(await p.evaluate(() => rfTest.audio()), 25);
   console.log('Pass: melee, strike, pause, deck practice, 25 audio clips');
@@ -117,8 +184,25 @@ try {
   console.log('Pass: boarding encounter, retreat and restart');
   const log = await p.evaluate((rows) => rfTest.routes(rows), fixtures);
   assert.deepEqual(log, fixtures);
-  assert.deepEqual(errors, []);
   console.log('Pass: 8 V3.5 routes with scene collisions');
+  await p.evaluate(() => {
+    rfTest.reset(1);
+    document.getElementById('board').requestPointerLock = () =>
+      Promise.reject(new DOMException('Pointer lock unavailable', 'NotAllowedError'));
+  });
+  await p.mouse.move(440, 290);
+  await press('w');
+  await locked(null);
+  await checkMouse(500, 320);
+  await press('Escape');
+  const frozen = await angles();
+  await p.mouse.move(540, 338);
+  assert.deepEqual(await angles(), frozen);
+  await p.mouse.click(540, 338);
+  assert.equal(await p.evaluate(() => rfTest.game.actor.slash), 0);
+  await checkMouse(565, 352);
+  console.log('Pass: mouse look and click to resume without pointer lock');
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
   await unlink(file).catch((e) => {

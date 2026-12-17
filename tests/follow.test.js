@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, resetState } from '../src/core/state.js';
 import { initField, fixedFrame } from '../src/core/session.js';
-import { keys, pointer, setView, viewOptions } from '../src/core/controls.js';
+import { keys, setView, viewOptions } from '../src/core/controls.js';
 import { toggleFollow } from '../src/actor/follow.js';
 import { fieldRules, followRules } from '../src/config/rules.js';
 
@@ -43,16 +43,13 @@ test('斜行沿最短角转向，后退时镜头不翻转', () => {
   advance(40);
   assert.equal(back.yaw, 0);
 });
-test('右拖、锁定、转移及地图优先于自动跟随', () => {
+test('鼠标转镜、锁定、转移及地图优先于自动跟随', () => {
   const a = field();
   keys.add('KeyD');
-  pointer.orbit = { x: 0, y: 0 };
-  advance(15);
+  a.manual = true;
+  advance(105);
   assert.equal(a.yaw, 0);
-  pointer.orbit = null;
-  a.manual = followRules.manualDelay;
-  advance(70);
-  assert.equal(a.yaw, 0);
+  a.manual = false;
   advance(27);
   assert.ok(a.yaw > 0);
   a.lock = game.giants[0];

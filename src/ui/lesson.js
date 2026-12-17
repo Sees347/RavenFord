@@ -57,7 +57,7 @@ function lessonStage() {
         1,
         '击退河岸巨人',
         '按 W 靠近前方巨人，按住左键挥剑。',
-        '中键锁敌　·　右键拖动转镜　·　Shift 奔跑',
+        '移动鼠标转镜　·　中键锁敌　·　Esc 释放鼠标',
         [],
       ];
     if (enemy)
@@ -83,7 +83,7 @@ function lessonStage() {
     ];
   }
   if (a.deck && !a.looked && !game.map)
-    return [5, '巡视甲板', '右键拖动环顾，滚轮调远近。', '中键锁定巨人　·　C 换敌　·　F 离船', []];
+    return [5, '巡视甲板', '移动鼠标环顾，滚轮调远近。', '中键锁定巨人　·　C 换敌　·　F 离船', []];
   if (port.team !== 1) {
     if (game.armies.some((t) => t.to === 3) || port.progress)
       return [
@@ -109,7 +109,7 @@ function lessonStage() {
     8,
     '护送入港',
     '船与港都已夺下，护航至终点。',
-    a.deck ? 'F 离船　·　右键拖动转镜' : 'F 可选登船　·　无需登船也能完成护送',
+    a.deck ? 'F 离船　·　移动鼠标转镜' : 'F 可选登船　·　无需登船也能完成护送',
     [],
   ];
 }

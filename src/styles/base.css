@@ -389,6 +389,10 @@ footer .split:before {
   isolation: isolate;
   overflow: hidden;
 }
+#board.mouse-look,
+#deckMode.mouse-look {
+  cursor: none;
+}
 #board,
 #arrows,
 #markers {

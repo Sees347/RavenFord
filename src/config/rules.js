@@ -29,7 +29,8 @@ const fieldRules = Object.freeze({
 // 角色移动时的水平跟随。转速以弧度/秒计，延迟以秒计。
 export const followRules = Object.freeze({
   startDelay: 0.14,
-  manualDelay: 1.3,
+  mouseYaw: 0.005,
+  mousePitch: 0.004,
   damping: 5.5,
   maxTurnRate: 2.8,
   minSpeed: 0.15,

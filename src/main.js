@@ -36,6 +36,7 @@ Object.assign(presentation, {
   riverVolume,
   officerPosition: () => hero.root.position.clone(),
 });
+bindOrbit();
 bindDeck();
 bindActions();
 bindMap();
@@ -47,7 +48,6 @@ addEventListener('resize', () => {
 buildModels()
   .then(() => {
     buildWorld();
-    bindOrbit();
     initField(stemBatch);
     applyChapter();
     resize();

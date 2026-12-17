@@ -1,7 +1,7 @@
 import { audioToggle } from '../audio/mixer.js';
 import { keys } from '../core/controls.js';
 import { clamp } from '../core/math.js';
-import { deckTarget, spinDeck, toggleFocus } from '../deck/camera.js';
+import { deckTarget, toggleFocus } from '../deck/camera.js';
 import { pauseFight, resumeFight } from '../deck/encounter.js';
 import { deckState } from '../deck/state.js';
 import { $ } from '../ui/dom.js';
@@ -20,43 +20,13 @@ function bindDeck() {
       e.preventDefault();
       toggleFocus(deckState.duel);
     }
-    if (e.button === 2) {
-      deckState.duel.right = true;
-      deckState.duel.view.press = {
-        x: e.clientX,
-        y: e.clientY,
-        orbit: false,
-      };
-      $('deckMode').setPointerCapture(e.pointerId);
-    }
+    if (e.button === 2) e.preventDefault();
   });
   window.addEventListener('pointerup', (e) => {
-    if (deckState.duel) {
-      if (!e.button) deckState.duel.left = false;
-      if (e.button === 2) {
-        deckState.duel.right = false;
-        deckState.duel.view.press = null;
-      }
-    }
+    if (deckState.duel && e.button === 0) deckState.duel.left = false;
   });
   window.addEventListener('pointercancel', () => {
-    if (deckState.duel) {
-      deckState.duel.left = deckState.duel.right = false;
-      deckState.duel.view.press = null;
-    }
-  });
-  $('deckMode').addEventListener('pointermove', (e) => {
-    if (deckState.duel?.phase !== 'fight' || !deckState.duel.view.press) return;
-    const v = deckState.duel.view,
-      h = v.press;
-    const dx = e.clientX - h.x,
-      dy = e.clientY - h.y;
-    if (!h.orbit && Math.hypot(dx, dy) < 6) return;
-    h.orbit = true;
-    h.x = e.clientX;
-    h.y = e.clientY;
-    deckState.duel.right = false;
-    spinDeck(v, dx * 0.0065, dy * 0.004);
+    if (deckState.duel) deckState.duel.left = false;
   });
   $('deckMode').addEventListener(
     'wheel',

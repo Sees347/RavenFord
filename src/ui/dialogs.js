@@ -1,3 +1,4 @@
+import { syncMouseLook } from '../input/mouse-look.js';
 import { frameClock } from '../app/clock.js';
 import { quietBattle, resetAudio, sound, startMusic } from '../audio/mixer.js';
 import { PORT, chapterNames } from '../config/levels.js';
@@ -23,6 +24,7 @@ const tabs = [...document.querySelectorAll('.chapters button')];
 function menu(open, resume = true) {
   if (panels.menuOpen === open) return;
   panels.menuOpen = open;
+  syncMouseLook();
   $('chapters').hidden = !open;
   $('brand').setAttribute('aria-expanded', String(open));
   clearSelection();
@@ -41,6 +43,7 @@ function show(kind, title, txt, main, alt = '') {
   clearSelection();
   clearKeys();
   panels.dialog = true;
+  syncMouseLook();
   panels.panelKind = kind;
   if (kind !== 'win' && kind !== 'loss') quietBattle();
   if (kind === 'manual') sound('page');
@@ -71,6 +74,7 @@ function show(kind, title, txt, main, alt = '') {
 function close() {
   frameClock.last = performance.now();
   panels.dialog = false;
+  syncMouseLook(panels.panelKind === 'pause');
   panels.panelKind = '';
   panels.pending = 0;
   panels.backTo = '';
@@ -207,7 +211,7 @@ function help() {
   const cards = [
     [
       '指挥官',
-      'WASD 移动，Shift 奔跑，V 切换跟随与自由视角。<br>右拖转镜，滚轮缩放，中键锁敌，C 换敌。',
+      'WASD 移动，Shift 奔跑，移动鼠标转镜，滚轮缩放。<br>中键锁敌，C 换敌，V 切换视角，Esc 释放鼠标。',
     ],
     [
       '近身攻击',

@@ -46,14 +46,13 @@ function embark() {
   a.deck = a.boarded = true;
   a.lx = -0.45;
   a.lz = 0.23 * a.bank;
-  a.manual = 0;
   a.face = a.yaw = PI / 2 + boatHeading();
   a.pitch = 0.2;
   a.looked = false;
   a.zoom = 2.83;
   a.lock = null;
   walkDeck(a, 0, 0);
-  notify('已登船 · 右键转镜，中键锁敌，C 换敌，F 离船', 'embark');
+  notify('已登船 · 移动鼠标转镜，中键锁敌，C 换敌，F 离船', 'embark');
 }
 
 function leave(forced = false) {

@@ -1,3 +1,4 @@
+import { cursorReleased } from '../input/mouse-look.js';
 import { canBoard, departure } from '../actor/boarding.js';
 import { PORT } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
@@ -91,9 +92,11 @@ function fieldHud() {
   );
   change(
     $('reserve'),
-    a.lock
-      ? '已锁定 · 左键攻击 · C 换敌'
-      : (a.deck ? 'F 离船 · 中键锁敌' : '左键攻击 · 中键锁敌') +
+    cursorReleased()
+      ? '鼠标已释放 · 单击画面或按 WASD 继续转镜'
+      : a.lock
+        ? '已锁定 · 左键攻击 · C 换敌'
+        : (a.deck ? 'F 离船 · 中键锁敌' : '左键攻击 · 中键锁敌') +
           (viewOptions.follow ? ' · V 跟随视角' : ' · V 自由视角'),
   );
   const local = game.nodes
@@ -118,13 +121,13 @@ function fieldHud() {
           ? q.name + ' ' + Math.floor(q.n) + ' 人　·　距船 ' + distance(a, b).toFixed(1)
           : '附近无友军　·　距船 ' + distance(a, b).toFixed(1),
   );
-  let msg = easy && !a.seenMap ? '拖动鼠标观察　·　Tab 战术地图' : '';
+  let msg = easy && !a.seenMap ? '移动鼠标观察　·　Tab 战术地图' : '';
   if (a.deck) {
     const out = departure(a);
     msg = out ? 'F　离船　·　' + (out.bank > 0 ? '南岸' : '北岸') : '靠近岸边即可离船';
   } else if (canBoard()) msg = 'F　登上绞盘船';
   else if (!owned) msg = easy ? 'Tab　打开战术地图' : 'Q　就近调兵　 /　Tab　全局指挥';
-  else if (!easy) msg = '右键拖动环顾　·　Shift 奔跑';
+  else if (!easy) msg = '移动鼠标环顾　·　Shift 奔跑';
   if (a.transfer) msg = '正在转移';
   if (game.mode === 'win') msg = '蓝湾港 · 交付完成';
   $('prompt').classList.toggle('live', !a.deck && !a.lock && msg.startsWith('F'));
@@ -171,7 +174,7 @@ function fieldHud() {
       $('prompt'),
       a.lock.wind ? '敌人蓄力　·　向后撤出红圈' : '锁定 ' + a.lock.name + '　·　左键攻击　·　C 换敌',
     );
-  else if (a.deck && !a.transfer) change($('prompt'), '右键转镜　·　中键锁敌　·　C 换敌　·　F 离船');
+  else if (a.deck && !a.transfer) change($('prompt'), '移动鼠标转镜　·　中键锁敌　·　C 换敌　·　F 离船');
 }
 
 export { fieldHud };

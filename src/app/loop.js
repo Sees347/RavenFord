@@ -1,5 +1,6 @@
 // 唯一的动画循环。正常战局和独立甲板战各自维护计时。
 
+import { syncMouseLook } from '../input/mouse-look.js';
 import { frameClock } from './clock.js';
 import { fieldRules } from '../config/rules.js';
 import { clearKeys, clearSelection } from '../core/controls.js';
@@ -19,6 +20,7 @@ import { panels } from '../ui/state.js';
 function celebrate(ts, dt) {
   if (!game.celebrate) {
     game.celebrate = ts + 1150;
+    syncMouseLook();
     clearKeys();
     clearSelection();
     game.map = false;

@@ -1,3 +1,4 @@
+import { cursorReleased } from '../input/mouse-look.js';
 import { PI, clamp, distance } from '../core/math.js';
 import { followCamera } from './camera.js';
 import { deckState } from './state.js';
@@ -275,7 +276,7 @@ function renderFight(d) {
   change($('kills'), '击退 ' + d.kills + ' 人　·　格挡 ' + d.blocked + ' 次');
   change($('dChain'), d.t - d.contact < 1.42 && d.combo >= 2 ? d.combo + ' 连击' : '');
   const warn = d.foes.some((e) => e.wind > 0);
-  change($('lockRead'), d.view.lock ? '锁定跟随' : '自由视角');
+  change($('lockRead'), cursorReleased() ? '单击画面继续转镜' : d.view.lock ? '锁定跟随' : '自由视角');
   change(
     $('duelHint'),
     p.block

@@ -1,5 +1,6 @@
 // 独立试练和追艇登船战的进出、暂停和结算。只有正式遭遇会改变船只归属。
 
+import { syncMouseLook } from '../input/mouse-look.js';
 import { leave } from '../actor/boarding.js';
 import { frameClock } from '../app/clock.js';
 import { quietBattle, sound, startMusic } from '../audio/mixer.js';
@@ -24,8 +25,8 @@ import { panels } from '../ui/state.js';
 
 function panel(en, title, text, yes, no, action, other) {
   const d = deckState.duel;
-  d.left = d.right = false;
-  d.view.press = null;
+  syncMouseLook();
+  d.left = false;
   d.tap = 0;
   d.dodge = false;
   keys.clear();
@@ -105,7 +106,7 @@ function offerDeck(n, training = false, sandbox = false) {
       ]) +
       '亲自上阵，击退剩下的 <b>' +
       total +
-      ' 人</b>。战斗中航船和战局计时暂停。<p>双方各 10 点生命。按住 J 连斩，每击 5 点，可同时命中多人。<br>敌兵蓄力后攻击，每次 1 点。按住 K 举盾，Shift 翻滚。<br>右键拖动转镜，滚轮调距离，Q 锁定或解锁，E 切换目标。</p>' +
+      ' 人</b>。战斗中航船和战局计时暂停。<p>双方各 10 点生命。按住 J 连斩，每击 5 点，可同时命中多人。<br>敌兵蓄力后攻击，每次 1 点。按住 K 举盾，Shift 翻滚。<br>移动鼠标转镜，滚轮调距离，Q 锁定或解锁，E 切换目标。</p>' +
       '<p>' +
       (training
         ? '演练不损失兵力，可以重试或跳过。'
@@ -161,6 +162,7 @@ function startFight(d) {
 
 function resumeFight() {
   deckState.duel.phase = 'fight';
+  syncMouseLook(true);
   deckState.duel.acc = 0;
   frameClock.last = performance.now();
   clearKeys();
@@ -179,7 +181,7 @@ function pauseFight() {
   panel(
     'ON HOLD',
     '战斗暂停',
-    '航船与战局计时已暂停。<p>WASD 移动，按住 J 或鼠标左键连续攻击。<br>按住 K 或右键格挡，Shift 翻滚。<br>右键拖动或方向键转镜，滚轮调远近。Q 或中键锁定，E 切换目标。</p>' +
+    '航船与战局计时已暂停。<p>WASD 移动，按住 J 或鼠标左键连续攻击。<br>按住 K 格挡，Shift 翻滚。<br>移动鼠标或按方向键转镜，滚轮调远近。Q 或中键锁定，E 切换目标。</p>' +
       (d.training ? '退出演练不会损失兵力。' : '弃船后敌军将占领绞盘船。'),
     '继续战斗',
     d.training ? '退出演练' : '弃船撤回',
@@ -235,6 +237,7 @@ function exitDuel(win, skip = false) {
   const a = game.actor,
     b = game.ship;
   deckState.duel = null;
+  syncMouseLook();
   $('deckMode').hidden = true;
   $('dNo').hidden = false;
   document.body.classList.remove('dueling');

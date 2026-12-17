@@ -1,15 +1,21 @@
-# 渡鸦河 · 巨人战役 V3.5
+# 渡鸦河 · 巨人战役 V3.6
 
-**直接试玩**　双击 [dist/RavenFord_v3.5.html](dist/RavenFord_v3.5.html)。支持 WebGL 2 的桌面浏览器可离线打开，单独复制这个 HTML 即可分发。首次键盘或鼠标交互后启用声音。左上角标题可选关，问号打开手册。
+**直接试玩**　双击 [dist/RavenFord_v3.6.html](dist/RavenFord_v3.6.html)。支持 WebGL 2 的桌面浏览器可离线打开，单独复制这个 HTML 即可分发。首次键盘或鼠标交互后启用声音。左上角标题可选关，问号打开手册。
 
 **继续开发**　从 [src/main.js](src/main.js) 看启动顺序，从 [src/core/session.js](src/core/session.js) 看每帧的战役更新。代码、资源和测试都在本目录中。直接改 dist 里的文件，下次构建时会被覆盖。
 
-## V3.5 跟随视角与敌方调整
+## V3.6 第三人称鼠标操作
 
-主战役默认使用第三人称跟随视角。按 `V` 可切换到原来的自由视角，再按一次恢复跟随。左下角显示当前模式，重开或换关保留选择，刷新页面恢复默认。
+主战役和甲板战中，直接移动鼠标即可转镜，滚轮缩放，光标在游戏画面内隐藏。前线用左键攻击、中键锁敌或解除锁定、`C` 换敌。甲板战用 `K` 举盾，左键或 `J` 连击，`Q` 或中键切换锁定，`E` 换敌。两种场景已取消右键拖动和右键长按操作。
 
-- 持续移动约 0.14 秒后，镜头平滑转到主角身后。按住同一组方向键时，角色沿原方向行走。后退时镜头保留前方视野。
-- 右键拖动手动转镜，滚轮缩放。最后一次拖动后的 1.3 秒内暂停自动转向。中键锁敌时镜头移到肩侧，`C` 切换目标。战术地图和独立甲板战沿用原有操作。
+- 按 `WASD` 或单击画面可让浏览器锁定鼠标，方便连续转身。浏览器拒绝锁定时，画面范围内仍可转镜。
+- `Esc` 释放光标，战斗仍会继续。单击画面或按 `WASD` 恢复转镜。释放后第一次点击画面只恢复操控。需要停止计时时按 `P` 暂停。
+- 按 `Tab` 切换到战术地图会恢复光标，保留原有的左键调兵和右键点击蓝旗操作。返回前线时重新接管鼠标。打开菜单、暂停、结算和切换窗口都会释放光标。
+- 主战役默认居中跟随。仅用键盘时，持续向前或侧向移动约 0.14 秒后，镜头平滑转到主角身后。用鼠标转镜后保持选定的方向，横移或后退时也不会自动回正。手动锁敌后，镜头优先跟踪目标，解除锁定即可继续转镜。
+- 按 `V` 切换自由视角和居中跟随。切回跟随时恢复键盘自动转向，直到下一次移动鼠标。重开或换关保留视角模式，刷新页面恢复默认。
+
+## V3.5 敌方调整（V3.6 沿用）
+
 - 巨人生命由 10 提至 12，移速由 0.65 提至 0.70，攻击间隔由 2 秒缩短至 1.85 秒。每次伤害与 1.05 秒蓄力预警保持不变。满血巨人单靠主角普攻需要命中 6 次，原来为 5 次。
 - 夺械、双烽的绞盘船初始守军由 14 人增加到 16 人，初渡仍为 9 人。独立甲板战的敌人参数保持不变。
 
@@ -25,9 +31,9 @@ npm test
 npm run test:browser
 ```
 
-- `npm run build` 按 package.json 的主、次版本生成单文件。当前产物为 `dist/RavenFord_v3.5.html`。构建脚本还检查模块循环依赖和战局逻辑对浏览器层的反向引用。
+- `npm run build` 按 package.json 的主、次版本生成单文件。当前产物为 `dist/RavenFord_v3.6.html`。构建脚本还检查模块循环依赖和战局逻辑对浏览器层的反向引用。
 - `npm test` 使用 Node 内置测试框架复演 8 条战役路线，另测 7 组规则边界和 4 组镜头行为。无需启动浏览器。
-- `npm run test:browser` 使用本机 Chrome，在离线模式加载临时测试版，检查实机输入、镜头、调兵、战斗、音频和带场景碰撞的 8 条路线。也可在 PowerShell 中先执行 `$env:BROWSER_CHANNEL = 'msedge'` 选择本机 Edge。
+- `npm run test:browser` 使用本机 Chrome，在离线模式加载临时测试版，检查鼠标锁定、释放与锁定被拒时的操作、镜头、调兵、战斗、音频和带场景碰撞的 8 条路线。也可在 PowerShell 中先执行 `$env:BROWSER_CHANNEL = 'msedge'` 选择本机 Edge。
 - `npm run check` 依次构建并运行以上两组测试。
 - 复制工程到新电脑时可以省略 node_modules。首次开发在工程根目录运行 `npm ci`，从锁文件安装 esbuild 和 playwright-core。已装好依赖后可离线构建。试玩成品无需 Node 或 npm。
 
@@ -40,12 +46,12 @@ npm run test:browser
 | 关卡巨人分布和重生、据点耐久 | [combat/setup.js](src/combat/setup.js)、[combat/front.js](src/combat/front.js) |
 | 手动派兵、登陆、出兵预估 | [strategy/orders.js](src/strategy/orders.js)、[strategy/arrival.js](src/strategy/arrival.js) |
 | 自动派兵、渡口增援、追艇、胜负判定 | [strategy/expansion.js](src/strategy/expansion.js)、[strategy/reserves.js](src/strategy/reserves.js)、[strategy/tick.js](src/strategy/tick.js) |
-| 跟随转向、镜头构图、手动转镜 | [actor/follow.js](src/actor/follow.js)、[render/camera.js](src/render/camera.js)、[input/orbit.js](src/input/orbit.js)，参数在 [config/rules.js](src/config/rules.js) 的 followRules |
+| 跟随转向、镜头构图、鼠标转镜 | [actor/follow.js](src/actor/follow.js)、[render/camera.js](src/render/camera.js)、[input/mouse-look.js](src/input/mouse-look.js) 和 [input/orbit.js](src/input/orbit.js)，参数在 [config/rules.js](src/config/rules.js) 的 followRules |
 | 主角行走、登离船、随船移动 | [actor/movement.js](src/actor/movement.js)、[actor/boarding.js](src/actor/boarding.js)、[actor/navigation.js](src/actor/navigation.js) |
 | 主角、巨人、小队在主战役中的行为 | [combat/player.js](src/combat/player.js)、[combat/giants.js](src/combat/giants.js)、[combat/squads.js](src/combat/squads.js) |
 | 试练与追艇突破后的独立甲板战 | [deck/encounter.js](src/deck/encounter.js) 管理进出和结算，[deck/combat.js](src/deck/combat.js) 处理规则 |
 | 视角、地形、角色造型、特效 | [render/frame.js](src/render/frame.js) 串联 render 目录的绘制模块。独立甲板镜头在 [deck/camera.js](src/deck/camera.js) |
-| 键盘、地图拖选、镜头拖动和按钮 | [input](src/input) 目录。甲板输入和普通战局输入分开注册 |
+| 键盘、地图拖选、鼠标转镜和按钮 | [input](src/input) 目录。甲板输入和普通战局输入分开注册 |
 | 任务提示、血条、地图标记、教学和结算 | [ui](src/ui) 目录、[index.html](src/index.html) 和 [styles](src/styles) 目录 |
 | 音效和配乐 | [audio/bank.js](src/audio/bank.js) 引入资源，[audio/mixer.js](src/audio/mixer.js) 管理解码与播放 |
 
@@ -62,6 +68,7 @@ npm run test:browser
 ## 原版对应关系
 
 - 本版基于同级原件 `RavenFord_v3.4.html`。其 SHA-256 为 `05057ef621a57c487090dcd8f350474f7561f17e1b365c677c5c400cb88b3f76`，与完整交付包内标成 V3.2 的巨人战役及其源码重建结果一致。原始发布物保持原样。
+- [V3.5 跟随版成品](dist/RavenFord_v3.5.html) 与 [V3.5 源码存档](archive/v3.5-source.zip) 保留原有的右键转镜方式。
 - 升级前的 [V3.4 重构版成品](dist/RavenFord_v3.4.html) 和 [V3.4 源码存档](archive/v3.4-source.zip) 供对照。存档解压到单独目录后可用 `npm ci` 和 `npm run build` 重建旧版。
 - 原 shell.html 拆成模板、四个样式文件、Three.js、模型、界面图集和 25 条音频。原 base.js 按职责拆分。原 campaign.js、player.js、overlay.js 分散到 config、combat、actor、render 和 ui。原 build.py 的拼接由 [scripts/build.mjs](scripts/build.mjs) 替代。
 - 保留原版第一关远距离接引的行为。键盘 F 根据 drilled 判断，按钮还检查 boarded。没有跳过教学时，离船后仍可能再次远距离登船。

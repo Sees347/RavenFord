@@ -6,7 +6,6 @@ import { game } from './state.js';
 export const viewOptions = { follow: true };
 const keys = new Set();
 const pointer = {
-  orbit: null,
   drag: null,
   hover: -1,
 };
@@ -17,7 +16,6 @@ function clearKeys() {
     game.actor.held = false;
     game.actor.steering = null;
   }
-  pointer.orbit = null;
   if (game.actor) game.actor.vx = game.actor.vz = game.actor.speed = game.actor.move = 0;
 }
 

@@ -1,3 +1,4 @@
+import { syncMouseLook } from '../input/mouse-look.js';
 import { sound } from '../audio/mixer.js';
 import { clearSelection, setView } from '../core/controls.js';
 import { game } from '../core/state.js';
@@ -14,7 +15,8 @@ function switchView(map = !game.map, quiet = false) {
 
 function viewChanged(map, quiet) {
   document.body.classList.toggle('field', !map);
-  stage.style.cursor = map ? 'default' : 'grab';
+  stage.style.cursor = map ? 'default' : '';
+  syncMouseLook(!map && !quiet);
   change($('follow').firstElementChild, '返回前线');
   if (!quiet) {
     sound('page');
