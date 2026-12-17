@@ -11,13 +11,15 @@ function shadows(obj){
  renderer.shadowMap.needsUpdate=true
 }
 const towns=[],moving=new Map(),roof=[std(0x866036),std(0x234479),std(0x9a2820)]
-let vessel,hunter,shutter,foam,waterFlow,focusRing
+let vessel,hunter,shutter,waterFlow,locks,forts
+const landscapes=[],posts=[]
 function ring(p,r,width,m,y){
  const ob=mesh(p,new T.RingGeometry(r-width,r,64),m,0,y,0)
  ob.rotation.x=-PI/2;return ob
 }
 function village(p){
  let obj=towns[p.id]
+ if(p.off){if(obj)obj.root.visible=false;return}
  if(!obj){
   let root=group(world,p.x,.42,p.z),a=group(root)
   obj={root,a,team:-1};towns[p.id]=obj
@@ -29,6 +31,8 @@ function village(p){
   mesh(root,new T.CylinderGeometry(radius-.24,radius-.24,.12,18),std(0xc5ad80),0,.04,0)
   a.position.y=.09
  }
+ obj.root.visible=true;obj.root.position.set(p.x,.42,p.z)
+ obj.root.scale.setScalar(G.level===1?1.18:1)
  if(obj.team===p.team)return
  obj.a.clear();obj.edge.material.color.set(tokens[p.team]);obj.team=p.team
  let g=obj.a,blue=p.team===1,red=p.team===2,flag=blue?'FlagBlue':'FlagRed'
@@ -87,30 +91,56 @@ function boat(small){
  if(small)g.scale.setScalar(.67)
  return g
 }
+function setLandscape(){
+ const easy=G.level===1,id=easy?0:1
+ if(!landscapes[id]){
+  let g=group()
+  landscapes[id]={g,flow:surface(g,easy)}
+ }
+ landscapes.forEach((l,k)=>l.g.visible=k===id)
+ waterFlow=landscapes[id].flow
+ forts.visible=locks.visible=!easy
+ vessel.scale.setScalar(easy?1.18:1)
+ posts.forEach(o=>o.root.visible=G.level===3)
+ shutter.position.y=.13
+ shadows(world)
+}
+function buildPost(p){
+ const root=group(world,p.x,.41,p.z),side=p.id===9?1:-1
+ mesh(root,new T.CylinderGeometry(1.22,1.39,.31,12),baseM,0,-.06,0)
+ model('StoneQuay',root,0,.02,-side*.58,.18)
+ model('Lookout',root,0,.11,0,.31,.2)
+ model('Brazier',root,-.7,.18,.47,.28)
+ const pennants=['FlagRed','FlagBlue'].map(k=>model(k,root,.76,.12,.35,.5))
+ const edge=ring(root,1.44,.12,flat(0xffffff),.16)
+ const fl=mesh(root,needle,flat(0xffb530),-.7,1.04,.47);fl.scale.set(.17,.45,.17)
+ posts.push({root,pennants,edge,fl})
+}
 function scenery(){
- waterFlow=surface()
+ locks=group();forts=group()
+ for(let p of initialize(3).nodes.slice(9))buildPost(p)
  for(const p of G.nodes.slice(0,SHIP))village(p)
  for(let s of [-1,1]){
   let z=river(0)+s*2.24
-  model('StoneQuay',world,0,.1,z,.19,PI/2)
-  model('Battlement',world,0,.31,z,.32,PI/2)
-  for(let x of [-.54,.54]){box(world,wood,x,1.14,z,.26,2.48,.29);model('Brazier',world,x,2.37,z,.23)}
-  model('Lookout',world,1.1,.42,z+s*.84,.39,1.4)
+  model('StoneQuay',locks,0,.1,z,.19,PI/2)
+  model('Battlement',locks,0,.31,z,.32,PI/2)
+  for(let x of [-.54,.54]){box(locks,wood,x,1.14,z,.26,2.48,.29);model('Brazier',locks,x,2.37,z,.23)}
+  model('Lookout',locks,1.1,.42,z+s*.84,.39,1.4)
   for(let x of [-10,10]){const z=river(x)+s*2.04;model('TimberPier',world,x,.05,z,.245);model('Brazier',world,x-.52,.18,z,.27)}
  }
- shutter=group(world,0,0,river(0))
+ shutter=group(locks,0,0,river(0))
  for(let i=-7;i<=7;i++)box(shutter,wood,0,-.86,.284*i,.19,2,.19)
  for(let y of [0,-.76,-1.47])box(shutter,iron,0,y,0,.26,.16,4.65)
  for(let i of [-1,1]){
-  model('TowerRed',world,-19.55,.24,-7+i*1.83,.208)
-  model('Battlement',world,-19.55,.25,-7,.56,PI/2)
-  model('Brazier',world,14+i*1.62,.35,3.53,.36)
+  model('TowerRed',forts,-19.55,.24,-7+i*1.83,.208)
+  model('Battlement',forts,-19.55,.25,-7,.56,PI/2)
+  model('Brazier',forts,14+i*1.62,.35,3.53,.36)
  }
- model('KeepRed',world,-14.5,.35,-9.7,.31)
- model('TowerRed',world,-10.78,.36,-9.67,.185)
- model('TowerRed',world,-18.25,.36,-9.67,.185)
+ model('KeepRed',forts,-14.5,.35,-9.7,.31)
+ model('TowerRed',forts,-10.78,.36,-9.67,.185)
+ model('TowerRed',forts,-18.25,.36,-9.67,.185)
  shadows(world)
- vessel=boat(false);hunter=boat(true)
+ vessel=boat(false);hunter=boat(true);setLandscape()
  const ln=flat(0xfff0bf,{transparent:true,opacity:.75})
  for(let i=-42;i<=36;i++){
   let x=i*.41
@@ -150,7 +180,14 @@ function frame3d(t){
  }else{cam=over;world.fog=null}
  cam.updateMatrixWorld()
  for(let p of G.nodes.slice(0,SHIP)){
-  village(p);towns[p.id].mark.visible=G.selected.includes(p.id)
+  village(p);if(!p.off)towns[p.id].mark.visible=G.selected.includes(p.id)
+ }
+ for(let p of G.nodes.slice(9)){
+  const o=posts[p.id-9]
+  if(o.pennants[0].visible!==(p.team===2))renderer.shadowMap.needsUpdate=true
+  o.fl.visible=!p.fired;o.fl.scale.y=.49+.12*Math.sin(t*8)
+  o.pennants[0].visible=p.team===2;o.pennants[1].visible=p.team===1
+  o.edge.material.color.set(p.fired?0xa1977a:tokens[p.team])
  }
  vessel.userData.flag.material=teamMat[b.team]
  vessel.position.set(b.x,.058+.056*Math.sin(t*2.8),b.z)

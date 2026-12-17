@@ -10,10 +10,24 @@ const starts=[
  ['松岭堡',5.1,-6,2,17,2],['东隘',14.7,-5.85,0,10,1],
  ['绞盘船',-16,river(-16),2,14,0]
 ]
-function initialize(){
+// Stages share node IDs so a replay of the original battle remains deterministic.
+const chapters=['','初渡','夺械','双烽']
+function initialize(level=1){
  const nodes=starts.map(([name,x,z,team,n,lv],id)=>({name,x,z,team,n,lv,id}))
- return {nodes,ship:nodes[SHIP],armies:[],time:0,mode:'ready',ratio:1,selected:[],skill:0,boost:0,gate:0,used:false,
-  blocked:0,patrol:-21.8,gateHit:'未使用',nextAI:5,turn:0,delivery:18,arrived:false,seq:0,seized:null,changes:0,captured:0,orders:0,notice:'',until:0}
+ if(level===1){
+  for(const p of nodes)p.off=![0,1,PORT,SHIP].includes(p.id)
+  Object.assign(nodes[0],{n:36})
+  Object.assign(nodes[1],{x:0,z:5.8,n:24})
+  nodes[PORT].n=14
+  nodes[SHIP].n=9
+ }
+ if(level===3){
+  for(const [id,name,x,side,n,wave,to] of [[9,'西渡',-10,1,8,16,SHIP],[10,'东渡',10,-1,12,24,PORT]]){
+   nodes.push({id,name,x,z:river(x)+side*3.34,team:2,n,lv:0,wave,to,fired:false})
+  }
+ }
+ return {level,speed:level===1?1:.54,nodes,ship:nodes[SHIP],armies:[],time:0,mode:'ready',ratio:1,selected:[],skill:0,boost:0,gate:0,used:false,
+  blocked:0,patrol:level===1?null:-21.8,gateHit:'未使用',nextAI:level===1?Infinity:5,turn:0,delivery:18,arrived:false,seq:0,seized:null,changes:0,captured:0,orders:0,notice:'',until:0}
 }
 let G=initialize()
 function note(s,fx='notify',seconds=2.35){
@@ -22,17 +36,60 @@ function note(s,fx='notify',seconds=2.35){
 function start(){
  if(G.mode==='ready'){G.mode='play';startMusic();sound('go')}
 }
+function source(p){return p&&!p.off&&p.id<SHIP&&p.team===1}
+function marchSpeed(p,target){
+ const across=(p.z<0)!==(target.z<0)
+ return 3.2*(across&&target.id!==SHIP?.55:1)
+}
+function launch(p,target,team,n){
+ G.armies.push({id:G.seq++,from:p.id,to:target.id,team,n,x:p.x,z:p.z,speed:marchSpeed(p,target)})
+}
+// Compare arrival frames, including the current charge and the delay of an active gate.
+// Reserves launch before arriving squads resolve on the same frame.
+function postPreview(post,ids){
+ const frames=Math.ceil((post.x-G.ship.x)/G.speed*60-1e-8)
+ const delay=G.ship.x<0&&post.x>0?Math.max(0,G.gate-Math.max(0,-.95-G.ship.x)/G.speed):0
+ const limit=frames+Math.round(delay*60)
+ const boosted=Math.max(0,Math.ceil(60*G.boost-1e-8)-1)
+ let timely=0,count=0,first=Infinity
+ function include(p,n,speed){
+  if(!n)return
+  const ticks=Math.max(0,(dist(p,post)-.52)/speed*60)
+  const needed=Math.max(1,Math.floor(Math.max(ticks/2,ticks-boosted))+1)
+  first=Math.min(first,needed/60)
+  if(needed<limit)timely+=n
+  count+=n
+ }
+ for(const i of ids){
+  const p=G.nodes[i]
+  if(source(p))include(p,Math.floor(p.n*squads[G.ratio]),marchSpeed(p,post))
+ }
+ for(const a of G.armies)if(a.to===post.id&&a.team===1)include(a,a.n,a.speed)
+ return {first,timely,count}
+
+}
+function callReserves(){
+ for(const post of G.nodes.slice(9)){
+  if(post.fired||G.ship.x<post.x)continue
+  post.fired=true
+  const dest=G.nodes[post.to]
+  launch(post,dest,post.team,post.wave)
+  note(post.name+'发兵 · '+(post.team===1?'我方':'敌方')+post.wave+' 人驰援'+dest.name,post.team===1?'capture':'loss',3)
+ }
+}
 function command(ids,id,team=1,ratio=squads[G.ratio]){
- const target=G.nodes[id];if(!target)return
+ const target=G.nodes[id];if(!target||target.off||!['ready','play'].includes(G.mode))return
+ if(target.wave&&target.team===team&&!target.fired){G.selected=[];note('已控制'+target.name+'，无需继续派兵');return}
+ if(target.fired){G.selected=[];note(target.name+'已发兵，改派其他目标');return}
+ if(G.level===1)ratio=.5
  let total=0
  for(const from of new Set(ids)){
   const p=G.nodes[from]
-  if(!p||p.team!==team||p===target||from===SHIP)continue
+  if(!p||p.team!==team||p===target||p.off||from>=SHIP)continue
   const n=Math.floor(p.n*ratio)
   if(n<1)continue
   p.n-=n;total+=n
-  const across=(p.z<0)!==(target.z<0)
-  G.armies.push({id:G.seq++,from,to:id,team,n,x:p.x,z:p.z,speed:3.2*(across&&id!==SHIP?.55:1)})
+  launch(p,target,team,n)
  }
  if(team===1&&total){
   start();G.selected=[];G.orders++
@@ -40,6 +97,8 @@ function command(ids,id,team=1,ratio=squads[G.ratio]){
  }
 }
 function arrive(p,a){
+ // A late detachment keeps marching to the same objective, but cannot flip the wave.
+ if(p.fired||p.wave&&p.team===a.team){launch(p,G.nodes[p.to],a.team,a.n);if(a.team===1)note('部队继续前往'+G.nodes[p.to].name);return}
  if(p.team===a.team){p.n+=a.n;if(a.team===1)sound('join');return}
  p.n-=a.n
  if(p.n>=0){sound('hit');return}
@@ -52,16 +111,17 @@ function arrive(p,a){
    G.seized??=G.time
    note(G.nodes[PORT].team===1?'已夺船！沿途增援，护送入港':'已夺船！下一步夺取东侧蓝湾港','capture')
   }else note('绞盘船被夺回，立即派兵夺回控制权','loss')
- }else if(a.team===1){G.captured++;note('占领 · '+p.name,'capture')}
+ }else if(p.wave){G.captured++;note('拿下'+p.name+'！船经过时 '+p.wave+' 人将驰援'+G.nodes[p.to].name,'capture')}
+ else if(a.team===1){G.captured++;note('占领 · '+p.name,'capture')}
  else if(old===1)note(p.name+' 已失守','loss')
 }
 function gate(){
- if(G.used||G.arrived||!['ready','play'].includes(G.mode))return
+ if(G.level===1||G.used||G.arrived||!['ready','play'].includes(G.mode))return
  start();G.used=true;G.gate=12;G.gateHit='未拦到船'
  note(G.ship.x<0?'闸门落下，绞盘船将在闸前停靠':'闸门已落，留意后方追艇','gate')
 }
 function charge(){
- if(G.skill>0||!['ready','play'].includes(G.mode))return
+ if(G.level===1||G.skill>0||!['ready','play'].includes(G.mode))return
  start();G.skill=20;G.boost=6;note('急行令 · 我方部队行军速度翻倍 6 秒','go')
 }
 function ai(){
@@ -87,18 +147,20 @@ function tick(dt){
  G.time+=dt
  for(let k of ['skill','boost','gate'])G[k]=Math.max(0,G[k]-dt)
  for(const p of G.nodes.slice(0,SHIP)){
-  if(!p.team)continue
+  if(p.off||!p.team||G.level===1&&p.team===2)continue
   const cap=40*p.lv
   p.n=p.n>cap?Math.max(cap,p.n-2*dt):Math.min(cap,p.n+.75*p.lv*dt)
  }
  if(G.time>=G.nextAI){ai();G.nextAI+=5.8}
  if(!G.arrived){
-  let nx=b.x+dt*.54
+  G.speed=G.level===1?(b.team===1&&port.team===1?3:1):.54
+  let nx=b.x+dt*G.speed
   if(G.gate>0&&b.x<0&&nx>=-.95){
    nx=Math.max(b.x,-.95)
    if(G.gateHit!=='拦住绞盘船'){G.gateHit='拦住绞盘船';note('绞盘船受阻 · 现在可以集中出兵','gate')}
   }
   b.x=Math.min(15,nx);b.z=river(b.x)
+  if(G.level===3)callReserves()
   if(b.x>=15){G.arrived=true;note('到达港口！18 秒内同时控制港口和船','go')}
  }else G.delivery-=dt
  if(G.patrol!==null){
@@ -122,5 +184,5 @@ function tick(dt){
  G.armies=G.armies.filter(a=>!a.done)
  if(G.arrived&&b.team===1&&port.team===1)finish(true,'绞盘船已安全交付蓝湾港')
  else if(G.delivery<=0)finish(false,b.team!==1?'期限已到，绞盘船仍在敌方手中':'未能在卸货前夺下蓝湾港')
- else if(!G.nodes.slice(0,SHIP).some(p=>p.team===1)&&!G.armies.some(a=>a.team===1)&&!(b.team===1&&port.team===1))finish(false,'失去全部岸上据点，增援中断')
+ else if(!G.nodes.slice(0,SHIP).some(source)&&!G.armies.some(a=>a.team===1)&&!(b.team===1&&port.team===1))finish(false,'失去全部岸上据点，增援中断')
 }

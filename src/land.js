@@ -71,7 +71,12 @@ function instances(g,list,mat=std(0xffffff,{flatShading:true})){
  })
  world.add(o);return o
 }
-function surface(){
+function surface(terrain,easy){
+ seed=1234567
+ treeBatch=[];rockBatch=[];stemBatch=[];waveBatch=[]
+ const layout=starts.map(a=>a.slice())
+ if(easy){layout[1][1]=0;layout[1][2]=5.8}
+ const sites=layout.slice(0,8).filter((_,i)=>!easy||[0,1,3].includes(i))
  const cv=document.createElement('canvas');cv.width=3072;cv.height=2048
  const ctx=cv.getContext('2d');ctx.scale(48,48);ctx.translate(32,64/3)
  function el(x,z,w,d,c,ang=0){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,z,w,d,ang,0,TWO);ctx.fill()}
@@ -83,7 +88,7 @@ function surface(){
  for(let i=0;i<5500;i++)el(rand(-32,32),rand(-20,20),rand(.3,2.4),rand(.24,1.36),pick(['#f2cb6115','#135e5220','#ffffbb11','#468d4e15']),rand(-.8,.8))
  for(let i=0;i<125;i++){
   let x=rand(-24,24),z=pick([-1,1])*rand(4,13)
-  if(starts.some(a=>Math.hypot(x-a[1],z-a[2])<2.6))continue
+  if(sites.some(a=>Math.hypot(x-a[1],z-a[2])<2.6))continue
   ctx.save();ctx.translate(x,z);ctx.rotate(rand(-.45,.45))
   let w=rand(.9,2.6),h=rand(.6,1.4)
   ctx.fillStyle=pick(['#c5aa54','#c4b662','#81914e','#acba6b','#dbb762']);ctx.fillRect(0,0,w,h)
@@ -91,13 +96,15 @@ function surface(){
   ctx.restore()
  }
  function path(a,b){
-  let A=starts[a],B=starts[b],pts=[]
+  let A=layout[a],B=layout[b],pts=[]
   for(let i=0;i<=28;i++){let t=i/28;pts.push([A[1]*(1-t)+B[1]*t+.23*Math.sin(t*7),A[2]*(1-t)+B[2]*t+.28*Math.sin(9*t)])}
   line(pts,'#6c613b66',.62);line(pts,'#ddc18c',.5);line(pts,'#f2d298',.28);line(pts,'#97754777',.05,[.05,.18])
  }
+ if(easy){path(0,1);path(1,3)}else{
  for(let k of [0,1,2,4,5,6])path(k,k+1)
  for(let k of [0,1,2,3])path(k,k+4)
- for(let [name,x,z,team,num,lv] of starts.slice(0,8)){
+ }
+ for(let [name,x,z,team,num,lv] of sites){
   let r=lv===2?2.25:1.92
   el(x,z,r,r*.94,'#7d713e');el(x,z,r-.09,r*.94-.09,'#c9ae76')
   el(x,z,r-.29,r*.94-.29,'#c2ac7b');shadow(x+.08,z,r*.78,r*.62)
@@ -129,8 +136,9 @@ function surface(){
   let xx=rand(-27,27),zz=rand(-16,16)
   for(let j=0;j<9;j++){
    let x=xx+rand(-1.5,1.5),z=zz+rand(-1.5,1.5)
-   if(Math.abs(z-river(x))<width(x)+.85||Math.abs(x)<1.9&&Math.abs(z)<4.7||starts.slice(0,8).some(s=>Math.hypot(x-s[1],z-s[2])<(s[5]===2?2.7:2.35)))continue
+   if(Math.abs(z-river(x))<width(x)+.85||Math.abs(x)<1.9&&Math.abs(z)<4.7||sites.some(s=>Math.hypot(x-s[1],z-s[2])<(s[5]===2?2.7:2.35)))continue
    if(Math.abs(z)<8.5&&Math.abs(z)>4.75&&Math.abs(z)<6.95)continue
+   if(!easy&&Math.min(Math.hypot(x+10,z-river(-10)-3.34),Math.hypot(x-10,z-river(10)+3.34))<1.6)continue
    let h=rand(.6,1.65)*(Math.abs(z)>9?1.38:1),y=ground(x,z),r=h*rand(.21,.36)
    let col=pick([0x265f45,0x316c48,0x458349,0x306446,0x336d51,0x719442,0x57863b,0x396d41,0xb78a36])
    stemBatch.push([x,y+h*.21,z,.095,h*.48,.095,0,0x65442e])
@@ -147,10 +155,11 @@ function surface(){
   p.setY(i,Math.max(0,ground(x,z)))
  }
  geo.computeVertexNormals()
- mesh(world,geo,std(0xffffff,{map:tex}))
- instances(needle,treeBatch);instances(pebble,rockBatch);instances(block,stemBatch)
+ mesh(terrain,geo,std(0xffffff,{map:tex}))
+ terrain.add(instances(needle,treeBatch),instances(pebble,rockBatch),instances(block,stemBatch))
  for(let i=0;i<250;i++){
   let x=rand(-26,26);waveBatch.push([x,.022,river(x)+rand(-1.35,1.35),rand(.09,.6),.016,.021,0,0xc0f4f2])
  }
- return instances(block,waveBatch,flat(0xffffff,{transparent:true,opacity:.48}))
+ const flow=instances(block,waveBatch,flat(0xffffff,{transparent:true,opacity:.48}))
+ terrain.add(flow);return flow
 }
