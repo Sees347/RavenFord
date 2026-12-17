@@ -26,9 +26,9 @@ function expansion() {
       distance(p, b) < 9 &&
       !incoming(b) &&
       (b.n < 8 ||
-        b.threat > game.time ||
+        (b.threat > game.time && b.n<16) ||
         (game.patrol !== null && b.x - game.patrol < 7) ||
-        livingGiants().some((g) => g.kind === 2 && distance(g, b) < 6))
+        b.n<16 && livingGiants().some((g) => g.kind === 2 && distance(g, b) < 6))
     )
       target = b;
     if (!target) target = choices.find((q) => !q.team) || choices.find((q) => q.team === 2);

@@ -1,6 +1,7 @@
 import {grow} from './infantry.js';
-import { chapters, objective } from '../config/chapters.js';
-// 先结算航行和渡口，再推进前线。船体损毁优先于交付，双目标交付优先于超时。
+import {lastStand,callBlue} from '../combat/escort.js';
+import { chapters } from '../config/chapters.js';
+// 先结算航行和渡口，再推进前线。船体损毁优先于坚守成功。
 
 import { updateFront } from '../combat/front.js';
 import { PORT } from '../config/levels.js';
@@ -11,7 +12,7 @@ import { presentation } from '../core/presentation.js';
 import { game } from '../core/state.js';
 import { deckState } from '../deck/state.js';
 import { arrive } from './arrival.js';
-import { canDispatch, tutorialHold } from './orders.js';
+import { tutorialHold } from './orders.js';
 import { callReserves } from './reserves.js';
 
 function finish(win, why) {
@@ -24,6 +25,8 @@ function finish(win, why) {
 
 function tickStrategy(dt) {
   if (deckState.duel || game.mode !== 'play') return;
+  if(game.ship.hp<=0){checkOutcome();return}
+  callBlue();
   advanceTimersAndGarrisons(dt);
   advanceShip(dt);
   advancePatrol(dt);
@@ -42,7 +45,7 @@ function advanceShip(dt) {
   const ship = game.ship,
     port = game.nodes[PORT];
   if (!game.arrived) {
-    game.speed = game.level === 1 ? (ship.team === 1 && port.team === 1 ? 3 : 1) : chapters[game.level].speed ?? voyage.speed;
+    game.speed = game.level === 1 ? 1 : chapters[game.level].speed ?? voyage.speed;
     let nx = game.actor && tutorialHold() ? ship.x : ship.x + dt * game.speed;
     if (game.gate > 0 && ship.x < 0 && nx >= voyage.gateX) {
       nx = Math.max(ship.x, voyage.gateX);
@@ -56,11 +59,13 @@ function advanceShip(dt) {
     if (game.nodes.length > 9) callReserves();
     if (ship.x >= voyage.portX) {
       game.arrived = true;
-      notify('到达港口！' + voyage.deliverySeconds + ' 秒内同时控制港口和船', 'arrival');
+      game.delivery=voyage.deliverySeconds;
+      lastStand();
     }
   } else {
     const before = game.delivery;
-    game.delivery -= dt;
+    game.delivery=Math.max(0,game.delivery-dt);
+    if(game.delivery<1e-8)game.delivery=0;
     if (before > 5 && game.delivery <= 5) presentation.sound('urgent');
   }
 }
@@ -92,29 +97,16 @@ function advancePatrol(dt) {
     if (!game.actor || game.time >= game.until || game.noticeCategory !== 'officer')
       notify(
         ship.team === 1
-          ? '追艇抵达 · 护卫折损 ' + voyage.patrolTroops + ' 人'
+          ? '追艇撞击 · 驻军与船体共承受 '+voyage.patrolTroops+' 点伤害'
           : '红方追艇登船 · 尽快夺船',
         'hit',
       );
   }
 }
 
-function checkOutcome() {
-  const ship = game.ship,
-    port = game.nodes[PORT];
-  if (ship.hp <= 0) {
-    finish(false, '绞盘船耐久耗尽，器械未能抵港');
-    return;
-  }
-  if (game.arrived && ship.team === 1 && port.team === 1 && !objective(game)) finish(true, '绞盘船已安全交付蓝湾港');
-  else if (game.delivery <= 0)
-    finish(false, ship.team !== 1 ? '期限已到，绞盘船仍在敌方手中' : port.team !== 1 ? '未能在卸货前夺下蓝湾港' : '交付超时 · 还需' + objective(game));
-  else if (
-    !game.towns.some(canDispatch) &&
-    !game.armies.some((a) => a.team === 1) &&
-    !(canDispatch(ship) && ship.n >= 2)
-  )
-    finish(false, '失去全部岸上据点，增援中断');
+function checkOutcome(){
+  if(game.ship.hp<=0)finish(false,game.arrived?'港口防线失守，绞盘船已沉没':'船体耐久耗尽，未能抵港');
+  else if(game.arrived && game.delivery<=0)finish(true,'抵港后坚守 20 秒，绞盘船安全！');
 }
 
 export { tickStrategy };

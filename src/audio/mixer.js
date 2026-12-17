@@ -139,6 +139,24 @@ function duckScore() {
   g.setTargetAtTime(0.265, now + 0.65, 0.26);
 }
 
+// A two-note call with separate brass harmonics. Track every voice for mute/reset.
+function horn(blue) {
+  duckScore();
+  const notes=blue?[[196,0,.32],[293.66,.36,.95]]:[[146.83,0,.52],[110,.54,1.42]];
+  for(const [hz,offset,duration] of notes)for(const [k,volume] of [[1,.14],[2,.105],[3,.067],[4,.038],[5,.021],[7,.01]]){
+    const osc=ac.createOscillator(),amp=ac.createGain(),at=ac.currentTime+offset;
+    osc.frequency.setValueAtTime(hz*k*.968,at);
+    osc.frequency.exponentialRampToValueAtTime(hz*k,at+.082);
+    amp.gain.setValueAtTime(.0001,at);
+    amp.gain.linearRampToValueAtTime(volume,at+.085);
+    amp.gain.linearRampToValueAtTime(volume*.78,at+duration*.72);
+    amp.gain.exponentialRampToValueAtTime(.0001,at+duration+.16);
+    osc.connect(amp).connect(master);voices.add(osc);
+    osc.onended=()=>{voices.delete(osc);osc.disconnect();amp.disconnect()};
+    osc.start(at);osc.stop(at+duration+.17);
+  }
+}
+
 function sound(kind) {
   if (muted || document.hidden || !unlockAudio()) return;
   if (kind === 'win' || kind === 'defeat') {
@@ -244,6 +262,8 @@ function sound(kind) {
       if (kind === 'reserve') cue('bell', 0.26, 0.08, 1.25);
       else cue('toll', 0.31, 0.08, 0.78);
       break;
+    case 'warHorn': horn(false);break;
+    case 'blueHorn': horn(true);break;
     case 'arrival':
       cue('dock', 0.35);
       cue('bell', 0.29, 0.12);

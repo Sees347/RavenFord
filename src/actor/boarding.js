@@ -90,7 +90,7 @@ function interact() {
   if (game.map || a.transfer || !['play', 'ready'].includes(game.mode)) return;
   if (a.deck) return leave();
   if (canEmbark()) return embark();
-  notify(game.level > 1 ? '靠近蓝船按 F 登船 · 按 H 远程落闸' : '先用 Tab 打开战术地图截船');
+  notify(game.level > 1 ? '靠近蓝船按 F 登船 · 按 H 远程落闸' : '靠近绞盘船后按 F 登船');
 }
 
 export { canBoard, departure, interact, leave };

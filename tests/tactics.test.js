@@ -59,7 +59,7 @@ test('hunt ends on the near bank after target dies and cooldown is preserved',()
   updateSquad(m,1/60);
   assert.ok(!m.hunt && m.flag && !m.done);
 });
-test('redirect to ship wins control and removes the unit after arrival',()=>{
+test('redirect to ship reinforces guards and removes the unit after arrival',()=>{
   const m=setup();
   game.giants=[];
   redirect(m,game.ship);
@@ -67,7 +67,7 @@ test('redirect to ship wins control and removes the unit after arrival',()=>{
   assert.equal(chosen(),undefined);
   for(let i=0;i<210;i++)fixedFrame();
   assert.equal(game.ship.team,1);
-  assert.equal(game.ship.n,4);
+  assert.equal(game.ship.n,36);
   assert.equal(game.armies.includes(m),false);
 });
 test('rejoin, capture and remove selection',()=>{

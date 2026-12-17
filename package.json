@@ -1,6 +1,6 @@
 {
   "name": "ravenford-giant-campaign",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/campaign.test.js tests/follow.test.js tests/tactics.test.js tests/seven.test.js tests/maps.test.js tests/bridges.test.js tests/zoom.test.js tests/crossings.test.js",
+    "test": "node --test tests/campaign.test.js tests/follow.test.js tests/tactics.test.js tests/seven.test.js tests/maps.test.js tests/bridges.test.js tests/zoom.test.js tests/crossings.test.js tests/escort.test.js",
     "test:browser": "node tests/browser.mjs",
     "check": "npm run build && npm test && npm run test:browser"
   },

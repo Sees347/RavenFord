@@ -101,7 +101,7 @@ export const voyage = Object.freeze({
   patrolTroops: 16,
   retreatSeconds: 4,
   gateSeconds: 12,
-  deliverySeconds: 18,
+  deliverySeconds: 20,
   tutorialHoldSeconds: 35,
   boostSeconds: 6,
   boostCooldown: 20,

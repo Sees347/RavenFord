@@ -25,7 +25,7 @@ function planRaid(bases,c) {
   for (const from of bases.filter(p=>p.n>=3)) for (const to of [...game.towns,game.ship]) {
     if (to.team!==1 || game.armies.some(m=>m.raid && m.to===to.id)) continue;
     const rank=c.priority.indexOf(to.id);
-    const score=(rank<0?0:16-rank*2.2)+(c.bases.includes(to.id)?9:0)
+    const score=(to===game.ship && game.arrived?32:0)+(rank<0?0:16-rank*2.2)+(c.bases.includes(to.id)?9:0)
       -distance(from,to)*.5-Math.min(35,to.n)*.39+(to.threat>game.time?4:0);
     if (!best || score>best.score) best={from,to,score,n:Math.min(from.n,c.force+(game.time>=35?3:0))};
   }
@@ -97,10 +97,15 @@ export function marchRaid(m,dt) {
  const t=game.nodes[m.to];
  skirmish(m);
  if(m.done)return;
- let ready=0;
- for(const u of m.units)if(walk(u,t,dt*m.speed))ready++;
+ const ready=m.units.filter(u=>walk(u,t,dt*m.speed));
+ if(t===game.ship && ready.length){
+   arrive(t,{team:2,n:ready.length});
+   for(const u of ready)u.hp=0;
+   m.units=m.units.filter(u=>u.hp);
+   centre(m);return;
+ }
  centre(m);
- if(ready!==m.n)return;
+ if(ready.length!==m.n)return;
  m.done=true;
  if(t===game.ship || t.team===2){arrive(t,m);return}
  const before=m.n;
@@ -114,6 +119,8 @@ export function marchRaid(m,dt) {
    notify(t.name+' 守住反攻 · 折损 '+before+' 人','join');
  }
 }
+
+
 
 
 

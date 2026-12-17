@@ -12,7 +12,7 @@ import { game } from '../core/state.js';
 function initCampaign() {
   const a = game.actor;
   Object.assign(game, {
-    giants: [],
+    giants: [], allies: [], guardLoss:0, relief:null, finalWave:null,
     serial: 0,
     fx: [],
     autoCount: 0,
@@ -42,7 +42,7 @@ function initCampaign() {
     if (p.team !== 1) p.n = 0;
   }
   Object.assign(game.ship, {
-    hp: combatRules.hull,
+    hp: combatRules.hull, maxHp:combatRules.hull,
     cool: 0,
     threat: 0,
   });
@@ -65,7 +65,7 @@ function initCampaign() {
 }
 
 function summon(home, kind, x, z) {
-  if (livingGiants().length >= (chapters[game.level].cap ?? combatRules.limit)) return false;
+  if (livingGiants().filter(g=>!g.final).length >= (chapters[game.level].cap ?? combatRules.limit)) return false;
   const h = home || game.nodes[0];
   const q = landPoint(x ?? h.x, z ?? h.z - 2.35 * Math.sign(h.z), Math.sign(z ?? h.z), 0.39, true);
   const g = {

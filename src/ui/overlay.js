@@ -150,13 +150,13 @@ function drawCombatOverlay() {
     }
   }
   const marks = [];
-  for (const g of livingGiants().sort((l, r) => distance(a, l) - distance(a, r))) {
+  for (const g of [...livingGiants(),...game.allies.filter(o=>o.hp)].sort((l, r) => distance(a, l) - distance(a, r))) {
     const d = distance(a, g),
       locked = a.lock === g;
     if (!game.map && d > 17) continue;
     let [x, y, z] = project(g.x, g.hp ? floorAt(g.x, g.z) + (game.map ? 1 : 2.65) : 1, g.z);
     if (!game.map && (z > 1 || z < 0 || x < 0 || x > viewportWidth)) {
-      if (d < 5.8) {
+      if (!g.blue && d < 5.8) {
         const side = Math.sin(Math.atan2(g.x - a.x, a.z - g.z) - a.yaw) > 0;
         label(
           side ? viewportWidth - 46 * u : 46 * u,
@@ -173,7 +173,7 @@ function drawCombatOverlay() {
         const [tx, ty] = project(g.focus.x, 0.75, g.focus.z);
         c.save();
         c.setLineDash([5, 4]);
-        c.strokeStyle = '#f46242';
+        c.strokeStyle = g.blue?'#6edcff':'#f46242';
         c.lineWidth = 2.4 * u;
         c.beginPath();
         c.moveTo(x, y);
@@ -224,11 +224,12 @@ function drawCombatOverlay() {
       i++
     )
       y += 45 * u;
+    y=clamp(y,24*u,viewportHeight-38*u);
     marks.push([x, y]);
     g.tag = [x, y];
-    const msg = game.aim
+    const msg = g.blue ? "蓝卫 "+g.hp+"/"+g.maxHp : game.aim
       ? '破阵 · ' + g.hp + ' HP'
-      : (g.reinforcement ? '援' : '') + giantNames[g.kind] +
+      : (g.final?'突袭':(g.reinforcement ? '援' : '') + giantNames[g.kind]) +
         (g.wind ? ' ! ' : game.map ? ' ' : '巨人  ') +
         g.hp +
         '/' +
@@ -238,13 +239,13 @@ function drawCombatOverlay() {
       x,
       y - 6 * u,
       msg,
-      g.wind || game.aim ? '#ffad7a' : locked ? '#fff4ac' : '#ffe2bf',
+      g.blue?'#83eaff':g.wind || game.aim ? '#ffad7a' : locked ? '#fff4ac' : '#ffe2bf',
       game.map ? 14 : 16,
     );
-    meter(x, y + 6 * u, w - 14 * u, g.hp / (g.maxHp ?? combatRules.giantHP), g.wind ? '#ffbc48' : '#ec6250');
+    meter(x, y + 6 * u, w - 14 * u, g.hp / (g.maxHp ?? combatRules.giantHP), g.blue?'#56bafa':g.wind ? '#ffbc48' : '#ec6250');
     if (g.wind) {
       meter(x, y + 20 * u, w, 1 - g.wind / combatRules.wind, '#ffdc65');
-      if (!game.map) label(x, y + 42 * u, '！蓄力', '#ffb464', 17);
+      if (!game.map && !g.blue) label(x, y + 42 * u, '！蓄力', '#ffb464', 17);
     }
     if (locked && !game.map) label(x, Math.max(17 * u, y - 34 * u), '◆ 锁定', '#ffde84', 14);
     if (
@@ -268,7 +269,7 @@ function drawCombatOverlay() {
         15,
       );
     }
-    if (game.map && game.aim) label(x, y - 32 * u, '▼', '#ffe77b', 18);
+    if (!g.blue && game.map && game.aim) label(x, y - 32 * u, '▼', '#ffe77b', 18);
   }
   for (const f of game.fx) {
     const [x, y, z] = project(f.x, f.height + 0.8 - f.life, f.z);
@@ -280,7 +281,7 @@ function drawCombatOverlay() {
     plate(x, y, 211 * u, 78 * u);
     label(x, y - 20 * u, '指挥官   ' + a.hp + ' / 10     ' + (a.cd ? '恢复' : '就绪'), '#fff0c0', 16);
     meter(x, y - 6 * u, 177 * u, a.hp / combatRules.playerHP, '#dd5c49');
-    label(x, y + 21 * u, '绞盘船    ' + b.hp + ' / 30', '#aee1f9', 15);
+    label(x, y + 21 * u, '船体 '+b.hp+'/30　驻军 '+b.n, '#aee1f9', 15);
   }
 }
 

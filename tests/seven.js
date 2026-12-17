@@ -44,8 +44,13 @@ export function sevenRoute(level, active, reset=lv=>{resetState(lv);initField()}
       if(i===2900)dispatch([1,2,7],3,1,1);
       }
     }
+    if(active && level>=6){
+      if(level===6 && [2050,2650,3200,3800].includes(i))dispatch([0,1,2,3,5,7],8,1,.5);
+      if(i===3050 || i===3550 || i===4040 || i===4400)dispatch([0,1,2,3,4,5,6,7],8,1,.5);
+      if(i===3760)charge();
+    }
     fixedFrame();
-    peak=Math.max(peak,game.giants.filter(g=>g.hp>0).length);
+    peak=Math.max(peak,game.giants.filter(g=>g.hp>0&&!g.final).length);
   }
   return [level,game.mode,game.time.toFixed(1),game.ship.hp,game.war.wave,game.war.raids,peak];
 }

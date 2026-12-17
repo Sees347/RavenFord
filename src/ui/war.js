@@ -13,7 +13,13 @@ stage.parentElement.append(ticker);
 
 export function warClock(){
   const w=game.war;
-  ticker.hidden=!w;
+  ticker.hidden=!w && !game.arrived && !game.relief;
+  if(game.arrived || game.relief){
+    ticker.classList.toggle('alert',game.arrived);
+    change(ticker.firstElementChild,game.arrived?'最后攻势 · '+Math.ceil(game.delivery)+' 秒':'蓝卫救援 · 已出动');
+    change(ticker.lastElementChild,'突袭 '+game.giants.filter(g=>g.final&&g.hp).length+'　蓝卫 '+game.allies.filter(g=>g.hp).length);
+    return;
+  }
   if(!w)return;
   const bases=enemyBases().length;
   const seconds=t=>Math.max(0,Math.ceil(t-game.time));

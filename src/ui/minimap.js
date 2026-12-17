@@ -59,8 +59,8 @@ function renderChart(a, b) {
     ctx.strokeRect(-r, -r, 2 * r, 2 * r);
     ctx.restore();
   }
-  for (const g of livingGiants()) {
-    ctx.fillStyle = g.wind ? '#ffea82' : '#ff5d40';
+  for (const g of [...livingGiants(),...game.allies.filter(o=>o.hp)]) {
+    ctx.fillStyle = g.blue?'#64dfff':g.wind ? '#ffea82' : '#ff5d40';
     ctx.strokeStyle = '#441515';
     ctx.lineWidth = 2;
     ctx.beginPath();

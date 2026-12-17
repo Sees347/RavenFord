@@ -26,7 +26,7 @@ function quickPair() {
     near = nearestAlly(a);
   if (a.deck && canDispatch(b) && inReach(port) && troops(b)) return [b, port];
   if (!near) return [];
-  const target = b.team !== 1 || port.team === 1 || near === port ? b : port;
+  const target = b.n<12 || game.arrived || port.team === 1 || near === port ? b : port;
   return [near, target];
 }
 

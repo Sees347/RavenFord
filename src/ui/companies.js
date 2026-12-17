@@ -41,7 +41,7 @@ export function updateCompanies() {
   const all = squads(), unit = chosen();
   const start = clamp(all.indexOf(unit) - 1, 0, Math.max(0,all.length-3));
   const visible = all.slice(start,start+3);
-  change(summary, '船体 ' + game.ship.hp + '　巨人 ' + game.giants.filter(g=>g.hp).length + '　出征 ' + all.length + ' 队');
+  change(summary, '驻军 ' + game.ship.n + '　敌巨人 ' + game.giants.filter(g=>g.hp).length + '　出征 ' + all.length + ' 队');
   prev.disabled = next.disabled = !all.length;
   cancel.hidden = !unit;
   const signature = visible.map(m=>m.id).join(',');

@@ -46,72 +46,15 @@ function fieldLessonUI() {
   if (!a.transfer && s < 8 && !a.lock && !a.deck) change($('prompt'), msg);
 }
 
-function lessonStage() {
-  const a = game.actor,
-    b = game.ship,
-    port = game.nodes[PORT],
-    enemy = livingGiants().find((g) => !g.home);
-  if (!a.seenMap && b.team !== 1) {
-    if (!a.walked && !game.hits && enemy)
-      return [
-        1,
-        '击退河岸巨人',
-        '按 W 靠近前方巨人，按住左键挥剑。',
-        '移动鼠标转镜　·　滚轮拉远进入地图　·　中键锁敌',
-        [],
-      ];
-    if (enemy)
-      return [
-        2,
-        '协助友军作战',
-        '攻击距离 2.2，红圈蓄力时后退。',
-        '左键连击　·　每次 2 点伤害　·　Tab 随时调兵',
-        [],
-      ];
-    return [3, '打开战术地图', '士兵会自动推进，截船由你下令。', '滚轮拉远或 Tab 打开战术地图', []];
-  }
-  if (b.team !== 1) {
-    const src = game.nodes[0].n >= game.nodes[1].n ? 0 : 1;
-    if (game.armies.some((t) => t.to === 8))
-      return [4, '等待船旗变蓝', '部队正向绞盘船进发。', '守军耗尽后，多余兵力将接管船只。', []];
-    return [
-      4,
-      '截获绞盘船',
-      '从' + game.nodes[src].name + '拖到船，派出一半兵力。',
-      '沿金线派兵　·　兵力须超过船上守军',
-      [src, 8],
-    ];
-  }
-  if (a.deck && !a.looked && !game.map)
-    return [5, '巡视甲板', '移动鼠标环顾，滚轮调远近。', '中键锁定巨人　·　C 换敌　·　F 离船', []];
-  if (port.team !== 1) {
-    if (game.armies.some((t) => t.to === 3) || port.progress)
-      return [
-        7,
-        '支援蓝湾港',
-        '清理守卫巨人，士兵进驻 3 秒即占领。',
-        '可继续派兵增援　·　抵港须同时控制船与港',
-        [],
-      ];
-    return [
-      6,
-      '合兵夺港',
-      '从西境堡拖过南哨，松开在蓝湾港。',
-      game.map
-        ? '划过两处蓝旗合兵　·　消灭守卫后占领蓝湾港'
-        : a.deck
-          ? 'Tab　打开地图调兵　·　F 离船'
-          : 'Tab　调兵夺港　·　F 可选登船',
-      [0, 1, 3],
-    ];
-  }
-  return [
-    8,
-    '护送入港',
-    '船与港都已夺下，护航至终点。',
-    a.deck ? 'F 离船　·　移动鼠标转镜' : 'F 可选登船　·　无需登船也能完成护送',
-    [],
-  ];
+function lessonStage(){
+ const b=game.ship;
+ if(game.arrived)return [8,'守住绞盘船','坚守 '+Math.ceil(game.delivery)+' 秒','敌军总攻 · 赶快给船补兵',[]];
+ if(game.relief && b.hp<15)return [7,'蓝卫救援','蓝卫巨人会主动拦截敌方巨人。','蓝卫已出动 · 继续补充驻军',[]];
+ if(b.x>10)return [6,'准备总攻','抵港将吹响号角，随后坚守 20 秒。','从附近蓝旗向船上增兵',[]];
+ if(b.x>2)return [5,'夺港补给','占港可以就近增援，胜负只看船体。','主角可走桥，也可直接涉水',[]];
+ if(b.x>-6)return [4,'中段护航','船上不能自动生产驻军。','Tab 调兵 · 靠近船按 F 登船',[]];
+ if(game.orders)return [3,'掩护船队','抵港后保持船体存活 20 秒。','WASD 移动 · 地图自动迎击巨人',[]];
+ if(!game.map)return [1,'保护绞盘船','船已归我方，驻军先承伤。','滚轮拉远或 Tab 打开战术地图',[]];
+ return [2,'补充驻军','从西境堡拖向绞盘船。','沿金线派兵 · 驻军优先承伤',[0,8]];
 }
-
 export { fieldLessonUI, lessonField, lessonPlan };

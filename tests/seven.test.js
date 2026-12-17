@@ -18,7 +18,7 @@ for(const lv of [4,5,6,7])for(const active of [true,false]){
     assert.equal(result[1],active?'win':'loss');
     assert.ok(result[4]>0 && result[5]>0);
     assert.ok(result[6]<=chapters[lv].cap);
-    if(active)assert.equal(objective(game),'');
+    if(active)assert.ok(game.ship.hp>0 && game.arrived && game.delivery===0);
   });
 }
 test('集结提前四秒预告，攻占源头取消出击',()=>{
@@ -57,7 +57,7 @@ test('反攻有余兵才能夺城',()=>{
     assert.equal(t.team,n===42?1:2);
   }
 });
-test('抵港时缺少本关目标可以补救',()=>{
+test('船港及支线目标不提前结束坚守',()=>{
   init(5);
   game.ship.team=game.nodes[3].team=1;
   game.arrived=true;
@@ -65,6 +65,8 @@ test('抵港时缺少本关目标可以补救',()=>{
   assert.equal(game.mode,'play');
   game.nodes[6].team=1;
   fixedFrame();
+  assert.equal(game.mode,'play');
+  game.delivery=1/60;fixedFrame();
   assert.equal(game.mode,'win');
 });
 test('两渡失守后可以从赤岩堡补救',()=>{

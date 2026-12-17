@@ -112,7 +112,7 @@ window.rfTest = {
     Object.assign(game.ship, { team: 1, n: 9 });
     game.actor.deck = true;
     arrive(game.ship, { team: 2, n: 25 });
-    return deckState.duel?.total;
+    return [game.ship.hp,game.ship.n,!!deckState.duel];
   },
   practice() {
     const d = deckState.duel;

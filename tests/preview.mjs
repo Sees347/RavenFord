@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { bundle } from '../scripts/build.mjs';
 
 const fixtures = JSON.parse(
-  await readFile(new URL('./fixtures/routes-v4.3.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/routes-v4.5.json', import.meta.url), 'utf8'),
 );
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || 'chrome',

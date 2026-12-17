@@ -56,7 +56,7 @@ function updateMarkers() {
     if (game.aim) el.className += ' dim';
     if (game.selected.includes(SHIP) && !is)
       el.className += inReach(p) && !(p.wave && p.team === 1) ? ' eligible' : ' dim';
-    if (is) el.dataset.side = game.actor.deck && p.team === 1 ? '+10' : p.team === 1 ? '友' : '敌';
+    if (is) el.dataset.side = '守';
     if (game.selected.includes(p.id)) el.dataset.send = '派 ' + troops(p) + ' 人';
     const replenishes=!is && !p.wave && p.team;
     el.title=replenishes?p.name+' · 每秒补充 '+(.75*p.lv*(p.team===2 ? .7 : 1))+' 人 · 生产上限 '+40*p.lv:'';

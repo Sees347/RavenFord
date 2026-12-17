@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { bundle } from '../scripts/build.mjs';
 
 const fixtures = JSON.parse(
-  await readFile(new URL('./fixtures/routes-v4.3.json', import.meta.url), 'utf8'),
+  await readFile(new URL('./fixtures/routes-v4.5.json', import.meta.url), 'utf8'),
 );
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || 'chrome',
@@ -221,13 +221,18 @@ try {
   await p.click('#dYes');
   assert.equal(await p.evaluate(() => rfTest.audio()), 25);
   console.log('Pass: melee, strike, pause, deck practice, 25 audio clips');
-  assert.equal(await p.evaluate(() => rfTest.boarding()), 6);
-  await p.click('#dNo');
-  assert.deepEqual(await p.evaluate(() => [rfTest.game.ship.team, rfTest.game.actor.deck]), [2, false]);
+  assert.deepEqual(await p.evaluate(() => rfTest.boarding()), [14,0,false]);
+  assert.deepEqual(await p.evaluate(() => [rfTest.game.ship.team, rfTest.game.actor.deck]), [1, true]);
   await press('r');
   await p.click('#ok');
   assert.equal(await p.evaluate(() => rfTest.game.mode), 'ready');
-  console.log('Pass: boarding encounter, retreat and restart');
+  console.log('Pass: direct ship damage and restart');
+  await p.evaluate(()=>{rfTest.reset(5);rfTest.overview();rfTest.game.ship.x=14.999;rfTest.game.ship.hp=14;});
+  await p.click('#start');
+  await p.waitForFunction(()=>rfTest.game.finalWave && rfTest.game.relief && rfTest.game.delivery<20);
+  assert.deepEqual(await p.evaluate(()=>[rfTest.game.allies.length,rfTest.game.giants.filter(g=>g.final).length]),[2,4]);
+  await p.waitForFunction(()=>document.getElementById('deliver').textContent.includes('坚守'));
+  console.log('Pass: final offensive and allied giants rendered');
   const log = await p.evaluate((rows) => rfTest.routes(rows), fixtures);
   assert.deepEqual(log.filter(r=>r[0]<3), fixtures.filter(r=>r[0]<3));
   assert.deepEqual(log.filter(r=>r[0]===3).map(r=>r[2]),['loss','win','win','win']);

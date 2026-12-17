@@ -102,7 +102,7 @@ const giantPool = [];
 function drawGiants() {
   for (const o of giantPool) o.root.visible = false;
   let slot = 0;
-  for (const g of game.giants) {
+  for (const g of [...game.giants,...game.allies]) {
     const o = giantPool[slot] ?? (giantPool[slot] = paintGiant());
     slot++;
     const t = game.time,
@@ -122,9 +122,12 @@ function drawGiants() {
     o.hips.position.y = 0.95 + 0.049 * Math.abs(w) + Math.sin(t * 2.2 + g.id) * 0.017;
     o.chest.rotation.x = r * 0.27 - hit * 0.65 + g.flash * 0.92;
     o.chest.rotation.y = w * 0.15;
-    o.plate.emissive.set(g.flash > 0 ? 0xf1bd8c : g.wind ? 0x841f0d : 0);
-    o.red.emissive.set(g.flash > 0 ? 0xffbe7d : g.wind ? 0x9a2b0c : 0);
-    o.trim.color.set([0xffcc61, 0xe9e7da, 0xff7333][g.kind]);
+    o.red.color.set(g.blue?0x197cef:0x962723);
+    o.plate.color.set(g.blue?0x205cb5:0x3b4656);
+    o.tell.material.color.set(g.blue?0x5eeaff:0xff4829);
+    o.plate.emissive.set(g.flash > 0 ? 0xf1bd8c : g.wind ? (g.blue?0x1265ac:0x841f0d) : 0);
+    o.red.emissive.set(g.flash > 0 ? 0xffbe7d : g.wind ? (g.blue?0x1b8cd4:0x9a2b0c) : 0);
+    o.trim.color.set(g.blue?0xacffff:[0xffcc61, 0xe9e7da, 0xff7333][g.kind]);
     o.plume.visible = g.kind !== 0;
     for (let i = 0; i < 2; i++) {
       let { arm, elbow } = o.limbs[i],

@@ -11,11 +11,11 @@ import { deckState } from '../src/deck/state.js';
 import { presentation } from '../src/core/presentation.js';
 import { setView } from '../src/core/controls.js';
 
-const routes = JSON.parse(readFileSync(new URL('./fixtures/routes-v4.3.json', import.meta.url)));
+const routes = JSON.parse(readFileSync(new URL('./fixtures/routes-v4.5.json', import.meta.url)));
 // Chapter 3 now has a different river. Its outcomes are exercised in maps.test.js.
 for (const row of routes.filter(row=>row[0]<3)) {
   const [level, strategy] = row;
-  test('V4.3 完整复演 · 第' + level + '关 · 路线' + strategy, () =>
+  test('V4.5 护航复演 · 第' + level + '关 · 路线' + strategy, () =>
     assert.deepEqual(replay(level, strategy), row),
   );
 }
@@ -34,8 +34,8 @@ test('初渡限制技能，调兵固定为一半', () => {
 test('船上登陆必须留一人，兵力相等不转移控制权', () => {
   scene();
   const b = game.ship;
-  arrive(b, { team: 1, n: b.n });
-  assert.deepEqual([b.team, b.n], [2, 0]);
+  arrive(b, { team: 2, n: b.n });
+  assert.deepEqual([b.team, b.n], [1, 0]);
   arrive(b, { team: 1, n: 9 });
   assert.equal(troops(b, 1), 8);
 });
@@ -60,7 +60,7 @@ test('指挥官阵亡时仍可调兵，五秒后满血返回', () => {
   for (let i = 0; i < 302; i++) fixedFrame();
   assert.deepEqual([game.orders, game.respawns, a.hp, game.map], [1, 1, 10, false]);
 });
-test('同帧优先判船损，完整交付优先于倒计时', () => {
+test('坚守结束同帧，船体损毁优先', () => {
   for (const hull of [0, 1]) {
     scene();
     game.ship.team = game.nodes[3].team = 1;
@@ -71,7 +71,7 @@ test('同帧优先判船损，完整交付优先于倒计时', () => {
     assert.equal(game.mode, hull ? 'win' : 'loss');
   }
 });
-test('守备上限与甲板战入口，遭遇期间战役暂停', (t) => {
+test('敌军直接抵扣驻军与船体，指挥官在船上也不进入甲板战', (t) => {
   scene();
   game.ship.team = 1;
   game.actor.deck = true;
@@ -87,9 +87,12 @@ test('守备上限与甲板战入口，遭遇期间战役暂停', (t) => {
   assert.equal(game.ship.n, 0);
   game.ship.n = 9;
   arrive(game.ship, { team: 2, n: 25 });
-  assert.equal(offer.mock.callCount(), 1);
+  assert.equal(offer.mock.callCount(), 0);
+  assert.equal(game.ship.hp,4);
+  assert.ok(game.actor.deck);
+  assert.equal(game.ship.team,1);
   fixedFrame();
-  assert.equal(game.time, 0);
+  assert.ok(game.time>0);
 });
 test('视角切换不推进时间，重开替换战局', () => {
   scene();

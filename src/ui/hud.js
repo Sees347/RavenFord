@@ -80,33 +80,18 @@ function updateHud() {
   change(
     $('routeMsg'),
     game.arrived
-      ? '交付倒计时　' + Math.ceil(game.delivery) + ' 秒'
+      ? '港口坚守　' + Math.ceil(game.delivery) + ' 秒'
       : (b.team === 1 ? '我方控船' : '敌方押运') + '　·　约 ' + eta(15) + ' 秒抵港',
   );
-  for (const [id, t] of [
-    ['own', b],
-    ['port', port],
-  ]) {
-    $(id).classList.toggle('done', t.team === 1);
-    change($(id).lastElementChild, t.team === 1 ? '已控' : '敌控');
-  }
-  $('trail').className = 'tm' + b.team;
-  const urgent = game.arrived && game.mode !== 'win';
-  $('deliver').classList.toggle('urgent', urgent);
-  $('routeMsg').classList.toggle('urgent', urgent);
-  change(
-    $('deliver'),
-    game.mode === 'win'
-      ? '交付成功'
-      : urgent
-        ? '交付剩余 ' + Math.ceil(game.delivery) + ' 秒'
-        : b.team !== 1
-          ? '截获绞盘船'
-          : port.team !== 1
-            ? '攻占蓝湾港'
-            : '等待抵港',
-  );
-  if(game.war && b.team===1 && port.team===1 && objective(game) && !game.arrived) change($('deliver'),objective(game));
+  const urgent=game.arrived && game.mode==='play';
+  $('own').classList.toggle('done',b.hp>=15);
+  $('port').classList.toggle('done',b.n>0);
+  change($('own').lastElementChild,b.hp+'/30');
+  change($('port').lastElementChild,b.n+' 人');
+  $('trail').className='tm1';
+  $('deliver').classList.toggle('urgent',urgent);
+  $('routeMsg').classList.toggle('urgent',urgent);
+  change($('deliver'),game.mode==='win'?'护航成功':game.mode==='loss'?'船体损毁':urgent?'坚守 '+Math.ceil(game.delivery)+' 秒':'抵港后坚守 20 秒');
   if (!game.map) {
     fieldHud();
     return;
@@ -125,16 +110,7 @@ function updateHud() {
         voyage.retreatSeconds +
         ' 秒',
     );
-  if (tutorialHold())
-    change($('routeMsg'), b.team === 1 ? (game.actor.drilled ? '等待夺港' : '教学停泊') : '等待截船');
-  let hint =
-    game.mode === 'ready'
-      ? '抵港时同时控制船和蓝湾港，无需登船。'
-      : b.team !== 1
-        ? '拖线派兵截获绞盘船，船上兵力必须超过守军'
-        : port.team !== 1
-          ? '已截获绞盘船，向东进攻蓝湾港'
-          : '守住船和港口，注意敌方增援';
+  let hint='拖蓝旗到绞盘船补充驻军 · 船体低于 15 点时蓝卫巨人增援';
   if (!game.used && game.mode === 'play' && b.x > -5 && b.x < 0)
     hint = '按 F 远程落闸 · 早拦绞盘船，晚拦追艇';
   if (!game.used && b.x >= 0 && game.patrol !== null && game.patrol < 0)
@@ -145,24 +121,10 @@ function updateHud() {
       hint = '抢占' + post.name + ' · ' + eta(post.x) + ' 秒后将出现敌方巨人';
   }
   if (game.level === 1) hint = lessonPlan().msg;
-  if (game.arrived)
-    hint =
-      (b.team === 1 ? '立即夺下蓝湾港' : '立即夺回绞盘船') +
-      ' · 交付还剩 ' +
-      Math.ceil(game.delivery) +
-      ' 秒';
-  if (port.team === 1 && b.team !== 1 && !game.arrived && game.level === 2)
-    hint = '蓝湾港已占领，集中兵力截获绞盘船。';
+  if (game.arrived)hint='最后攻势 · 驻军优先承伤，守住绞盘船！';
   if (game.level > 1 && b.team === 1 && !game.arrived && pointer.hover === SHIP)
     hint = '从绞盘船拖向附近据点即可登陆，至少留 1 人护船';
   if (game.time < game.until) hint = game.notice;
-  if (game.arrived && game.mode === 'play' && game.time >= game.until)
-    hint =
-      b.team === 1
-        ? '立即夺取蓝湾港，同时守住绞盘船。'
-        : port.team === 1
-          ? '立即夺回绞盘船，同时守住蓝湾港。'
-          : '尽快夺取绞盘船与蓝湾港。';
   if (game.selected.length) {
     const n = game.selected.reduce((s, i) => s + troops(game.nodes[i]), 0);
     hint =
@@ -204,7 +166,7 @@ function updateHud() {
       hint = '登陆 ' + n + ' 人 · 留船 ' + (b.n - n) + ' 人　选择高亮据点 / 右键取消';
   }
   if(game.war && !game.selected.length && game.time>=game.until && !chosen() && !game.nodes[pointer.hover]?.wave && (game.arrived || game.mode==="ready" || game.war.plan))
-    hint = game.mode==='ready' ? chapters[game.level].brief : game.arrived ? mission(game)+' · 船港须同时控制' : '沿红线布防 · 在路上截援，或夺取正在集结的敌营';
+    hint = game.mode==='ready' ? '支线 · '+chapters[game.level].brief : game.arrived ? mission(game)+' · 保护绞盘船' : '沿红线布防 · 在路上截援，或夺取正在集结的敌营';
   if (game.aim) {
     hint = '破阵 · 点击巨人或血条，扣除 5 点生命，最低留 1 点　/　Esc 取消';
   }

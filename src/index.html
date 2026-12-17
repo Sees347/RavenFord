@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>渡鸦河 · 夺械 | 河谷战记 · V__VERSION__ · 巨人战役</title>
+    <title>渡鸦河 · 护航 | 河谷战记 · V__VERSION__ · 巨人战役</title>
     <!-- STYLE -->
   </head>
   <body>
@@ -52,11 +52,11 @@
           <button>
             <em>Ⅰ</em>
             初渡
-            <small>迎击巨人，截船夺港</small>
+            <small>护航抵港，坚守 20 秒</small>
           </button>
           <button>
             <em>Ⅱ</em>
-            夺械
+            拦潮
             <small>控闸、登陆与破阵</small>
           </button>
           <button>
@@ -72,15 +72,15 @@
         <div class="objectives split">
           <div id="own" class="obj">
             <i></i>
-            绞盘船
+            船体
             <span>敌控</span>
           </div>
           <div id="port" class="obj">
             <i></i>
-            蓝湾港
-            <span>敌控</span>
+            驻军
+              <span>待命</span>
           </div>
-          <div id="deliver" class="rim">同时控制船与港</div>
+          <div id="deliver" class="rim">抵港后坚守 20 秒</div>
         </div>
         <div class="timer split">
           <span data-icon="clock"></span>
@@ -88,7 +88,7 @@
         </div>
         <div class="controls split">
           <button id="audio" class="ico" title="声音 M" aria-label="声音"></button>
-          <button id="help" class="ico" title="截船与夺港手册" aria-label="玩法说明"></button>
+          <button id="help" class="ico" title="绞盘船护航手册" aria-label="玩法说明"></button>
           <button id="pause" class="ico" title="战局暂停 P" aria-label="暂停"></button>
           <button id="reset" class="ico" title="重新开始 R" aria-label="重新开始"></button>
         </div>
@@ -181,12 +181,12 @@
           id="strike"
           hidden
           class="rim double"
-          title="夺船后每局一次，点击巨人减少 5 HP，至少保留 1 HP。"
+          title="每局一次，点击巨人减少 5 HP，至少保留 1 HP。"
         >
           <span data-icon="strike"></span>
           <strong>破阵</strong>
           <kbd>G</kbd>
-          <small id="dInfo">夺船解锁</small>
+          <small id="dInfo">破阵待命</small>
         </button>
         <button id="follow" class="rim double">
           <span>返回前线</span>
@@ -318,12 +318,12 @@
       </section>
       <section id="load" class="ornate">
         <i class="crest"></i>
-        <h2>渡鸦河 · 夺械</h2>
+        <h2>渡鸦河 · 护航</h2>
         <small>RAVEN FORD · __VERSION__</small>
         <svg class="fl"><use href="#flourish" /></svg>
         <strong id="loading">正在展开战场…</strong>
         <div id="meter"></div>
-        <p id="advice">夺船后按 F 登船。指挥官提供 10 点守备，敌军突破时可亲自迎战。</p>
+        <p id="advice">靠近船只按 F 登船。敌兵直接消耗驻军，余量扣除船体。</p>
         <button class="primary rim double" id="retry" hidden>
           重新载入
         </button>

@@ -26,9 +26,7 @@ function fieldHud() {
   const nearGate =
     !game.used && !easy && b.x > -5 && (b.x < 0 || (game.patrol !== null && game.patrol < 0));
   const post = game.nodes.slice(9).find((o) => !o.fired);
-  const dest =
-    a.lock ||
-    (easy && owned && !a.drilled && !a.deck ? b : owned && (a.deck || port.team !== 1) ? port : b);
+  const dest=a.lock||b;
   const bearing = Math.atan2(dest.x - a.x, a.z - dest.z) - a.yaw;
   $('bearing').style.transform = 'rotate(' + bearing + 'rad)';
   change($('bearing'), '↑');
@@ -37,42 +35,9 @@ function fieldHud() {
     dest.name + (dest.n !== undefined && dest.team === 1 ? ' · ' + Math.floor(dest.n) + ' 人' : ''),
   );
   change($('range'), distance(a, dest).toFixed(1));
-  const [step, title, detail] = easy
-    ? lessonField(a, b, port)
-    : [
-        owned ? '控制器械' : '截获器械',
-        !owned ? '夺取绞盘船' : port.team !== 1 ? '攻占蓝湾港' : '守住船与港',
-        game.arrived
-          ? '交付剩余 ' + Math.ceil(game.delivery) + ' 秒'
-          : game.gate > 0
-            ? '闭闸 ' +
-              Math.ceil(game.gate) +
-              ' 秒 · ' +
-              (game.gateHit === '未拦到船' ? '等待拦截' : game.gateHit)
-            : nearGate
-              ? b.x < 0
-                ? 'H 远程落闸 · 早截船，晚拦追艇'
-                : '按 H 落闸 · 拦截追艇 4 秒'
-              : post && eta(post.x) < 14
-                ? post.name + ' ' + eta(post.x) + ' 秒后' + (post.team === 1 ? '派出援军' : '出现巨人')
-                : game.mode === 'ready'
-                  ? '按 Tab 调兵或按 Q 就近派兵'
-                  : owned
-                    ? '约 ' + eta(15) + ' 秒抵港 · 持续增援'
-                    : 'Tab 打开地图 · 拖线截船',
-      ];
-  change(
-    $('phase'),
-    easy
-      ? '初渡指引　' + step + ' / 08'
-      : step +
-          '　·　' +
-          (game.mode === 'ready'
-            ? '待命'
-            : game.arrived
-              ? '抵港'
-              : '第 ' + Math.floor(game.time) + ' 秒'),
-  );
+  const title=game.arrived?'最后攻势 · 守住船体':'绞盘船护航';
+  const detail=game.arrived?'坚守 '+Math.ceil(game.delivery)+' 秒':'约 '+eta(15)+' 秒抵港 · 抵港后坚守 20 秒';
+  change($('phase'),'船体 '+b.hp+'/30　驻军 '+b.n+' 人');
   const heading=maps[game.level] && game.mode==='ready' ? maps[game.level].name+' · '+chapters[game.level].name : title;
   if ($('quest').textContent !== heading)
     $('quest').animate(
@@ -89,7 +54,7 @@ function fieldHud() {
       },
     );
   change($('quest'), heading);
-  change($('brief'), game.war ? mission(game) : detail);
+  change($('brief'),detail);
 
   change(
     $('role'),
@@ -134,7 +99,8 @@ function fieldHud() {
   else if (!owned) msg = easy ? '滚轮拉远或 Tab 打开战术地图' : 'Q　就近调兵　 /　Tab　全局指挥';
   else if (!easy) msg = '移动鼠标环顾　·　Shift 奔跑';
   if(maps[game.level] && game.mode==='ready') msg='滚轮拉远或 Tab 调兵 · '+maps[game.level].hint;
-  if(game.war?.plan) msg = game.war.plan.from.name+' → '+game.war.plan.to.name+' · '+Math.ceil(game.war.nextRaid-game.time)+' 秒后反攻';
+  if(game.war?.plan && !game.arrived) msg = game.war.plan.from.name+' → '+game.war.plan.to.name+' · '+Math.ceil(game.war.nextRaid-game.time)+' 秒后反攻';
+  if(game.arrived)msg='最后攻势 · '+Math.ceil(game.delivery)+' 秒 · 蓝卫 '+game.allies.filter(o=>o.hp).length+' 名';
   if (a.transfer) msg = '正在转移';
   if (game.mode === 'win') msg = '蓝湾港 · 交付完成';
   $('prompt').classList.toggle('live', !a.deck && !a.lock && msg.startsWith('F'));

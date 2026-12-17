@@ -1,5 +1,6 @@
 // 巨人的选敌、攻击、伤害及死亡处理。
 
+import { damageShip } from './escort.js';
 import { combatRules } from '../config/rules.js';
 import { shore } from '../core/collision.js';
 import { clearSelection, setView } from '../core/controls.js';
@@ -55,7 +56,7 @@ function hurtGiant(g, n, source) {
     if (game.actor.lock === g) game.actor.lock = null;
     presentation.sound('seize');
     presentation.flashAt(g, 1);
-    if (game.level === 1 && !g.home) notify('河岸已安全 · Tab 打开地图，派兵截船', 'capture');
+    if (game.level === 1 && !g.home) notify('河岸已安全 · Tab 打开地图，派兵护船', 'capture');
   } else if (game.map || distance(g, game.actor) < 7) presentation.sound('hit');
 }
 
@@ -82,6 +83,10 @@ function giantGoal(g) {
   const a = game.actor,
     b = game.ship,
     blue = game.towns.filter((p) => p.team === 1);
+  if(g.blue)return nearest(g,livingGiants().filter(e=>distance(e,b)<9)) || b;
+  const ally=nearest(g,game.allies.filter(o=>o.hp),2.65);
+  if(ally)return ally;
+  if(g.final)return b;
   const unit = nearest(
     g,
     game.armies.filter(t=>t.team===1&&!t.done).flatMap(t=>t.units),
@@ -103,6 +108,12 @@ function giantGoal(g) {
 function hitBlue(g, p) {
   const a = game.actor,
     b = game.ship;
+  if(p===b){damageShip(combatRules.hullHit);return;}
+  if(p.blue){
+    p.hp=Math.max(0,p.hp-2);p.flash=.19;textHit(p,'−2','#9bdcff');
+    if(!p.hp){p.dead=.8;p.wind=0}
+    return;
+  }
   if (p === a) {
     if (a.hurt || a.down || a.transfer) return;
     a.hp = Math.max(0, a.hp - combatRules.hurt);
@@ -132,17 +143,17 @@ function hitBlue(g, p) {
     if(victims.length)textHit(p,'−'+victims.length,'#ff9870',1.13);
     return;
   }
-  if (p === b || p.max) {
+  if (p.max) {
     p.threat = game.time + 3.4;
     if (p.n >= 1) {
       const lost = Math.min(Math.floor(p.n), combatRules.garrisonHit);
       p.n -= lost;
       textHit(p, '−' + lost + ' 兵', '#ffb48e', 2);
     } else {
-      const n = p === b ? combatRules.hullHit : combatRules.wallHit;
+      const n = combatRules.wallHit;
       p.hp = Math.max(0, p.hp - n);
       textHit(p, '耐久 −' + n, '#ff9870', 2);
-      if (!p.hp && p !== b) {
+      if (!p.hp) {
         p.team = 2;
         p.n = 0;
         p.hp = p.max;
@@ -181,19 +192,25 @@ function updateGiant(g, dt) {
       distance(g, p) <= g.radius + 0.28 &&
       Math.cos(Math.atan2(p.x - g.x, g.z - p.z) - g.face) > 0.1
     )
-      hitBlue(g, p);
+      {
+        if(g.blue)hurtGiant(p,3,g);
+        else hitBlue(g,p);
+      }
     return;
   }
   const a = game.actor,
     b = game.ship;
-  if (g.think <= 0 || g.focus?.done || (g.focus?.uid && !g.focus.hp) || (g.focus === a && a.down)) {
+  if (g.think <= 0 || g.focus?.hp===0 || g.focus?.done || (g.focus?.uid && !g.focus.hp) || (g.focus === a && a.down)) {
     g.focus = giantGoal(g);
     g.think = 0.31;
   }
-  const t = g.focus;
+  const follow=g.blue && g.focus===b;
+  const t=follow?null:g.focus;
   let x = t?.x ?? g.ox,
     z = t?.z ?? g.oz;
-  if (g.kind === 2 && !t) {
+  if(follow){
+    x=b.x-1.2;z=b.z+g.bank*1.95;
+  }else if (g.kind === 2 && !t) {
     x = clamp(b.x + 3, -14, 13);
     z = shore(x, g.bank);
   }
@@ -215,7 +232,7 @@ function updateGiant(g, dt) {
     g.mode = '待机';
     return;
   }
-  const speed = combatRules.pace * dt;
+  const speed = (g.blue?2.1:g.final?1.13:combatRules.pace)*dt;
   let nx = g.x + Math.sin(ang) * speed,
     nz = g.z - Math.cos(ang) * speed;
   // Avoid a settlement centre while preserving crossings for offensive giants.

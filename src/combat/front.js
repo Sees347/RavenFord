@@ -53,7 +53,7 @@ function defend(site, dt) {
   const target = nearest(site, livingGiants(), onShip ? combatRules.shipRange : 2.65);
   if (!target) return;
   const damage = onShip
-    ? combatRules.shipPower
+    ? combatRules.shipPower+Math.min(2,Math.floor(site.n/15))
     : clamp(Math.floor(site.n / combatRules.per), 1, combatRules.cap);
   hurtGiant(target, damage, site);
   site.cool = onShip ? combatRules.shipRate : combatRules.volley;
@@ -87,6 +87,8 @@ export function updateFront(dt) {
   }
   updatePlayer(dt);
   for (const g of game.giants) updateGiant(g, dt);
+  for(const g of game.allies)updateGiant(g,dt);
+  game.allies=game.allies.filter(g=>g.hp||g.dead>0);
   game.giants = game.giants.filter((g) => g.hp || g.dead > 0);
   triggerAmbush();
   for (const m of game.armies) {
@@ -103,3 +105,4 @@ export function updateFront(dt) {
   }
   if (game.ship.team === 1) defend(game.ship, dt);
 }
+
