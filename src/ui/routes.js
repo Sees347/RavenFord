@@ -1,3 +1,5 @@
+import { paintCommand } from './companies.js';
+import { destination } from '../strategy/tactics.js';
 import { LANDING_RADIUS, SHIP } from '../config/levels.js';
 import { pointer } from '../core/controls.js';
 import { TWO } from '../core/math.js';
@@ -49,7 +51,8 @@ function drawRoutes() {
     ink.restore();
   }
   drawOrders();
-  if (game.level === 1 && !pointer.drag?.moved) {
+  paintCommand(ink);
+  if (game.level === 1 && game.unitId == null && !pointer.drag?.moved) {
     const seq = lessonPlan().path;
     for (let k = 1; k < seq.length; k++) {
       const p = coords[seq[k - 1]],
@@ -107,7 +110,8 @@ function drawRoutes() {
     }
   }
   for (let a of game.armies) {
-    let t = game.nodes[a.to],
+    if (a.id === game.unitId) continue;
+    let t = destination(a),
       p = project(a.x, 0.34, a.z),
       q = project(t.x, 0.4, t.z);
     if (Math.max(Math.abs(p[2]), Math.abs(q[2])) <= 1)

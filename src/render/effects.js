@@ -1,3 +1,4 @@
+import { destination } from '../strategy/tactics.js';
 import { boatHeading, deckHeight } from '../actor/navigation.js';
 import { fieldRules, voyage } from '../config/rules.js';
 import { deltaAngle, PI, distance, groundHeight, river, riverWidth } from '../core/math.js';
@@ -146,7 +147,7 @@ function marches() {
       moving.delete(id);
     }
   for (const a of game.armies) {
-    const t = a.enemy?.hp ? a.enemy : game.nodes[a.to],
+    const t = a.enemy?.hp ? a.enemy : destination(a),
       turn = Math.atan2(a.x - t.x, a.z - t.z);
     let item = moving.get(a.id);
     if (!item) {
@@ -163,6 +164,8 @@ function marches() {
       );
     }
     change(item.label, a.n);
+    item.label.classList.toggle('commanded', a.id === game.unitId);
+    item.label.dataset.squad = a.id;
     item.yaw += deltaAngle(turn - item.yaw) * 0.36;
     const v = item.yaw,
       far = !game.map && distance(a, game.actor) > 12;

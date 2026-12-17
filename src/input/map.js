@@ -1,3 +1,4 @@
+import { commandClick, ground, unitAt } from '../ui/companies.js';
 import { sound } from '../audio/mixer.js';
 import { breakGiant, livingGiants } from '../combat/giants.js';
 import { selectGiant, swingStart } from '../combat/player.js';
@@ -54,6 +55,7 @@ function bindMap() {
     }
     if (
       e.button === 2 &&
+      game.unitId == null &&
       !game.aim &&
       !game.selected.length &&
       !panels.dialog &&
@@ -71,6 +73,7 @@ function bindMap() {
       strikeAt(p);
       return;
     }
+    if (!game.selected.length && commandClick(p)) return;
     if (p.id < 0) {
       clearSelection();
       return;
@@ -93,9 +96,9 @@ function bindMap() {
     if (!game.map) return;
     const p = locate(e);
     pointer.hover = p.id;
-    stage.style.cursor = game.aim
+    stage.style.cursor = game.aim || game.unitId != null
       ? 'crosshair'
-      : p.id >= 0
+      : p.id >= 0 || unitAt(p)
         ? 'pointer'
         : pointer.drag
           ? 'crosshair'
@@ -119,12 +122,16 @@ function bindMap() {
   stage.onpointerup = (e) => {
     game.actor.held = false;
     if (!game.map || !pointer.drag || panels.dialog || panels.menuOpen) return;
-    const { id } = locate(e),
+    const point = locate(e), { id } = point,
       d = pointer.drag;
     pointer.drag = null;
     pointer.hover = -1;
     if (id < 0) {
+      const from = game.selected.slice();
       clearSelection();
+      if (d.moved && from.length && !from.includes(SHIP)
+          && point.x>=0 && point.y>=0 && point.x<=viewportWidth && point.y<=viewportHeight)
+        dispatch(from, ground(point));
       return;
     }
     if (id === d.src && !d.moved && canDispatch(game.nodes[id])) {

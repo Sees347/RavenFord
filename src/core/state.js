@@ -54,6 +54,8 @@ function createGame(level = 1) {
     nodes,
     ship: nodes[SHIP],
     armies: [],
+    unitId: null,
+    redirects: 0,
     time: 0,
     mode: 'ready',
     ratio: 1,

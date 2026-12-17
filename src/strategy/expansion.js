@@ -52,6 +52,7 @@ function expansion() {
     game.armies.at(-1).auto = true;
     game.autoCount++;
     game.arrows.push({
+      unitId: game.armies.at(-1).id,
       x: p.x,
       z: p.z,
       to: target,

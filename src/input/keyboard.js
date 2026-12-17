@@ -1,3 +1,4 @@
+import { cycle } from '../ui/companies.js';
 import { interact } from '../actor/boarding.js';
 import { audioToggle, quietBattle, sound } from '../audio/mixer.js';
 import { toggleFollow } from '../actor/follow.js';
@@ -56,7 +57,10 @@ function bindKeyboard() {
           quickOrder();
           break;
         }
-        if (game.level !== 1) {
+        cycle(-1);
+        break;
+      case 'KeyX':
+        if (game.map && game.level !== 1) {
           game.ratio = (game.ratio + 1) % 3;
           sound('ratio');
         }
@@ -72,10 +76,14 @@ function bindKeyboard() {
         gate();
         break;
       case 'KeyE':
-        charge();
+        if (game.map) cycle(1);
+        else charge();
+        break;
+      case 'KeyT':
+        if (game.map) charge();
         break;
       case 'Escape':
-        game.aim || game.selected.length ? clearSelection() : pause();
+        game.aim || game.selected.length || game.unitId != null ? clearSelection() : pause();
         break;
       case 'KeyP':
         pause();

@@ -21,6 +21,7 @@ function clearKeys() {
 
 function clearSelection() {
   game.aim = false;
+  game.unitId = null;
   pointer.drag = null;
   game.selected = [];
   pointer.hover = -1;

@@ -73,7 +73,7 @@ function occupy(town, dt) {
   town.rest = game.time + 2;
   game.captured++;
   presentation.flashAt(town, 1);
-  notify('占领 · ' + town.name, 'capture');
+  notify(town.name + ' 投入补给 · 驻军恢复，右键蓝旗切换驻守', 'capture');
 }
 
 export function updateFront(dt) {
@@ -92,6 +92,7 @@ export function updateFront(dt) {
     if (deckState.duel) return;
   }
   game.armies = game.armies.filter((m) => !m.done);
+  if (game.unitId != null && !game.armies.some(m => m.id === game.unitId)) game.unitId = null;
 
   for (const town of game.towns) {
     if (town.team === 1) defend(town, dt);

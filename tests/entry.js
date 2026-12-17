@@ -64,6 +64,10 @@ window.rfTest = {
   runFrames,
   checkCamera,
   reset,
+  ground(x,z) {
+    const [u,v] = project(x,.4,z);
+    return [u,v+stage.getBoundingClientRect().top];
+  },
   point(id) {
     return [coords[id][2], coords[id][3] + stage.getBoundingClientRect().top];
   },

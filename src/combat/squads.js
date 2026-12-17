@@ -3,17 +3,26 @@ import { SHIP } from '../config/levels.js';
 import { combatRules } from '../config/rules.js';
 import { clamp, distance } from '../core/math.js';
 import { game } from '../core/state.js';
+import { patrolTarget } from '../strategy/tactics.js';
 import { arrive } from '../strategy/arrival.js';
 
 function updateSquad(m, dt) {
   if (m.done) return;
-  const t = game.nodes[m.to],
+  let t = m.flag || game.nodes[m.to],
     d = distance(m, t);
   const old = m.enemy;
   let g =
     old?.hp && distance(m, old) < combatRules.search + 0.5
       ? old
       : nearest(m, livingGiants(), combatRules.search);
+  if (m.flag) {
+    g = patrolTarget(m, game.giants);
+    t = m.flag;
+  } else if (m.direct) {
+    // A move order bypasses distractions en route. Engage defenders inside the capture zone.
+    g = d < combatRules.search && !t.wave && t !== game.ship && t.team !== 1
+      ? nearest(t, livingGiants(), 2.5) : null;
+  }
   if (m.to === SHIP && d < 2.2) g = null;
   m.enemy = g;
   m.cool = Math.max(0, (m.cool || 0) - dt);
@@ -26,6 +35,8 @@ function updateSquad(m, dt) {
       }
       return;
     }
+  } else if (m.flag) {
+    if (distance(m, t) <= 0.1) return;
   } else if (d < 0.58) {
     if (t === game.ship || t.wave || t.team === m.team) {
       arrive(t, m);

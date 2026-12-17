@@ -158,4 +158,4 @@ function locate(e) {
   };
 }
 
-export { coords, locate, updateMarkers };
+export { coords, locate, pins, updateMarkers };

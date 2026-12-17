@@ -16,3 +16,27 @@
 #game #fieldFX {
   user-select: none;
 }
+
+/* Tactical roster follows the existing brass and enamel controls. */
+#companies {
+  position:absolute; top:.75rem; left:50%; transform:translateX(-50%);
+  display:flex; gap:.65rem; align-items:center; padding:.5rem .85rem;
+  z-index:4; color:#e7f1f4; background:linear-gradient(#203b4af7,#0c1c29f7);
+  border:1px solid #c9a770; box-shadow:0 .3rem 1rem #0c182965;
+  white-space:nowrap; font-size:1.52rem; border-radius:.5rem;
+}
+.field #companies {display:none}
+#companies span {padding:0 .65rem;color:#f7dc9b;font-weight:600}
+#companies div {display:flex; gap:.45rem;align-items:center}
+#companies button {padding:.58rem .92rem;border:1px solid #869da6;
+  background:linear-gradient(#2d5871,#16344c); border-radius:.34rem;font-weight:600}
+#companies button[aria-pressed=true], #markers .tm1.army.commanded {
+  --face:linear-gradient(#ffeda9,#dfac55);--line:#ffe9ab;
+  background:linear-gradient(#ffeda9,#dfac55); color:#182836; text-shadow:none;border-color:#ffebbb
+}
+#companies button:disabled {opacity:.45}
+#companies button:last-child:not([data-unit]) {color:#ffe0a3}
+@media (max-aspect-ratio: 5/4) {
+  #companies span {display:none}
+  #companies {font-size:1.35rem}
+}

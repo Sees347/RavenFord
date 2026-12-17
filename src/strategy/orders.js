@@ -44,6 +44,7 @@ function launch(p, target, team, n) {
   game.armies.push({
     id: game.seq++,
     from: p.id,
+    flag: target.id === -1 ? target : null,
     to: target.id,
     team,
     n,
@@ -91,7 +92,8 @@ function postPreview(post, ids) {
 }
 
 function dispatch(ids, id, team = 1, ratio = dispatchRatios[game.ratio]) {
-  const target = game.nodes[id];
+  const target = id?.id === -1 ? id : game.nodes[id];
+  if (target?.id === -1 && ids.includes(SHIP)) return;
   if (!target || target.off || !['ready', 'play'].includes(game.mode)) return;
   if (target.wave && target.team === team && !target.fired) {
     game.selected = [];
@@ -138,6 +140,7 @@ function dispatch(ids, id, team = 1, ratio = dispatchRatios[game.ratio]) {
     p.n -= n;
     total += n;
     launch(p, target, team, n);
+    if (target.id === -1) game.unitId = game.armies.at(-1).id;
   }
   if (team === 1 && total) {
     start();

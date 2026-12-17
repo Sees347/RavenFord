@@ -202,6 +202,48 @@ try {
   assert.equal(await p.evaluate(() => rfTest.game.actor.slash), 0);
   await checkMouse(565, 352);
   console.log('Pass: mouse look and click to resume without pointer lock');
+  await p.evaluate(() => rfTest.reset(3));
+  await press('Tab');
+  await p.waitForFunction(()=>rfTest.game.map);
+  const ground = (x,z)=>p.evaluate(([a,b])=>rfTest.ground(a,b),[x,z]);
+  await press('x');
+  assert.equal(await p.evaluate(()=>rfTest.game.ratio),2);
+  await press('x');
+  const deploy=async (id,x,z)=>{
+    await p.mouse.move(...await point(id));
+    await p.mouse.down();
+    await p.mouse.move(...await ground(x,z),{steps:3});
+    await p.mouse.up();
+  };
+  await deploy(0,-10,5.5);
+  await p.waitForFunction(()=>rfTest.game.unitId===0);
+  await press('Escape');
+  await deploy(1,-1,5.2);
+  await p.waitForFunction(()=>rfTest.game.unitId===1);
+  await press('q');
+  assert.equal(await p.evaluate(()=>rfTest.game.unitId),0);
+  await press('e');
+  assert.equal(await p.evaluate(()=>rfTest.game.unitId),1);
+  assert.equal(await p.evaluate(()=>rfTest.game.skill),0);
+  await p.mouse.click(...await ground(-2.9,-4.4));
+  assert.ok(await p.evaluate(()=>rfTest.game.armies.find(a=>a.id===1).flag.z<0));
+  if(process.env.RF_PREVIEW) await p.screenshot({path:process.env.RF_PREVIEW});
+  await press('t');
+  assert.ok(await p.evaluate(()=>rfTest.game.skill>0));
+  await p.mouse.click(...await p.evaluate(()=>{
+    const [x,y]=rfTest.game.giants[0].tag;
+    return [x,y+document.querySelector('#board').getBoundingClientRect().top];
+  }));
+  assert.ok(await p.evaluate(()=>rfTest.game.armies.find(a=>a.id===1).hunt?.hp));
+  await p.mouse.click(...await point(8));
+  assert.equal(await p.evaluate(()=>rfTest.game.armies.find(a=>a.id===1).to),8);
+  await p.mouse.click(...await ground(0,0),{button:'right'});
+  assert.equal(await p.evaluate(()=>rfTest.game.unitId),null);
+  await p.locator('#companies [data-unit="0"]').click();
+  assert.equal(await p.evaluate(()=>rfTest.game.unitId),0);
+  await press('Tab');
+  assert.ok(await p.evaluate(()=>!rfTest.game.map && rfTest.game.unitId===null && rfTest.game.armies[0].flag));
+  console.log('Pass: deployment, selection, redirection, intercept, ship, hotkeys and return');
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

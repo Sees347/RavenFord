@@ -1,3 +1,5 @@
+import { updateCompanies } from './companies.js';
+import { chosen, titleFor } from '../strategy/tactics.js';
 import { voyage } from '../config/rules.js';
 import { PORT, SHIP } from '../config/levels.js';
 import { pointer } from '../core/controls.js';
@@ -107,6 +109,7 @@ function updateHud() {
     fieldHud();
     return;
   }
+  updateCompanies();
   if (game.level === 1) {
     const step = lessonPlan().step;
     change($('step'), '0' + step + ' / 08');
@@ -168,7 +171,7 @@ function updateHud() {
       ' 人　　' +
       (pointer.hover >= 0 && !game.selected.includes(pointer.hover)
         ? '松开前往' + game.nodes[pointer.hover].name
-        : '拖向目标') +
+        : '拖向目标或空地布防') +
       '　/　右键取消';
   }
   if (game.nodes[pointer.hover]?.wave && !game.nodes[pointer.hover].fired) {
@@ -201,10 +204,13 @@ function updateHud() {
   if (game.aim) {
     hint = '破阵 · 点击巨人或血条，扣除 5 点生命，最低留 1 点　/　Esc 取消';
   }
+  const unit = chosen();
+  if (unit && !urgent && game.time >= game.until)
+    hint = (unit.id+1)+'队 · '+titleFor(unit)+'　点空地驻守 / 巨人迎击 / 船港进驻 · 右键取消';
   if (game.actor.down) hint = '阵亡 · ' + Math.ceil(game.actor.down) + ' 秒后重新集结，仍可指挥';
   $('tip').classList.toggle(
     'focus',
-    game.aim || game.selected.length > 0 || urgent || game.time < game.until,
+    game.aim || !!unit || game.selected.length > 0 || urgent || game.time < game.until,
   );
   change($('tip'), hint);
 }

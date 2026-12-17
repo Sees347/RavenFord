@@ -117,7 +117,8 @@ function drawCombatOverlay() {
         label(
           x,
           y,
-          (p.auto ? '推进' : '驻守') + ' · ' + p.hp + '/' + p.max,
+          (p.auto ? '推进' : '驻守') + ' · ' + p.hp + '/' + p.max +
+            (p.rest > game.time && p.auto ? ' · ' + Math.ceil(p.rest - game.time) + '秒' : ''),
           p.threat > game.time ? '#ffab72' : '#c2e8fa',
           14,
         );
@@ -172,7 +173,7 @@ function drawCombatOverlay() {
       const fits = ([xx, yy]) =>
         xx > 65 * u &&
         xx < viewportWidth - 65 * u &&
-        yy > 55 * u &&
+        yy > 83 * u &&
         yy < viewportHeight - 72 * u &&
         !exclude.some((p) => Math.abs(p[0] - xx) < 145 * u && Math.abs(p[1] - yy) < 53 * u) &&
         !marks.some((p) => Math.abs(p[0] - xx) < 120 * u && Math.abs(p[1] - yy) < 47 * u);
@@ -249,18 +250,7 @@ function drawCombatOverlay() {
     const [x, y, z] = project(f.x, f.height + 0.8 - f.life, f.z);
     if (z < 1 && z > 0) label(x, y + 23 * u, f.msg, f.color, 23);
   }
-  if (game.map) {
-    plate(viewportWidth * 0.5, 26 * u, 440 * u, 37 * u);
-    label(
-      viewportWidth * 0.5,
-      26 * u,
-      a.down
-        ? '重新集结 ' + Math.ceil(a.down) + ' 秒　·　可继续调兵'
-        : '船体 ' + b.hp + '/30　　巨人 ' + livingGiants().length + '　　右键蓝旗切换推进 / 驻守',
-      a.down ? '#ffac84' : '#ffdfa0',
-      16,
-    );
-  } else {
+  if (!game.map) {
     const x = 125 * u,
       y = viewportHeight - 56 * u;
     plate(x, y, 211 * u, 78 * u);
