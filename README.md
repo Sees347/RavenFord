@@ -8,6 +8,16 @@
 
 ![初渡军令，西境堡前的绞盘船和巨人](screenshots/01-commission.jpg)
 
+## 评审导览
+
+**把兵派上船，还是留在岸上？** 船上驻军先于船体承伤，达到 15 人和 30 人还能提升反击伤害。但派出的步兵需要过桥，巨人却能直接穿河。调兵时机和出发位置决定了援军能否赶上船。
+
+| 想了解什么 | 建议入口 |
+| --- | --- |
+| 快速理解玩法 | [一页设计与自测](docs/Design-and-Test.pdf) → 试玩第一关「初渡」 |
+| 比较关卡设计 | [设计与迭代总册](docs/Iterations.pdf) 第 9 页看战图，对比「回锋」的独桥和「合围」的四桥 |
+| 查看验证过程 | 总册第 10–11 页看自测，再看 [测试脚本](tests) 和 [历史版本](docs/Versions.md) |
+
 ## 开始试玩
 
 下载 HTML 后用支持 WebGL 2 的桌面版 Chrome 或 Edge 打开。也可从仓库下载 ZIP，解压后双击 [dist/RavenFord_v4.6.html](dist/RavenFord_v4.6.html)。所有运行资源已内嵌，试玩无需安装 Node.js。
@@ -29,6 +39,15 @@
 | 地图调兵 | 依次点击蓝旗和目标 |
 | 释放鼠标、收起军令 | Esc / I |
 | 暂停、重新开始 | P / R |
+
+<details>
+<summary>如何确认援军真的上船了？</summary>
+
+下令后先看行军路线。等卫兵登船，再看军令回执和驻军人数。途中损失的士兵不会计入驻军。
+
+![援军登船后的军令回执](screenshots/03-receipt.jpg)
+
+</details>
 
 ## 构建和自测
 
@@ -58,7 +77,7 @@ npm run test:browser
 
 音频作者、授权记录与剪辑信息见 [音频来源表](assets/audio-sources.csv)。第二关配乐 [Crusade](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100884) 由 Kevin MacLeod 创作，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。引擎文件 [Three.js r171](vendor/three.r171.js) 保留原许可声明。
 
-河道模型沿用早期项目的 RiverKit，第三方模型的对外分发许可尚未核实。请保持仓库私有。
+河道模型沿用早期项目的 RiverKit，第三方模型的对外分发许可尚未核实。本仓库未授予该模型的独立再分发许可。
 
 ## 玩法与开发记录
 
