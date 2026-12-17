@@ -67,20 +67,20 @@ function troops(p,ratio=squads[G.ratio]){
 function canStrike(){
  return G.mode==='play'&&G.level>1&&G.ship.team===1&&!G.strike
 }
-function validStrike(p){
- return p&&p===G.nodes[p.id]&&p!==G.ship&&!p.off&&!p.fired&&p.team===2&&p.n>=2
-}
-function afterStrike(p){return Math.max(1,Math.floor(p.n/2))}
-function strike(id){
- const p=G.nodes[id]
- if(!canStrike()||!validStrike(p))return false
- const before=Math.floor(p.n)
- p.n=afterStrike(p)
- G.strike={id,time:G.time,x:G.ship.x,z:G.ship.z,before,after:p.n}
- G.aim=false;G.selected=[]
- note('破阵 · '+p.name+' 守军 '+before+' → '+p.n+' 人，派兵占领','strike',2.7)
- return true
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function marchSpeed(p,target){
  const across=(p.z<0)!==(target.z<0)
  return 3.2*(across&&p.id!==SHIP&&target.id!==SHIP?.55:1)
@@ -117,6 +117,10 @@ function callReserves(){
   if(post.fired||G.ship.x<post.x)continue
   post.fired=true
   const dest=G.nodes[post.to]
+  if(post.team===2){
+   summon(null,post.id===9?2:0,post.id===9?post.x:12.1,post.id===9?post.z:4.1)
+   note(post.name+'失守 · '+(post.id===9?'截击':'守卫')+'巨人到达','raid');continue
+  }
   launch(post,dest,post.team,post.wave)
   note(post.name+'发兵 · '+(post.team===1?'我方':'敌方')+post.wave+' 人驰援'+dest.name,post.team===1?'reserve':'raid',3)
  }
@@ -140,7 +144,7 @@ function command(ids,id,team=1,ratio=squads[G.ratio]){
    continue
   }
   if(p===G.ship)G.landed+=n
-  p.n-=n;total+=n
+  p.rest=G.time+cfg.priority;p.n-=n;total+=n
   launch(p,target,team,n)
  }
  if(team===1&&total){
@@ -161,7 +165,7 @@ function arrive(p,a){
   note('亲自守备 · 抵消 '+stopped+' 人，船上剩 '+p.n+' 人','join',2.4)
   return
  }
- const count=G.actor?fieldSupport(p,a.team,a.n):a.n
+ const count=a.n
  if(!count)return
  if(G.actor&&typeof flashAt==='function')flashAt(p,a.team)
  p.n-=count
@@ -173,7 +177,7 @@ function arrive(p,a){
   G.changes++
   if(p.team===1){
    G.seized??=G.time
-   note(G.level===1?'已夺船 · Tab 回前线，F 登船演练':'已夺船 · 从船拖线登陆，按 G 破阵','seize')
+   note(G.level===1?'已夺船 · 派兵夺港，F 可选登船':'已夺船 · 从船拖线登陆，按 G 破阵','seize')
   }else if(G.actor?.deck)leave(true)
   else {G.aim=false;note('绞盘船被夺回，立即派兵夺回控制权','loss')}
  }else if(p.wave){G.captured++;note('拿下'+p.name+'！船经过时 '+p.wave+' 人将驰援'+G.nodes[p.to].name,'capture')}
@@ -190,20 +194,20 @@ function charge(){
  if(G.level===1||G.skill>0||!['ready','play'].includes(G.mode))return
  start();G.skill=20;G.boost=6;note('急行令 · 我方部队行军速度翻倍 6 秒','rush')
 }
-function ai(){
- const turn=G.turn++,nodes=G.nodes
- // Alternate pressure on the boat and territorial expansion. Allied reinforcements can be intercepted at source.
- let candidates=nodes.slice(0,SHIP).filter(p=>p.team===2&&p.n>=10).sort((a,b)=>b.n-a.n)
- if(!candidates.length)return
- const p=candidates[0],enemies=nodes.slice(0,SHIP).filter(q=>q.team!==2)
- const score=q=>q.n*.72+dist(q,p)-(q.id===PORT?10:0)
- const best=enemies.sort((a,b)=>score(a)-score(b))[0]
- let t=turn%3===0||!best?G.ship:best
- if(G.ship.team===1&&turn%3===1&&p.x>0)t=G.ship
- if(turn%5===4&&nodes[PORT].team===1)t=nodes[PORT]
- if(t.id!==SHIP&&t.n>=p.n*.82)t=G.ship
- command([p.id],t.id,2,turn%3===0?.52:.66)
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function finish(win,why){
  G.mode=win?'win':'loss';G.aim=false;G.why=why;G.selected=[];sound(win?'win':'defeat')
 }
@@ -214,11 +218,11 @@ function tick(dt){
  G.time+=dt
  for(let k of ['skill','boost','gate'])G[k]=Math.max(0,G[k]-dt)
  for(const p of G.nodes.slice(0,SHIP)){
-  if(p.off||!p.team||G.level===1&&p.team===2)continue
+  if(p.off||p.team!==1)continue
   const cap=40*p.lv
   p.n=p.n>cap?Math.max(cap,p.n-2*dt):Math.min(cap,p.n+.75*p.lv*dt)
  }
- if(G.time>=G.nextAI){ai();G.nextAI+=5.8}
+
  if(!G.arrived){
   G.speed=G.level===1?(b.team===1&&port.team===1?3:1):.54
   let nx=G.actor&&tutorialHold()?b.x:b.x+dt*G.speed
@@ -246,14 +250,16 @@ function tick(dt){
    if(!G.actor||G.time>=G.until||!G.notice.includes('撤回岸上')&&!G.notice.includes('亲自守备'))note(b.team===1?'追艇抵达 · 护卫折损 16 人':'红方追艇登船 · 尽快夺船','hit')
   }
  }
- for(const a of G.armies){
-  const t=G.nodes[a.to],d=dist(a,t),ds=dt*a.speed*(G.boost>0&&a.team===1?2:1)
-  if(d<ds+.52){arrive(t,a);a.done=true
-   if(duel){G.armies=G.armies.filter(o=>!o.done);return}
-  }
-  else {a.x+=(t.x-a.x)*ds/d;a.z+=(t.z-a.z)*ds/d}
- }
- G.armies=G.armies.filter(a=>!a.done)
+ frontStep(dt)
+ if(duel)return
+ if(b.hp<=0){finish(false,'绞盘船耐久耗尽，器械未能抵港');return}
+
+
+
+
+
+
+
  if(G.arrived&&b.team===1&&port.team===1)finish(true,'绞盘船已安全交付蓝湾港')
  else if(G.delivery<=0)finish(false,b.team!==1?'期限已到，绞盘船仍在敌方手中':'未能在卸货前夺下蓝湾港')
  else if(!G.nodes.slice(0,SHIP).some(source)&&!G.armies.some(a=>a.team===1)&&!(source(b)&&b.n>=2))finish(false,'失去全部岸上据点，增援中断')
@@ -606,7 +612,7 @@ function frame3d(t,dt=0){
  world.userData.dashed.visible=G.map
  officerVisual(dt)
  if(!G.map)fieldCamera(dt)
- else{cam=over;world.fog=null}
+ else{cam=over;world.fog=null;for(const m of vessel.children[0].children)m.visible=true}
  cam.updateMatrixWorld()
  for(let p of G.nodes.slice(0,SHIP)){
   village(p);if(!p.off){const mark=towns[p.id].mark;mark.visible=G.selected.includes(p.id);towns[p.id].edge.visible=G.map||dist(p,G.actor)<4}
@@ -625,12 +631,23 @@ function frame3d(t,dt=0){
  if(hunter.visible){let x=G.patrol;hunter.position.set(x,.067+.05*Math.cos(t*2.4),river(x));hunter.rotation.y=-Math.atan((river(x+.1)-river(x))/.1)}
  shutter.position.y+=(G.gate>0?1.54-shutter.position.y:.13-shutter.position.y)*.22
  waterFlow.position.x=.24*Math.sin(t*1.16)
- effects(t);marches();if(G.map)updateMarkers();renderer.render(world,cam)
+ drawGiants();effects(t);marches();if(G.map)updateMarkers();renderer.render(world,cam);warHUD()
 }
 const mist=new T.Fog(0xc3d7d3,10,35)
+let adaptiveScale=1, frameCount=0, frameTime=0
+// The HUD is a separate full-resolution layer. Only the world buffer changes.
+function adaptFrameCost(dt){
+ if(dialog||menuOpen||document.hidden||dt<=0||G.mode!=='play')return
+ frameTime+=dt
+ if(++frameCount<18)return
+ const ms=frameTime*1000/frameCount
+ const next=ms>65?.56:ms>37?Math.max(.62,adaptiveScale-.16):ms<18?Math.min(1,adaptiveScale+.08):adaptiveScale
+ frameTime=frameCount=0
+ if(Math.abs(next-adaptiveScale)>.03){adaptiveScale=next;resize()}
+}
 function resize(){
  const r=stage.getBoundingClientRect();W=r.width;H=r.height
- renderer.setPixelRatio(Math.min(FIELD.renderScale,window.devicePixelRatio||1))
+ renderer.setPixelRatio(Math.min(FIELD.renderScale,window.devicePixelRatio||1)*adaptiveScale)
  renderer.setSize(W,H,false)
  let w=Math.max(41.3,18.8*W/H),h=w*H/W
  over.left=-w/2;over.right=w/2;over.top=h/2;over.bottom=-h/2
@@ -807,12 +824,12 @@ function floorAt(x,z){
 const keys=new Set()
 let orbit=null
 function clearKeys(){
- keys.clear();orbit=null
+ keys.clear();if(G.actor)G.actor.held=false;orbit=null
  if(G.actor)G.actor.vx=G.actor.vz=G.actor.speed=G.actor.move=0
 }
 function activateField(){
  G.actor=newOfficer();G.map=false
- clearKeys();fieldLayout();resetCamera()
+ clearKeys();fieldLayout();resetCamera();campaign()
 }
 function deltaAngle(v){return Math.atan2(Math.sin(v),Math.cos(v))}
 function orderPose(action,duration=.72){
@@ -830,7 +847,13 @@ function travel(dt){
  const sn=Math.sin(a.yaw),cs=Math.cos(a.yaw),k=1-Math.exp(-FIELD.accel*dt)
  a.vx+=((sn*forward+cs*side)*v-a.vx)*k
  a.vz+=((-cs*forward+sn*side)*v-a.vz)*k
- const dx=a.vx*dt,dz=a.vz*dt
+ let dx=a.vx*dt,dz=a.vz*dt
+
+ if(a.lock&&!G.map){
+  const d=dist(a,a.lock)||1,x=(a.lock.x-a.x)/d,z=(a.lock.z-a.z)/d
+  const k=Math.max(0,dx*x+dz*z-Math.max(0,d-.96))
+  dx-=x*k;dz-=z*k
+ }
  let step=0
  if(a.deck)step=walkDeck(a,dx,dz)
  else if(Math.abs(dx)+Math.abs(dz)>.00001){
@@ -838,7 +861,7 @@ function travel(dt){
   if(safe(q)&&dist(a,q)<.14){step=dist(a,q);a.x=q.x;a.z=q.z}
  }
  a.speed=step/dt;a.walked+=step
- if(a.speed>.05)a.face+=deltaAngle(Math.atan2(a.vx,-a.vz)-a.face)*(1-Math.exp(-dt*FIELD.turn))
+ if(a.speed>.05&&!a.lock&&!a.slash)a.face+=deltaAngle(Math.atan2(a.vx,-a.vz)-a.face)*(1-Math.exp(-dt*FIELD.turn))
  a.move+=(clamp(a.speed/1.38,0,1)-a.move)*k
  a.phase+=step*PI/(.43+.13*clamp((a.speed-1.8)/1.7,0,1))
  if(Math.floor(a.phase/PI)>a.steps){a.steps=Math.floor(a.phase/PI);sound(a.deck?'plank':a.speed>2?'running':'foot')}
@@ -867,20 +890,210 @@ function equipKnight(rig){
  shield.rotation.y=-.94
  rig.sword=blade;rig.shield=shield
 }
+// Same river, flags, ship fittings, skyline and settlements. Keep their materials shared.
+function deckScenery(scene){
+ const pivot=group(scene),riverbank=group(pivot),props=[]
+ scene.fog=new T.Fog(0xc1d4cb,13,78)
+ const sky=world.userData.sky.clone();sky.scale.setScalar(2.3);scene.add(sky)
+ const hull=vessel.children[0]
+ // Copy only the winch, with the original spool and brass discs, into the reserved bow space.
+ const spool=group(scene,5.54,-.92,0)
+ for(const o of hull.children){
+  if(Math.abs(o.position.x-1.13)<.001){
+   const m=o.clone();m.position.x-=1.13;spool.add(m)
+  }
+ }
+ spool.scale.setScalar(1.56);props.push([spool,.97])
+ const mast=group(scene,-5.45,-.83,0)
+ for(const o of [vessel.userData.mast,vessel.userData.flag,vessel.userData.braid]){
+  let q=o.clone();q.position.x+=1.57;if(o===vessel.userData.flag)q.material=teamMat[1];mast.add(q)
+ }
+ mast.scale.setScalar(1.58);props.push([mast,1.13])
+ const clones=new Map()
+ function instance(o){
+  if(!clones.has(o)){
+   const copy=o.clone()
+   copy.traverse(m=>{m.castShadow=m.receiveShadow=false})
+   clones.set(o,copy)
+  }
+  const q=clones.get(o);q.position.copy(o.position);q.visible=true;riverbank.add(q)
+  return q
+ }
+ function refresh(){
+  riverbank.clear()
+  const b=G.ship
+  pivot.scale.set(5.45,3.35,5.45);pivot.rotation.y=boatHeading();pivot.position.y=-1.04
+  riverbank.position.set(-b.x,0,-b.z)
+  instance(landscapes[G.level===1?0:1].g)
+  for(const o of world.children){
+   if(o.isInstancedMesh&&o!==flock&&o!==dust)instance(o)
+  }
+  if(G.level>1)instance(forts)
+  for(let node of G.nodes.slice(0,SHIP)){
+   if(node.off)continue
+   const town=towns[node.id]
+   if(!town)continue
+   // The settlement's flags can change team between boardings.
+   const q=town.a.clone();q.position.copy(town.root.position);q.position.y+=.09
+   q.scale.copy(town.root.scale);q.traverse(m=>{m.castShadow=m.receiveShadow=false})
+   riverbank.add(q)
+  }
+  if(G.level>1){
+   const bridge=instance(locks)
+   bridge.children[locks.children.indexOf(shutter)].visible=G.gate>0&&Math.abs(b.x)>1.95
+  }
+  if(G.level===3)for(const o of posts)instance(o.root)
+  if(G.patrol!==null&&Math.abs(G.patrol-b.x)>2.2){
+   const chaser=instance(hunter);chaser.position.set(G.patrol,.067,river(G.patrol));chaser.rotation.copy(hunter.rotation);chaser.scale.setScalar(1.47)
+  }
+ }
+ return {props,refresh}
+}
+function deckView(){
+ return {yaw:PI/2,pitch:.282,lean:0,radius:3.34,want:3.34,lock:true,target:null,manual:0,press:null}
+}
+function deckTarget(d,cycle=false){
+ const v=d.view,p=d.player
+ const list=d.foes.filter(o=>o.hp>0)
+ if(!list.length){v.target=null;return null}
+ const facing=e=>Math.atan2(e.x-p.x,p.z-e.z)
+ const score=e=>dist(p,e)+.52*(1-Math.cos(facing(e)-v.yaw))
+ if(cycle){
+  const at=list.indexOf(v.target)
+  v.lock=true;v.target=list[(at+1)%list.length]
+ }else if(!v.lock||!list.includes(v.target))v.target=list.sort((a,b)=>score(a)-score(b))[0]
+ return v.target
+}
+function unlockOrbit(v){
+ v.lock=false;v.manual=1.35
+}
+function toggleFocus(d){
+ const v=d.view
+ v.lock=!v.lock;v.target=null;v.manual=1.2
+ deckTarget(d)
+}
+function spinDeck(v,x,y){
+ unlockOrbit(v)
+ v.yaw+=x;v.pitch=clamp(v.pitch+y,.095,.385)
+}
+function followStep(d,dt){
+ const v=d.view,p=d.player,t=deckTarget(d)
+ const xx=+keys.has('ArrowRight')-keys.has('ArrowLeft'),yy=+keys.has('ArrowDown')-keys.has('ArrowUp')
+ if(xx||yy)spinDeck(v,xx*dt*2.8,yy*dt*.83)
+ v.manual=Math.max(0,v.manual-dt)
+ if(v.lock&&t){
+  const aim=Math.atan2(t.x-p.x,p.z-t.z)
+  const delta=deltaAngle(aim-v.yaw)
+  if(dist(p,t)>.32)v.yaw+=clamp(delta*(1-Math.exp(-9*dt)),-dt*5.8,dt*5.8)
+ }else if(!v.manual&&p.move&&!p.roll&&keys.has('KeyW')){
+  v.yaw+=clamp(deltaAngle(p.face-v.yaw),-.6,.6)*dt*1.6
+ }
+ const w=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA')
+ let dx=w*Math.sin(v.yaw)+s*Math.cos(v.yaw),dz=-w*Math.cos(v.yaw)+s*Math.sin(v.yaw)
+ p.rest=Math.max(0,p.rest-dt)
+ if(d.dodge&&!p.rest&&p.swing<.12){
+  p.roll=.43;p.rest=.77;p.swing=0
+  const n=Math.hypot(dx,dz)
+  p.rx=n?dx/n:-Math.sin(v.yaw);p.rz=n?dz/n:Math.cos(v.yaw)
+  sound('order')
+ }
+ d.dodge=false
+ p.roll=Math.max(0,p.roll-dt)
+ p.block=!p.roll&&(keys.has('KeyK')||d.right)
+ if(p.roll){dx=p.rx;dz=p.rz}
+ const speed=(p.roll?5.25:p.block?2.05:3.65)*dt/Math.max(1,Math.hypot(dx,dz))
+ // Preserve the lock-on distance while walking into the opponent. Rolls may pass through.
+ if(v.lock&&t&&!p.roll){
+  const r=dist(t,p)||1,tx=(t.x-p.x)/r,tz=(t.z-p.z)/r
+  const stepIn=Math.max(0,dx*tx+dz*tz-Math.max(0,r-.74)/speed)
+  dx-=tx*stepIn;dz-=tz*stepIn
+ }
+ p.x=clamp(p.x+dx*speed,-4.32,4.32);p.z=clamp(p.z+dz*speed,-2.36,2.36)
+ p.move=dx||dz?1:0;p.phase+=Math.hypot(dx,dz)*speed*7;p.clock+=dt
+ const attacking=keys.has('KeyJ')||d.left||d.tap>0
+ if(!p.swing){
+  const a=p.roll?Math.atan2(dx,-dz):t&&(v.lock||attacking&&dist(t,p)<2.12)?Math.atan2(t.x-p.x,p.z-t.z):attacking||p.block?v.yaw:p.move?Math.atan2(dx,-dz):p.face
+  p.face+=deltaAngle(a-p.face)*(attacking||p.roll?1:1-Math.exp(-19*dt))
+ }
+ const close=v.lock&&t&&t.hp?clamp((2.45-dist(t,p))/1.5,0,1):0
+ v.lean+=(close-v.lean)*(1-Math.exp(-7*dt))
+ const goal=v.want+.12*v.lean
+ v.radius+=(goal-v.radius)*(1-Math.exp(-9*dt))
+}
+function followCamera(d){
+ const {camera,props}=arena,p=d.player,v=d.view
+ camera.aspect=W/H
+ camera.fov=clamp(53+Math.max(0,1.45-W/H)*17,53,68)
+ camera.updateProjectionMatrix()
+ const sn=Math.sin(v.yaw),cs=Math.cos(v.yaw),arm=v.radius*Math.cos(v.pitch)
+ const offset=.69+1.12*v.lean,aimSide=.42+.11*v.lean
+ camera.position.set(p.x-sn*arm+cs*offset,1.04+.33*v.lean+v.radius*Math.sin(v.pitch),p.z+cs*arm+sn*offset)
+ const kick=noShake?0:d.shake*.11
+ camera.position.y+=Math.sin(117*d.t)*kick
+ camera.lookAt(p.x+aimSide*cs+sn*.43+kick*Math.cos(d.t*160),.975,p.z+aimSide*sn-cs*.43)
+ camera.updateMatrixWorld()
+ // Protect the view from the flag, winch, lanterns and barrels as the boom crosses the rail.
+ const cx=camera.position.x-p.x,cz=camera.position.z-p.z
+ for(const [o,r] of props){
+  const ax=o.position.x-p.x,az=o.position.z-p.z
+  const k=clamp((ax*cx+az*cz)/(cx*cx+cz*cz),0,1)
+  o.visible=k<.04||Math.hypot(ax-k*cx,az-k*cz)>r+.21
+ }
+}
+function drawThreats(d,ctx,U,screen){
+ const v=d.view,p=d.player,markers=[0,0,0]
+ for(const e of d.foes){
+  if(!e.hp)continue
+  const x=e.x-p.x,z=e.z-p.z,side=x*Math.cos(v.yaw)+z*Math.sin(v.yaw),front=x*Math.sin(v.yaw)-z*Math.cos(v.yaw)
+  const q=screen(e,1.15)
+  if(front<-.34||q[0]<8||q[0]>W-8||q[2]>1){
+   const idx=front<0&&-front>Math.abs(side)*.74?1:side<0?0:2
+   markers[idx]=Math.max(markers[idx],e.wind>0?3:dist(p,e)<2.35?2:1)
+  }
+ }
+ markers.forEach((m,i)=>{
+  if(!m)return
+  const x=i===1?W*.5:i===0?W*.044:W*.956,y=i===1?H*.81:H*.52
+  ctx.save();ctx.translate(x,y);ctx.scale(U,U)
+  ctx.rotate([PI,PI/2,0][i]);ctx.fillStyle=m===3?'#ff4322':m===2?'#ff9654':'#ffde92'
+  ctx.shadowColor='#180800';ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-9,-11);ctx.lineTo(-4,0);ctx.lineTo(-9,11);ctx.closePath();ctx.fill()
+  if(m===3){ctx.strokeStyle='#fff1bb';ctx.lineWidth=2;ctx.stroke()}
+  ctx.restore()
+ })
+}
+function deckTrail(d,ctx,screen,u,side,U){
+ const p=d.player
+ if(p.swing<.035&&!p.block)return
+ ctx.save();ctx.lineJoin='round'
+ const point=(a,r,h)=>screen({x:p.x+Math.sin(a)*r,z:p.z-Math.cos(a)*r},h)
+ if(p.block){
+  const [x,y]=point(p.face,.48,.72)
+  ctx.strokeStyle='#bffaff';ctx.fillStyle='#8ddaff22';ctx.shadowColor='#35b2ff';ctx.shadowBlur=12
+  ctx.beginPath();ctx.arc(x,y,Math.min(90*U,H*.104),0,PI*2);ctx.lineWidth=2*U;ctx.fill();ctx.stroke()
+ }else{
+  const m=p.face+side*(-2.04+Math.min(1,u*1.32)*4.08)
+  for(let k=0;k<30;k++){
+   const a=m-side*k*.073,f=1-k/30
+   const [x,y]=point(a,1.54,.69+.16*Math.cos(a-p.face)),[x1,y1]=point(a-side*.073,1.54,.69+.16*Math.cos(a-side*.073-p.face))
+   ctx.globalAlpha=f*Math.min(1,p.swing*8);ctx.strokeStyle='#ffbe4a';ctx.lineWidth=(3+f*11)*U;ctx.shadowColor='#fc9424';ctx.shadowBlur=12
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x1,y1);ctx.stroke()
+   ctx.strokeStyle='#fff9ce';ctx.lineWidth=(1+f*3)*U;ctx.shadowBlur=0;ctx.stroke()
+  }
+ }
+ ctx.restore()
+}
+
+
+
 function makeArena(){
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,65)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.05,185)
  scene.background=new T.Color(0x277783)
  const sea=std(0x207f8b),planks=[0xb17748,0xbd8555,0xc98f59,0xad7142,0xb9804c].map(v=>std(v))
  const brass=std(0xd99b4d),rail=std(0x63412f),rim=std(0x473334),red=std(0xb12c1f),drab=std(0x57212b)
  const sun=add(scene,new T.DirectionalLight(0xffebc9,2.06),-5,9,4)
  scene.add(new T.HemisphereLight(0xfff5e2,0x94adc7,1.92))
  add(scene,new T.DirectionalLight(0x92dfff,1.01),5,4,-7)
- const seaBands=[],border=flat(0xabebe1,{transparent:true,opacity:.6})
- box(scene,sea,0,-.84,0,60,.12,60)
- for(let i=0;i<110;i++){
-  const band=box(scene,border,(i*11.223)%21-10.5,-.77,(i*17.04)%14-7,.17+(i%7)*.12,.015,.036+i%3*.018)
-  seaBands.push(band)
- }
+ const {props,refresh}=deckScenery(scene)
  // Offset seams and bevelled outer planks follow the silhouette of the river boat.
  for(let i=-9;i<=9;i++){
   let length=11.9-Math.max(0,Math.abs(i)-5)*.38,z=i*.333
@@ -905,13 +1118,14 @@ function makeArena(){
    corner.rotation.y=side*z*1.05
    box(corner,rail,0,.25,0,1.82,.15,.135)
    box(corner,brass,0,.33,0,1.83,.035,.15)
-   const stand=group(scene,side*5.03,0,z*2.98)
+   const stand=group(scene,side*5.03,0,z*2.98);props.push([stand,.39])
    box(stand,rim,0,.49,0,.22,1,.22)
    box(stand,brass,0,1,0,.33,.08,.33)
    box(stand,flat(0xffdb7a),0,1.17,0,.22,.32,.22)
    mesh(stand,new T.ConeGeometry(.278,.28,4),mail,0,1.46,0).rotation.y=PI/4
    for(let i=0;i<2;i++){
     const barrel=group(scene,side*(5.44-i*.53),0,z*(1.41+i*.73))
+    props.push([barrel,.44])
     taper(barrel,rail,.32,.297,.26,.64)
     for(const y of [.1,.51])taper(barrel,mail,y,.307,.307,.06)
     taper(barrel,planks[2],.65,.259,.259,.02)
@@ -957,12 +1171,12 @@ function makeArena(){
   const shade=mesh(root,new T.CircleGeometry(.283,12),flat(0x281510,{transparent:true,opacity:.39}),0,.015,0);shade.rotation.x=-PI/2
   pool.push({root,chest,arm,legs,coat,tele})
  }
- return {scene,camera,knight,pool,seaBands}
+ return {scene,camera,knight,pool,props,refresh}
 }
 function readyEnemy(d){
  let rig=arena.pool.find(o=>!d.foes.some(e=>e.rig===o))
  if(!rig||d.spawned>=d.total)return
- const i=d.spawned++,s=i%2?1:-1
+ const i=d.spawned++,s=i%2?-1:1
  const x=s*4.65,z=[0,.85,-1.3,-.92,1.32,0,-.47,.6][i%8]
  d.foes.push({x,z,rig,hp:10,face:0,t:0,stun:0,flash:0,wind:0,cool:.44,age:0,walk:0,vx:0,vz:0})
 }
@@ -979,17 +1193,8 @@ function fightStep(d,dt){
  d.shake=Math.max(0,d.shake-dt*3)
  const p=d.player
  p.hurt=Math.max(0,p.hurt-dt);p.swing=Math.max(0,p.swing-dt)
- let dx=+keys.has('KeyD')-keys.has('KeyA'),dz=+keys.has('KeyS')-keys.has('KeyW')
- p.block=keys.has('KeyK')||d.right
- const speed=(p.block?2.05:3.65)*dt/Math.max(1,Math.hypot(dx,dz))
- p.x=clamp(p.x+dx*speed,-4.32,4.32);p.z=clamp(p.z+dz*speed,-2.36,2.36)
- p.move=dx||dz?1:0;p.phase+=Math.hypot(dx,dz)*speed*7;p.clock+=dt
- const target=d.foes.filter(e=>e.hp>0).sort((a,b)=>dist(p,a)-dist(p,b))[0]
- if(!p.swing){
-  if(target)p.face=Math.atan2(target.x-p.x,p.z-target.z)
-  else if(p.move)p.face=Math.atan2(dx,-dz)
- }
- if(!p.block&&!p.swing&&(keys.has('KeyJ')||d.left||d.tap>0)){
+ followStep(d,dt)
+ if(!p.roll&&!p.block&&!p.swing&&(keys.has('KeyJ')||d.left||d.tap>0)){
   p.swing=.294;p.seq++;d.tap=0
   if(!muted&&ac)cue('flag',.13,0,1.7)
  }
@@ -1027,7 +1232,7 @@ function fightStep(d,dt){
     e.cool=1.02;e.slash=.21
     if(r<=1.06){
      if(p.block){burst(d,p,'格挡','#99edff',9);sound('hit');e.vx=-nx*4;e.vz=-nz*4;d.blocked++}
-     else if(!p.hurt){p.hp--;G.actor.hp=p.hp;p.hurt=.56;d.shake=.3;burst(d,p,'−1','#ff9579');sound('block')}
+     else if(!p.hurt&&!(p.roll>.055&&p.roll<.41)){p.hp--;G.actor.hp=p.hp;p.hurt=.56;d.shake=.3;burst(d,p,'−1','#ff9579');sound('block')}
     }
    }
   }else if(e.stun<=0){
@@ -1049,15 +1254,16 @@ function fightStep(d,dt){
  else if(d.kills===d.total&&(d.endAt??=d.t+.4)<=d.t)endDuel(true)
 }
 function renderFight(d){
- const {camera,scene,knight,pool,seaBands}=arena,p=d.player
- const span=Math.max(4.12,6.44*H/W),wide=span*W/H
- camera.left=-wide;camera.right=wide;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix()
- camera.position.set(0,10.6,9);camera.lookAt(0,.36,0)
- if(!noShake){camera.position.x+=Math.sin(d.t*183)*d.shake*.22;camera.position.z+=Math.cos(d.t*146)*d.shake*.16}
- camera.updateMatrixWorld()
- seaBands.forEach((b,i)=>b.position.x=((i*11.223+d.t*.68)%21)-10.5)
+ const {camera,scene,knight,pool}=arena,p=d.player
+ followCamera(d)
  knight.root.position.set(p.x,0,p.z);knight.root.rotation.y=-p.face
  pose(p,0,knight)
+ const roll=p.roll?1-p.roll/.43:0
+ const tuck=Math.sin(roll*PI)
+ knight.hips.rotation.x=-roll*PI*2
+ knight.hips.position.y+=tuck*.11
+ for(const {leg,knee} of knight.legs){leg.rotation.x+=tuck*.98;knee.rotation.x-=tuck*1.38}
+ knight.cape.rotation.x-=tuck*.6
  const u=1-p.swing/.294,hit=Math.sin(u*PI),side=p.seq%2?1:-1
  knight.body.rotation.y+=side*hit*.55
  knight.arms[0].arm.rotation.x=.34+hit*1.12
@@ -1073,6 +1279,23 @@ function renderFight(d){
   const r=e.rig;r.root.visible=true
   r.root.position.set(e.x,e.hp?Math.sin(e.age*5)*.015:.14,e.z)
   r.root.rotation.y=-e.face
+  const gap=dist(e,camera.position)
+  const depth=(e.x-p.x)*Math.sin(d.view.yaw)-(e.z-p.z)*Math.cos(d.view.yaw)
+  const axisX=camera.position.x-p.x,axisZ=camera.position.z-p.z
+  const len=Math.hypot(axisX,axisZ)
+  const along=((e.x-p.x)*axisX+(e.z-p.z)*axisZ)/len
+  const sideGap=Math.abs((e.x-p.x)*axisZ-(e.z-p.z)*axisX)/len
+  r.root.visible=gap>.84
+  // Fade the handful of enemies directly between the lens and the hero.
+  if(!r.fade){
+   r.fade=[]
+   r.root.traverse(o=>{if(o.isMesh&&o!==r.tele&&!o.material.transparent){
+    const original=o.material,faded=original.clone()
+    faded.transparent=true;faded.depthWrite=false;faded.opacity=.16;r.fade.push({o,original,faded})
+   }})
+  }
+  const obscure=depth<-.21&&along>.32&&along<len+.1&&sideGap<.58
+  for(const f of r.fade)f.o.material=obscure?f.faded:f.original
   r.root.scale.setScalar(e.hp?Math.min(1,.4+e.age*4):clamp(e.fall*4,.02,1))
   r.chest.rotation.x=e.hp?(e.wind?.24:e.flash>0?.36:0):1-e.fall
   r.coat.emissive.set(e.flash>0?0xffbb72:e.wind>0?0x8a1400:0)
@@ -1085,15 +1308,20 @@ function renderFight(d){
  if(ink.width!==Math.round(W)||ink.height!==Math.round(H)){ink.width=Math.round(W);ink.height=Math.round(H)}
  ctx.clearRect(0,0,W,H)
  if(d.phase!=='fight')return
- const px=W/(2*wide),U=Math.max(.7,Math.min(1.45,W/1370,H/760))
- const screen=(o,h)=>{let v=new T.Vector3(o.x,h,o.z).project(camera);return [(v.x+1)*W/2,(1-v.y)*H/2]}
+ const px=H/4,U=Math.max(.7,Math.min(1.45,W/1370,H/760))
+ const screen=(o,h)=>{let v=new T.Vector3(o.x,h,o.z).project(camera);return [(v.x+1)*W/2,(1-v.y)*H/2,v.z]}
  ctx.save();ctx.textAlign='center';ctx.lineCap='round'
  if(p.hurt>.26){
   const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.57);g.addColorStop(.32,'#ff3e1300');g.addColorStop(1,'#bc210958')
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H)
  }
  for(let e of d.foes)if(e.hp){
-  const [x,y]=screen(e,1.13),w=43*U
+  const [x,y,z]=screen(e,1.12),w=clamp(244/(dist(p,e)+3),35,73)*U
+  if(z>1||z<0||y<.125*H||y>.83*H||(e.x-p.x)*Math.sin(d.view.yaw)-(e.z-p.z)*Math.cos(d.view.yaw)<-.34)continue
+  if(d.view.lock&&e===d.view.target){
+   ctx.save();ctx.translate(x,y+18*U);ctx.rotate(PI/4);ctx.lineWidth=2*U;ctx.strokeStyle='#68400f'
+   ctx.fillStyle='#fff5c4';ctx.fillRect(-4*U,-4*U,8*U,8*U);ctx.strokeRect(-4*U,-4*U,8*U,8*U);ctx.restore()
+  }
   ctx.fillStyle='#341721';ctx.fillRect(x-w/2-2,y-2,w+4,5*U+4)
   ctx.fillStyle=e.flash>0?'#fffdf0':'#ff7159';ctx.fillRect(x-w/2,y,w*e.hp/10,5*U)
   ctx.fillStyle='#341721';ctx.fillRect(x-.7,y,1.4,5*U)
@@ -1104,21 +1332,11 @@ function renderFight(d){
    ctx.font='bold '+20*U+'px Georgia';ctx.strokeStyle='#731e18';ctx.lineWidth=4;ctx.strokeText('!',x,y-14*U);ctx.fillText('!',x,y-14*U)
   }
  }
- let [x,y]=screen(p,.62)
- if(p.block||p.swing>.034){
-  ctx.save();ctx.translate(x,y);ctx.scale(1,.76)
-  ctx.shadowColor=p.block?'#68daff':'#ffa324';ctx.shadowBlur=13
-  if(p.block){ctx.beginPath();ctx.arc(0,0,px*.67,0,PI*2);ctx.fillStyle='#a1f4ff38';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#c8faff';ctx.stroke()}
-  else{
-   const m=p.face-PI/2+side*(-2.05+Math.min(1,u*1.22)*4.1)
-   ctx.globalAlpha=Math.min(1,p.swing*9)
-   for(let k=1;k<=12;k++){ctx.beginPath();ctx.arc(0,0,px*(1.69+k*.012),m-side*k*.207,m,side<0);ctx.lineWidth=(14-k)*U*.87;ctx.strokeStyle=k===1?'#fffde1':'#ffe6a235';ctx.stroke()}
-  }
-  ctx.restore()
- }
+ drawThreats(d,ctx,U,screen)
+ deckTrail(d,ctx,screen,u,side,U)
  for(const f of d.fx){
   const t=f.age/f.max
-  let [cx,cy]=screen(f,f.y)
+  let [cx,cy,z]=screen(f,f.y);if(z>1||z<0)continue
   ctx.globalAlpha=Math.min(1,2*(1-t));ctx.fillStyle=f.color
   if(f.txt){ctx.font='bold '+Math.round(U*(24+7*Math.sin(t*PI)))+'px Georgia, "Microsoft YaHei"';ctx.strokeStyle='#3a1d19';ctx.lineWidth=4;ctx.strokeText(f.txt,cx,cy-58*U*t);ctx.fillText(f.txt,cx,cy-58*U*t)}
   else {ctx.beginPath();ctx.moveTo(cx+f.vx*px*f.age,cy+(f.vz-f.vy+3*f.age)*px*f.age);ctx.lineTo(cx+f.vx*px*(f.age+.042),cy+(f.vz-f.vy+3*f.age)*px*(f.age+.042));ctx.strokeStyle=f.color;ctx.lineWidth=3*U;ctx.stroke()}
@@ -1130,10 +1348,11 @@ function renderFight(d){
  change($('kills'),'击退 '+d.kills+' 人　·　格挡 '+d.blocked+' 次')
  change($('dChain'),d.t-d.contact<1.42&&d.combo>=2?d.combo+' 连击':'')
  const warn=d.foes.some(e=>e.wind>0)
- change($('duelHint'),p.block?'举盾中　·　松开防御，再按住 J 反击':warn?'红圈蓄力　·　按住 K 格挡，或走出红圈':d.training&&!d.kills?'试着按住 J 连斩，或等敌人蓄力时按 K 格挡':'靠近敌群，按住 J 横扫　·　自动朝向最近敌人')
+ change($('lockRead'),d.view.lock?'锁定跟随':'自由视角')
+ change($('duelHint'),p.block?'举盾中　·　松开防御，再按住 J 反击':warn?'红圈蓄力　·　按住 K 格挡，或走出红圈':d.training&&!d.kills?'试着按住 J 连斩，或等敌人蓄力时按 K 格挡':'靠近敌群，按住 J 连斩　·　金色箭头提示视野外的敌人')
 }
 function panel(en,title,text,yes,no,action,other){
- const d=duel;d.left=d.right=false;d.tap=0;keys.clear();$('dNo').hidden=!no
+ const d=duel;d.left=d.right=false;d.view.press=null;d.tap=0;d.dodge=false;keys.clear();$('dNo').hidden=!no
  $('dCurtain').hidden=false
  $('deckTop').hidden=$('deckBottom').hidden=$('dChain').hidden=true
  change($('dTitle'),title);change($('dEn'),en);$('dText').innerHTML=text
@@ -1148,23 +1367,23 @@ function offerDeck(n,training=false,sandbox=false){
  const guard=sandbox?9:Math.floor(G.ship.n)
  if(training)n=guard+DECK_BONUS+6
  const total=n-guard-DECK_BONUS
- duel={phase:'offer',training,sandbox,total,guard,n,t:0,fx:[],foes:[],shake:0,player:{x:0,z:0,hp:10,face:PI,swing:0,seq:0,move:0,clock:0,speed:0,phase:0,until:0,hurt:0}}
+ duel={view:deckView(),phase:'offer',training,sandbox,total,guard,n,t:0,fx:[],foes:[],shake:0,player:{x:0,z:0,hp:10,face:PI,swing:0,seq:0,move:0,clock:0,speed:0,phase:0,until:0,hurt:0}}
  const d=duel
- arena??=makeArena()
+ arena??=makeArena();arena.refresh()
  document.body.classList.add('dueling');$('deckMode').hidden=false
  resize()
  sound('raid')
  panel(training?'TRAINING   /   甲板演练':'BOARDING   /   敌军登船',training?'试守甲板':'敌军突破防线',
  '你在船上，额外抵消 <b>10</b> 人。现有守军挡不住这波来敌。'+tally([[n,'来敌'],[guard+' + 10','守军 + 指挥官'],[total,'突破防线']])+
- '亲自上阵，击退剩下的 <b>'+total+' 人</b>。战斗中航船和战局计时暂停。<p>双方各 10 点生命。按住 J 连斩，每击 5 点，可同时命中多人。<br>敌兵只会蓄力普攻，每次 1 点。红圈出现时按住 K 举盾。</p>'+
+ '亲自上阵，击退剩下的 <b>'+total+' 人</b>。战斗中航船和战局计时暂停。<p>双方各 10 点生命。按住 J 连斩，每击 5 点，可同时命中多人。<br>敌兵蓄力后攻击，每次 1 点。按住 K 举盾，Shift 翻滚。<br>右键拖动转镜，滚轮调距离，Q 锁定或解锁，E 切换目标。</p>'+
  '<p>'+(training?'演练不损失兵力，可以重试或跳过。':'守住甲板可保留 1 名守军。撤退或落败将失船，指挥官回岸。')+'</p>',
  '亲自上阵　↵',training?'跳过演练':'弃船撤回',()=>startFight(d),()=>exitDuel(false,true))
  renderFight(d)
 }
 function startFight(d){
- Object.assign(d,{phase:'fight',foes:[],fx:[],spawned:0,spawn:.39,blocked:0,kills:0,best:0,combo:0,contact:-10,freeze:0,endAt:null,t:0,shake:0})
- Object.assign(d.player,{hp:10,x:0,z:0,face:-PI/2,hurt:0,swing:0,seq:0,last:0,phase:0,block:false})
- readyEnemy(d);if(!d.training)readyEnemy(d)
+ Object.assign(d,{view:deckView(),dodge:false,phase:'fight',foes:[],fx:[],spawned:0,spawn:.39,blocked:0,kills:0,best:0,combo:0,contact:-10,freeze:0,endAt:null,t:0,shake:0})
+ Object.assign(d.player,{hp:10,x:0,z:0,face:PI/2,roll:0,rest:0,hurt:0,swing:0,seq:0,last:0,phase:0,block:false})
+ readyEnemy(d);if(!d.training)readyEnemy(d);deckTarget(d)
  resumeFight();sound('go')
 }
 function resumeFight(){
@@ -1176,7 +1395,7 @@ function resumeFight(){
 function pauseFight(){
  const d=duel;if(!d||d.phase!=='fight')return
  d.phase='pause';quietBattle()
- panel('ON HOLD','战斗暂停','航船与战局计时已暂停。<p>WASD 移动，按住 J 或鼠标左键连续攻击。<br>按住 K 或右键格挡，松开后即可反击。</p>'+(d.training?'退出演练不会损失兵力。':'弃船后敌军将占领绞盘船。'),'继续战斗',d.training?'退出演练':'弃船撤回',resumeFight,()=>exitDuel(false,true))
+ panel('ON HOLD','战斗暂停','航船与战局计时已暂停。<p>WASD 移动，按住 J 或鼠标左键连续攻击。<br>按住 K 或右键格挡，Shift 翻滚。<br>右键拖动或方向键转镜，滚轮调远近。Q 或中键锁定，E 切换目标。</p>'+(d.training?'退出演练不会损失兵力。':'弃船后敌军将占领绞盘船。'),'继续战斗',d.training?'退出演练':'弃船撤回',resumeFight,()=>exitDuel(false,true))
 }
 function endDuel(win){
  const d=duel;d.phase='result'
@@ -1217,10 +1436,23 @@ $('deckMode').oncontextmenu=e=>e.preventDefault()
 $('deckMode').addEventListener('pointerdown',e=>{
  if(!duel||duel.phase!=='fight'||e.target.closest('button'))return
  if(e.button===0){duel.left=true;duel.tap=.17}
- if(e.button===2)duel.right=true
+ if(e.button===1){e.preventDefault();toggleFocus(duel)}
+ if(e.button===2){duel.right=true;duel.view.press={x:e.clientX,y:e.clientY,orbit:false};$('deckMode').setPointerCapture(e.pointerId)}
 })
-window.addEventListener('pointerup',e=>{if(duel){if(!e.button)duel.left=false;if(e.button===2)duel.right=false}})
-window.addEventListener('pointercancel',()=>{if(duel)duel.left=duel.right=false})
+window.addEventListener('pointerup',e=>{if(duel){if(!e.button)duel.left=false;if(e.button===2){duel.right=false;duel.view.press=null}}})
+window.addEventListener('pointercancel',()=>{if(duel){duel.left=duel.right=false;duel.view.press=null}})
+$('deckMode').addEventListener('pointermove',e=>{
+ if(duel?.phase!=='fight'||!duel.view.press)return
+ const v=duel.view,h=v.press
+ const dx=e.clientX-h.x,dy=e.clientY-h.y
+ if(!h.orbit&&Math.hypot(dx,dy)<6)return
+ h.orbit=true;h.x=e.clientX;h.y=e.clientY;duel.right=false
+ spinDeck(v,dx*.0065,dy*.004)
+})
+$('deckMode').addEventListener('wheel',e=>{
+ if(duel?.phase!=='fight')return
+ e.preventDefault();const v=duel.view;v.want=clamp(v.want+e.deltaY*.0023,2.95,4.28)
+},{passive:false})
 window.addEventListener('blur',pauseFight)
 window.addEventListener('keydown',e=>{
  if(!duel)return
@@ -1231,6 +1463,9 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyM'){audioToggle();return}
  if(d.phase==='fight'){
   if(['Escape','KeyP','Space'].includes(k)){pauseFight();return}
+  if(k==='KeyQ'){toggleFocus(d);return}
+  if(k==='KeyE'||k==='KeyC'){deckTarget(d,true);return}
+  if(k==='ShiftLeft'||k==='ShiftRight')d.dodge=true
   keys.add(k);if(k==='KeyJ')d.tap=.18
  }else if(k==='Enter'||k==='Space'){
   if(document.activeElement===$('dNo')&&!$('dNo').hidden)$('dNo').click();else $('dYes').click()
@@ -1241,7 +1476,7 @@ window.addEventListener('keydown',e=>{
 function fixedFrame(){
  if(duel)return
  const a=G.actor
- if(G.level===1&&a.deck&&!a.transfer&&!a.drilled){offerDeck(0,true);return}
+
  if(G.mode==='play'||G.mode==='ready'){
   travel(FIELD.step)
   tick(FIELD.step)
@@ -1262,7 +1497,7 @@ function officerVisual(dt){
   p.lerp(j.from,1-t*t*(3-2*t));p.y+=Math.sin(t*PI)*.48
  }
  hero.root.rotation.y=-a.face
- pose(a,dt)
+ pose(a,0);combatPose()
 }
 function fieldCamera(dt){
  const a=G.actor
@@ -1283,20 +1518,21 @@ function fieldCamera(dt){
   }
   if(exit>enter&&look.y+viewDir.y*enter<o.top+.08)length=Math.min(length,Math.max(.24,enter-.06))
  }
+ if(a.deck)length=Math.max(length,Math.min(a.zoom,2.4))
  armLength=snap?length:Math.min(length,armLength+(length-armLength)*(1-Math.exp(-dt*8)))
  eye.copy(look).addScaledVector(viewDir,armLength)
  eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.25)
- cam.position.copy(eye);cam.lookAt(look);snap=false
+ suitCamera(dt);snap=false
 }
 function turnView(x,y){
  const a=G.actor
- a.yaw+=x*.005;a.pitch=clamp(a.pitch+y*.004,-.07,.84);a.looked=true
+ a.lock=null;a.manual=1.3;a.yaw+=x*.005;a.pitch=clamp(a.pitch+y*.004,-.06,a.deck?.335:.62);a.looked=true
 }
 function bindOrbit(){
  stage.addEventListener('wheel',e=>{
   if(dialog||menuOpen||G.map)return
   e.preventDefault()
-  G.actor.zoom=clamp(G.actor.zoom+e.deltaY*.0027,FIELD.near,FIELD.far)
+  G.actor.zoom=clamp(G.actor.zoom+e.deltaY*.0027,G.actor.deck?2.55:FIELD.near,G.actor.deck?4.32:FIELD.far)
  },{passive:false})
  window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',clearKeys)
@@ -1339,16 +1575,16 @@ function embark(){
  const a=G.actor
  if((!canBoard()&&!(G.level===1&&!a.drilled&&G.ship.team===1))||a.transfer)return
  crossing(a);a.deck=a.boarded=true;a.lx=-.45;a.lz=.23*a.bank
- a.face=a.yaw=PI/2+boatHeading();a.pitch=.31
+ a.face=a.yaw=PI/2+boatHeading();a.pitch=.20;a.looked=false;a.zoom=2.83;a.lock=null
  walkDeck(a,0,0)
- note(G.level===1?'已登船 · 你额外提供 10 点守备':'已登船 · 守备 +10，敌军突破时可亲自上阵','embark')
+ note('已登船 · 右键转镜，中键锁敌，C 换敌，F 离船','embark')
 }
 function leave(forced=false){
  const a=G.actor
  if(!a.deck)return
  const q=forced?shoreExit(G.ship.x,a.bank):departure(a)
  if(!q&&!forced)return
- crossing(a);a.deck=false
+ crossing(a);a.deck=false;a.lock=null
  const dest=q||{x:-17.46,z:3.79,bank:1}
  a.x=dest.x;a.z=dest.z;a.bank=dest.bank||a.bank
  if(forced){G.aim=false;G.selected=[];a.transfer=null;resetCamera()}
@@ -1383,27 +1619,27 @@ function quickOrder(){
  if(!p||!troops(p)){note('附近兵力不足，按 Tab 调度远处据点');return}
  command([p.id],t.id)
 }
-function fieldSupport(p,team,count){
- const a=G.actor
- if(!a||G.level===1||a.transfer)return count
- const present=p===G.ship?a.deck:!a.deck&&dist(p,a)<=FIELD.reach
- if(!present)return count
- if(team===2&&p.team===1&&a.guard>0){
-  const saved=Math.min(a.guard,count)
-  a.guard-=saved;a.spent+=saved
-  note('亲自守备 · 抵消 '+saved+' 人，余 '+a.guard,'join')
-  return count-saved
- }
- if(team===1&&p!==G.ship&&p.team!==1&&!a.assisted){
-  // Only support a real incoming squad. Never create survivors from this bonus.
-  const value=Math.min(Math.floor(p.n),FIELD.assist)
-  if(value>0){p.n-=value;a.assisted=value;note('临阵接应 · 守军减少 '+value+' 人','order')}
- }
- return count
-}
-function tutorialHold(){
- return G.level===1&&G.actor&&(!G.actor.drilled||G.ship.team!==1||G.nodes[PORT].team!==1)
-}
+function tutorialHold(){return G.level===1&&G.time<35&&G.ship.team!==1}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Static foothills, ribbons of foam, visual-only infantry and event bursts.
 const flock=new T.InstancedMesh(block,std(0xffffff),1850)
@@ -1528,18 +1764,20 @@ function marches(){
  }
  for(const [id,item] of moving)if(!G.armies.some(a=>a.id===id)){item.label.remove();moving.delete(id)}
  for(const a of G.armies){
-  const t=G.nodes[a.to],turn=Math.atan2(a.x-t.x,a.z-t.z)
+  const t=a.enemy?.hp?a.enemy:G.nodes[a.to],turn=Math.atan2(a.x-t.x,a.z-t.z)
   let item=moving.get(a.id)
   if(!item){
    const label=document.createElement('span')
    label.className='army tm'+a.team;label.textContent=a.n;$('markers').appendChild(label)
    moving.set(a.id,item={label,yaw:turn})
   }
-  item.yaw+=deltaAngle(turn-item.yaw)*.36
+  change(item.label,a.n);item.yaw+=deltaAngle(turn-item.yaw)*.36
   const v=item.yaw,far=!G.map&&dist(a,G.actor)>12
-  for(let j=0;j<Math.min(far?2:7,a.n);j++){
+  for(let j=0;j<Math.min(far?2:a.n>20?10:a.n>10?8:a.n>5?6:5,a.n);j++){
    const dx=(j%3-1)*.31,dz=Math.floor(j/3)*.32,x=a.x+dx*Math.cos(v)+dz*Math.sin(v),z=a.z+dz*Math.cos(v)-dx*Math.sin(v)
-   soldier(x,Math.max(.035,ground(x,z)),z,v,a.team,Math.sin(G.time*16+j))
+   const riverbound=Math.abs(z-river(x))<width(x)
+   if(riverbound){base.position.set(x,.049,z);base.rotation.y=v;base.scale.setScalar(1);base.updateMatrix();part(0,0,0,.34,.064,.42,0x985e35)}
+   soldier(x,Math.max(.085,ground(x,z)),z,v,a.team,Math.sin(G.time*(a.enemy?9:16)+j))
   }
   if(G.map)place(item.label,a.x,1.69,a.z)
  }
@@ -1713,6 +1951,7 @@ function renderChart(a,b){
   ctx.fillStyle=tokens[p.team];ctx.strokeStyle=p===b||p.id===PORT?'#ffe190':'#182834'
   ctx.lineWidth=3;ctx.fillRect(-r,-r,2*r,2*r);ctx.strokeRect(-r,-r,2*r,2*r);ctx.restore()
  }
+ for(const g of living()){ctx.fillStyle=g.wind?'#ffea82':'#ff5d40';ctx.strokeStyle='#441515';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(g.x),Y(g.z),7.5,0,TWO);ctx.fill();ctx.stroke()}
  if(G.patrol!==null){ctx.fillStyle='#ff846a';ctx.beginPath();ctx.arc(X(G.patrol),Y(river(G.patrol)),6,0,TWO);ctx.fill()}
  ctx.save();ctx.translate(X(a.x),Y(a.z));ctx.rotate(a.yaw)
  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,51,-2.16,-.98);ctx.closePath()
@@ -1720,31 +1959,31 @@ function renderChart(a,b){
  mapArrow(ctx,X(a.x),Y(a.z),a.face,15)
 }
 // Tutorial steps are derived from the actual game state, including early capture of the port.
-function lessonStage(){
- const a=G.actor,b=G.ship,port=G.nodes[PORT]
- const incoming=id=>G.armies.filter(o=>o.team===1&&o.to===id).reduce((n,o)=>n+o.n,0)
- if(!a.seenMap&&b.team!==1){
-  if(a.walked<.19)return [1,'认识前线','按 W A S D 移动，按住 Shift 奔跑。','先移动几步　·　也可直接按 Tab 调兵',[]]
-  if(!a.looked)return [2,'找到金色绞盘船','按住鼠标拖动视角，跟随上方箭头找到船。','按住鼠标拖动　·　滚轮调整远近',[]]
-  return [3,'打开战术地图','蓝旗是我方，红旗是敌方。按 Tab 切换到俯视。','Tab　打开战术地图',[]]
- }
- if(b.team!==1){
-  const n=incoming(SHIP),enough=n>b.n
-  if(enough)return [4,'等待船旗变蓝',n+' 人正在截船。兵力超过船上守军即可占领。','等待部队抵达，船会在原地等你。',[]]
-  const best=G.nodes[0].n>=2*(b.n+1)||G.nodes[0].n>=G.nodes[1].n?0:1
-  return [4,'截获绞盘船','从'+G.nodes[best].name+'拖到绞盘船，松开派出一半兵力。',G.map?'蓝旗是我方。沿金线拖动，兵力超过守军即可占领。':'Tab　打开地图，从蓝色据点派兵',[best,SHIP]]
- }
- if(!a.drilled){
-  if(!a.deck)return [5,'登上绞盘船',G.map?'按 Tab 返回前线，再按 F 登上蓝船。':canBoard()?'按 F 登船。你在甲板上相当于 10 名守军。':'靠近蓝船按 F。教学中可点下方「接引登船」。',G.map?'Tab　返回前线，再按 F 登船':canBoard()?'F　登上绞盘船':'F　教学接引登船',[]]
-  return [6,'甲板演练','防线被突破时，可以选择亲自迎战。','准备迎敌　·　船只停泊中',[]]
- }
- if(port.team!==1){
-  const n=incoming(PORT)
-  if(n>port.n)return [7,'等待占领蓝湾港',n+' 人正在进军。友军分批抵达，最后一队到达前先观察。','船将等到两处目标都归我方。',[]]
-  return [7,'合兵夺港','从西境堡拖过南哨，在蓝湾港松开。',G.map?'按住拖过两座蓝旗，合计兵力要超过 '+Math.floor(port.n)+' 人。':'Tab　开地图，划过两座蓝旗后拖到蓝湾港',[0,1,PORT]]
- }
- return [8,'护送入港','已同时控制船与港。船会加速驶向东岸。','守住两个目标，抵港即可过关。',[]]
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function lessonField(){
  const [step,title,detail]=lessonStage()
  return [String(step).padStart(2,'0'),title,detail]
@@ -1756,22 +1995,22 @@ function lessonPlan(){
 function fieldLessonUI(){
  const easy=G.level===1,a=G.actor
  $('practice').hidden=!easy
- $('embarkKey').hidden=$('skipDeck').hidden=!easy||G.ship.team!==1||a.drilled||a.deck
+ $('embarkKey').hidden=$('skipDeck').hidden=!easy||G.ship.team!==1||a.drilled||a.deck||a.boarded
  $('switchMap').classList.remove('teach')
  if(!easy)return
  const [s,title,desc,msg]=lessonStage()
  change($('embarkKey'),canBoard()?'F　登上绞盘船':'F　接引登船')
  $('switchMap').classList.toggle('teach',s===3||s===4||s===7)
- $('practice').hidden=s===5||s===6
+ $('practice').hidden=s===5||s===6||a.deck
  const bar=$('lessonBar')
  if(bar.dataset.step!==String(s)){
   bar.dataset.step=s;bar.innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<s-1?'done':i===s-1?'now':'')+'"></i>').join('')
  }
- if(!a.transfer&&s<8)change($('prompt'),msg)
+ if(!a.transfer&&s<8&&!a.lock&&!a.deck)change($('prompt'),msg)
 }
 $('practice').onclick=()=>{if(!menuOpen&&!dialog&&!duel&&!G.actor.transfer&&G.level===1)offerDeck(0,true,true)}
 $('embarkKey').onclick=()=>interact()
-$('skipDeck').onclick=()=>{if(G.level===1&&G.ship.team===1){G.actor.drilled=true;note('已跳过演练 · 可随时点击甲板试练','page')}}
+$('skipDeck').onclick=()=>{if(G.level===1&&G.ship.team===1){G.actor.drilled=true;note('继续指挥 · 登船为可选操作','page')}}
 
 
 function fieldHud(){
@@ -1780,29 +2019,29 @@ function fieldHud(){
  const owned=b.team===1
  const nearGate=!G.used&&!easy&&b.x>-5&&(b.x<0||G.patrol!==null&&G.patrol<0)
  const post=G.nodes.slice(9).find(o=>!o.fired)
- const dest=easy&&owned&&!a.drilled&&!a.deck?b:owned&&(a.deck||port.team!==1)?port:b
+ const dest=a.lock||(easy&&owned&&!a.drilled&&!a.deck?b:owned&&(a.deck||port.team!==1)?port:b)
  const bearing=Math.atan2(dest.x-a.x,a.z-dest.z)-a.yaw
  $('bearing').style.transform='rotate('+bearing+'rad)'
- change($('bearing'),'↑');change($('destination'),dest.name+(dest.n!==undefined?' · '+Math.floor(dest.n)+' 人':''));change($('range'),dist(a,dest).toFixed(1))
+ change($('bearing'),'↑');change($('destination'),dest.name+(dest.n!==undefined&&dest.team===1?' · '+Math.floor(dest.n)+' 人':''));change($('range'),dist(a,dest).toFixed(1))
  const [step,title,detail]=easy?lessonField(a,b,port):[
   owned?'控制器械':'截获器械',
   !owned?'夺取绞盘船':port.team!==1?'攻占蓝湾港':'守住船与港',
-  G.arrived?'交付剩余 '+Math.ceil(G.delivery)+' 秒':G.gate>0?'闭闸 '+Math.ceil(G.gate)+' 秒 · '+(G.gateHit==='未拦到船'?'等待拦截':G.gateHit):nearGate?(b.x<0?'H 远程落闸 · 早截船，晚拦追艇':'按 H 落闸 · 拦截追艇 4 秒'):post&&eta(post.x)<14?post.name+' '+eta(post.x)+' 秒后发兵 '+post.wave+' 人':G.mode==='ready'?'按 Tab 调兵或按 Q 就近派兵':owned?'约 '+eta(15)+' 秒抵港 · 持续增援':'Tab 打开地图 · 拖线截船']
+  G.arrived?'交付剩余 '+Math.ceil(G.delivery)+' 秒':G.gate>0?'闭闸 '+Math.ceil(G.gate)+' 秒 · '+(G.gateHit==='未拦到船'?'等待拦截':G.gateHit):nearGate?(b.x<0?'H 远程落闸 · 早截船，晚拦追艇':'按 H 落闸 · 拦截追艇 4 秒'):post&&eta(post.x)<14?post.name+' '+eta(post.x)+' 秒后'+(post.team===1?'派出援军':'出现巨人'):G.mode==='ready'?'按 Tab 调兵或按 Q 就近派兵':owned?'约 '+eta(15)+' 秒抵港 · 持续增援':'Tab 打开地图 · 拖线截船']
  change($('phase'),easy?'初渡指引　'+step+' / 08':step+'　·　'+(G.mode==='ready'?'待命':G.arrived?'抵港':'第 '+Math.floor(G.time)+' 秒'))
  if($('quest').textContent!==title)$('quest').animate([{opacity:.3},{opacity:1}],{duration:360})
  change($('quest'),title);change($('brief'),detail)
  change($('role'),a.deck?'甲板指挥官　·　'+b.n+' 人':'前线指挥官　·　'+(a.bank>0?'南岸':'北岸'))
- change($('reserve'),a.deck?'守备 '+b.n+' + 10　·　生命 10 / 10':easy?'Shift 奔跑　·　滚轮缩放':'岸防 '+a.guard+' / '+FIELD.guard+'　·　接应'+(a.assisted?'已用':'就绪'))
+ change($('reserve'),a.deck?'中键锁定 · C 换敌 · F 离船':a.lock?'已锁定 · 左键攻击 · C 换敌':'左键攻击 · 中键锁敌 · 右拖转镜')
  const local=G.nodes.filter(o=>!o.off&&!o.fired&&o!==b&&dist(a,o)<3.25).sort((l,r)=>dist(a,l)-dist(a,r))[0]
- change($('nearby'),!a.deck&&local?local.name+' · '+['中立','友军','敌军'][local.team]+' '+Math.floor(local.n)+' 人'+(dist(a,local)<=FIELD.reach&&!easy?' · 可支援':''):a.deck?'绞盘船 '+b.n+' 人　·　'+(G.patrol===null?'无追艇':'追艇相距 '+Math.max(0,b.x-G.patrol).toFixed(1)):q?q.name+' '+Math.floor(q.n)+' 人　·　距船 '+dist(a,b).toFixed(1):'附近无友军　·　距船 '+dist(a,b).toFixed(1))
+ change($('nearby'),!a.deck&&local?local.name+' · '+['中立','友军','敌军'][local.team]+' '+Math.floor(local.n)+' 人'+(dist(a,local)<=FIELD.reach&&!easy?' · 前线':''):a.deck?'绞盘船 '+b.n+' 人　·　'+(G.patrol===null?'无追艇':'追艇相距 '+Math.max(0,b.x-G.patrol).toFixed(1)):q?q.name+' '+Math.floor(q.n)+' 人　·　距船 '+dist(a,b).toFixed(1):'附近无友军　·　距船 '+dist(a,b).toFixed(1))
  let msg=easy&&!a.seenMap?'拖动鼠标观察　·　Tab 战术地图':''
  if(a.deck){const out=departure(a);msg=out?'F　离船　·　'+(out.bank>0?'南岸':'北岸'):'靠近岸边即可离船'}
  else if(canBoard())msg='F　登上绞盘船'
  else if(!owned)msg=easy?'Tab　打开战术地图':'Q　就近调兵　 /　Tab　全局指挥'
- else if(!easy)msg='拖动鼠标环顾　·　Shift 奔跑'
+ else if(!easy)msg='右键拖动环顾　·　Shift 奔跑'
  if(a.transfer)msg='正在转移'
  if(G.mode==='win')msg='蓝湾港 · 交付完成'
- $('prompt').classList.toggle('live',msg.startsWith('F'))
+ $('prompt').classList.toggle('live',!a.deck&&!a.lock&&msg.startsWith('F'))
  change($('prompt'),msg)
  const evt=G.mode==='win'?'蓝湾港接收器械 · 交付成功':G.time<G.until&&G.mode==='play'?G.notice:''
  $('event').style.opacity=evt?'1':'0';if(evt)change($('event'),evt)
@@ -1818,6 +2057,8 @@ function fieldHud(){
  $('fieldStrike').classList.toggle('lit',canStrike())
  change($('fieldStrike').lastChild,G.strike?'破阵已用':owned?'破阵 ×1':'夺船解锁')
  renderChart(a,b);fieldLessonUI()
+ if(a.lock)change($('prompt'),a.lock.wind?'敌人蓄力　·　向后撤出红圈':'锁定 '+a.lock.name+'　·　左键攻击　·　C 换敌')
+ else if(a.deck&&!a.transfer)change($('prompt'),'右键转镜　·　中键锁敌　·　C 换敌　·　F 离船')
 }
 $('fieldStrike').onclick=()=>toggleStrike()
 $('fieldRush').onclick=()=>charge()
@@ -1856,15 +2097,15 @@ function updateMarkers(){
   const el=pins[p.id],is=p.id===SHIP
   if(p.off||p.fired){el.hidden=true;coords[p.id]=null;continue}
   el.className='pin tm'+p.team+(is?' ship':'')+(G.selected.includes(p.id)?' sel':'')+(hover===p.id?' hover':'')
-  if(G.aim&&!is)el.className+=validStrike(p)?' eligible':' dim'
+  if(G.aim)el.className+=' dim'
   if(G.selected.includes(SHIP)&&!is)el.className+=inReach(p)&&!(p.wave&&p.team===1)?' eligible':' dim'
   if(is)el.dataset.side=G.actor.deck&&p.team===1?'+10':p.team===1?'友':'敌'
   if(G.selected.includes(p.id))el.dataset.send='派 '+troops(p)+' 人'
-  if(!p.wave){change(el.firstChild,Math.floor(p.n));change(el.lastChild,p.name)}
+  if(!p.wave){change(el.firstChild,p.progress?Math.floor(p.progress/cfg.capture*100)+'%':!is&&p.team!==1?(p.team?'敌':'中'):Math.floor(p.n));change(el.lastChild,p.name)}
   if(p.wave){
    el.className+=' post'
    change(el.firstChild,Math.floor(p.n))
-   change(el.lastChild,p.name+' · '+(p.to===SHIP?'援船':'援港')+p.wave+' · '+eta(p.x)+'s')
+   change(el.lastChild,p.name+' · '+(p.team===1?(p.to===SHIP?'援船':'援港')+p.wave:'巨人')+' · '+eta(p.x)+'s')
   }
   const y=p.wave?1.8:(is?2.75:p.lv===2?3.26:2.81)*(G.level===1?1.18:1)
   const scale=Math.min(W/1600,window.innerHeight/900)
@@ -1943,18 +2184,18 @@ function drawOrders(){
   ink.fillStyle='#fce8a51a';ink.fill()
   ink.setLineDash([7,5]);ink.lineWidth=2;ink.strokeStyle='#ffe295';ink.stroke()
  }
- if(G.aim){
-  for(const p of G.nodes){
-   if(!validStrike(p)||!coords[p.id]?.[5])continue
-   const [x,y]=project(p.x,.28,p.z),r=W*(hover===p.id?.039:.031)
-   ink.beginPath();ink.ellipse(x,y,r,r*.63,0,0,TWO)
-   ink.strokeStyle='#fff4cb';ink.shadowColor='#ff4317';ink.shadowBlur=8;ink.lineWidth=3;ink.stroke()
-   ink.fillStyle='#ff672448';ink.fill()
-  }
- }
+
+
+
+
+
+
+
+
+
  const fx=G.strike
  if(fx&&G.time-fx.time<1.15){
-  const t=(G.time-fx.time)/1.15,p=G.nodes[fx.id]
+  const t=(G.time-fx.time)/1.15,p=fx.target
   const [x,y]=project(p.x,1,p.z),[u,v]=project(fx.x,1,fx.z)
   ink.setLineDash([]);ink.globalAlpha=1-t;ink.shadowColor='#ff622b';ink.shadowBlur=10
   ink.strokeStyle='#ffe6a0';ink.lineWidth=4
@@ -1971,7 +2212,8 @@ function drawOrders(){
 }
 function switchView(map=!G.map,quiet=false){
  if(menuOpen||dialog||!G.actor||!['ready','play'].includes(G.mode))return
- cancel();clearKeys()
+ if(!map&&G.actor.down)return
+ G.actor.slash=0;cancel();clearKeys();resetCamera()
  G.map=map;G.actor.seenMap||=map
  document.body.classList.toggle('field',!map)
  stage.style.cursor=map?'default':'grab'
@@ -2004,12 +2246,15 @@ function cancel(){G.aim=false;drag=null;G.selected=[];hover=-1}
 stage.oncontextmenu=e=>{e.preventDefault();cancel()}
 stage.onpointerdown=e=>{
  if(!G.map&&!dialog&&!menuOpen){
+  if(e.button===0){G.actor.held=true;swingStart();return}
+  if(e.button===1){e.preventDefault();selectGiant();return}
   stage.setPointerCapture(e.pointerId);orbit={x:e.clientX,y:e.clientY};return
  }
+ if(e.button===2&&!G.aim&&!G.selected.length&&!dialog&&!menuOpen&&toggleTown(e))return
  if(e.button!==0||dialog||menuOpen){cancel();return}
  let p=locate(e)
  stage.setPointerCapture(e.pointerId)
- if(G.aim){drag={aim:true,src:p.id};return}
+ if(G.aim){strikeAt(p);return}
  if(p.id<0){cancel();return}
  drag={...p,src:p.id,sx:p.x,sy:p.y,old:G.selected.slice(),moved:false}
  if(G.selected.length&&(G.selected.includes(SHIP)||p.id===SHIP))return
@@ -2027,22 +2272,23 @@ stage.onpointermove=e=>{
  if(drag.moved&&drag.src!==SHIP&&!G.selected.includes(SHIP)&&p.id>=0&&p.id!==SHIP&&source(G.nodes[p.id])&&!G.selected.includes(p.id)){G.selected.push(p.id);sound(G.selected.length===1?'select':'add')}
 }
 stage.onpointerup=e=>{
- orbit=null
+ G.actor.held=false;orbit=null
  if(!G.map||!drag||dialog||menuOpen)return
  const {id}=locate(e),d=drag;drag=null;hover=-1
- if(d.aim){
-  if(G.aim&&d.src===id&&id>=0){if(!strike(id))sound('notify')}
-  else cancel()
-  return
- }
+
+
+
+
+
  if(id<0){cancel();return}
  if(id===d.src&&!d.moved&&source(G.nodes[id])){
   if(d.old.includes(id))G.selected=G.selected.filter(n=>n!==id)
   else if(d.old.length){G.selected=d.old;command(d.old,id)}
  }else if(G.selected.length)command(G.selected.slice(),id)
- else if(G.nodes[id].wave)note(G.nodes[id].fired?'已完成增援':'从蓝色据点拖到这里，船经过时派出 '+G.nodes[id].wave+' 人驰援'+G.nodes[G.nodes[id].to].name)
+ else if(G.nodes[id].wave)note(G.nodes[id].fired?'已完成增援':'从蓝色据点拖到这里，阻止敌方巨人增援')
  else if(id===SHIP)note('从蓝方据点拖线至金色绞盘船，兵力超过守卫即可占领')
 }
+window.addEventListener('pointerup',ev=>{if(ev.button===0&&G.actor)G.actor.held=false})
 stage.onpointercancel=()=>{cancel();clearKeys()}
 stage.onpointerleave=()=>{if(!drag)hover=-1}
 function hud(){
@@ -2057,7 +2303,7 @@ function hud(){
  $('strike').hidden=G.level===1
  $('strike').disabled=!canStrike()
  $('strike').setAttribute('aria-pressed',String(G.aim))
- change($('dInfo'),G.strike?'本局已使用':b.team!==1?'夺船解锁':G.aim?'点击取消':'守军减半 · 1 次')
+ change($('dInfo'),G.strike?'本局已使用':b.team!==1?'夺船解锁':G.aim?'点击取消':'巨人 −5 · 1 次')
  if(G.level===1){
   let l=lessonPlan()
   change($('lesson'),l.title);change($('guide'),l.tip)
@@ -2081,7 +2327,7 @@ function hud(){
  $('trail').className='tm'+b.team
  const urgent=G.arrived&&G.mode!=='win'
  $('deliver').classList.toggle('urgent',urgent);$('routeMsg').classList.toggle('urgent',urgent)
- change($('deliver'),G.mode==='win'?'交付成功':G.level===1&&b.team===1&&!G.actor.drilled?'登船演练':urgent?'交付剩余 '+Math.ceil(G.delivery)+' 秒':b.team!==1?'截获绞盘船':port.team!==1?'攻占蓝湾港':'等待抵港')
+ change($('deliver'),G.mode==='win'?'交付成功':urgent?'交付剩余 '+Math.ceil(G.delivery)+' 秒':b.team!==1?'截获绞盘船':port.team!==1?'攻占蓝湾港':'等待抵港')
  if(!G.map){fieldHud();return}
  if(G.level===1){
   const step=lessonPlan().step
@@ -2094,7 +2340,7 @@ function hud(){
  if(!G.used&&b.x>=0&&G.patrol!==null&&G.patrol<0)hint='按 F 远程落闸 · 拦住追艇 4 秒可阻止 16 人增援'
  if(G.level===3&&!G.selected.length){
   const post=G.nodes.slice(9).find(p=>!p.fired)
-  if(post&&post.team===2&&(eta(post.x)<=14||G.mode==='ready'))hint='抢占'+post.name+' · '+eta(post.x)+' 秒后向'+G.nodes[post.to].name+'派出 '+post.wave+' 人'
+  if(post&&post.team===2&&(eta(post.x)<=14||G.mode==='ready'))hint='抢占'+post.name+' · '+eta(post.x)+' 秒后将出现敌方巨人'
  }
  if(G.level===1)hint=lessonPlan().msg
  if(G.arrived)hint=(b.team===1?'立即夺下蓝湾港':'立即夺回绞盘船')+' · 交付还剩 '+Math.ceil(G.delivery)+' 秒'
@@ -2122,14 +2368,15 @@ function hud(){
   else if(!G.nodes[hover]?.wave)hint='登陆 '+n+' 人 · 留船 '+(b.n-n)+' 人　选择高亮据点 / 右键取消'
  }
  if(G.aim){
-  const p=G.nodes[hover]
-  hint=validStrike(p)?'破阵 · '+p.name+' 守军 '+Math.floor(p.n)+' → '+afterStrike(p)+' 人　点击确认 / 右键取消':p?'此处无法破阵 · 请选择至少有 2 人的红方据点　/　Esc 取消':'破阵 · 点击高亮的敌方据点，守军减半　/　Esc 取消'
+  hint='破阵 · 点击巨人或血条，扣除 5 点生命，最低留 1 点　/　Esc 取消'
+
  }
+ if(G.actor.down)hint='阵亡 · '+Math.ceil(G.actor.down)+' 秒后重新集结，仍可指挥'
  $('tip').classList.toggle('focus',G.aim||G.selected.length>0||urgent||G.time<G.until);change($('tip'),hint)
 }
 let last=0,accum=0
 function loop(ts){
- const dt=clamp((ts-last)/1000,0,.25);last=ts
+ const dt=clamp((ts-last)/1000,0,.25);last=ts;adaptFrameCost(dt)
  if(duel){duelFrame(dt);requestAnimationFrame(loop);return}
  if(!dialog&&!menuOpen){
   if(G.mode==='win'){
@@ -2151,6 +2398,7 @@ function loop(ts){
  requestAnimationFrame(loop)
 }
 addEventListener('resize',()=>{resize();if(duel)renderFight(duel)})
+/*MODULES*/
 buildModels().then(()=>{scenery();bindOrbit();activateField();applyChapter();resize();frame3d(0);hud();$('load').hidden=true;requestAnimationFrame(loop)}).catch(e=>{console.error(e);loadFailure('资源载入失败，请检查文件完整性并重新载入。')})
 
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
@@ -2232,25 +2480,35 @@ function pause(){
  const own=G.ship.team===1,port=G.nodes[PORT].team===1
  const task=own?(port?'守住船与港':'尚需夺取蓝湾港'):(port?'尚需截获绞盘船':'尚需夺取船与港')
  const post=G.nodes.slice(9).find(p=>!p.fired)
- const tip=tutorialHold()?lessonPlan().tip:G.arrived?'在交付倒计时结束前，同时控制船与港。':G.level===1?lessonPlan().tip:post?post.name+'将在约 '+eta(post.x)+' 秒后派出 '+post.wave+' 人增援'+G.nodes[post.to].name+'。':G.used?'岸上据点会自行补兵，船上的护卫需要你派兵增援。':'等绞盘船通过河闸，再拦住追艇 4 秒，可阻止敌方增援。'
+ const tip=tutorialHold()?lessonPlan().tip:G.arrived?'在交付倒计时结束前，同时控制船与港。':G.level===1?lessonPlan().tip:post?post.name+'将在约 '+eta(post.x)+' 秒后派出 '+(post.team===1?post.wave+' 人增援'+G.nodes[post.to].name:'截击或守卫巨人')+'。':G.used?'岸上据点会自行补兵，船上的护卫需要你派兵增援。':'等绞盘船通过河闸，再拦住追艇 4 秒，可阻止敌方增援。'
  const status=(own?'我方控船':'敌方押运')+'　/　'+task+'　/　'+(G.arrived?'交付剩余 '+Math.ceil(G.delivery)+' 秒':tutorialHold()?'教学停泊':'约 '+eta(15)+' 秒抵港')
  show('pause','战局暂停','<b>'+status+'</b><p>'+tip+'</p>'+shortcuts()+'<p>当前战局计时已停止，按空格继续。</p>','继续战役','重新开始')
 }
 function help(){
  const easy=G.level===1
  const cards=[
- ['前线指挥官','WASD 移动，Shift 奔跑，鼠标拖动转向。<br>滚轮缩放。Tab 开关战术地图，战局不停。'],
- ['登船与离船','靠近蓝船按 F 登船，在船上提供 10 点守备。<br>走到一侧按 F 离船。指挥官不计入可派兵力。'],
- ['调兵与合围','从蓝方据点拖至目标，划过友军可一同出兵。<br>也可先点起点再点目标，右键或 Esc 取消。'],
- ['占领与增援','兵力超过守军即可占领。派往友方据点可增援。<br>与守军人数相等时只会抵消，不能占领。'],
- easy?['截获绞盘船','从西境堡拖向金船，松手派出一半兵力。<br>船旗变蓝，就表示你已夺船。']:['据点与行军','大堡每秒补充 1.5 人，小哨每秒补充 0.75 人。<br>跨河进攻对岸据点会减速，船上不招兵。'],
- easy?['合兵夺港','从西境堡拖过南哨，在蓝湾港松开。<br>每处派出一半兵力，两支部队分别抵达。']:['落闸与追艇','仅能落闸一次，持续 12 秒。可提前截船，<br>或在船过闸后拦住追艇 4 秒，阻断 16 人增援。'],
- easy?['自动入港','完成或跳过演练，夺下船与港后，<br>绞盘船会加速入港。']:['出兵与急行','Q 切换 25%、50%、100% 的出兵比例。<br>E 使行军速度翻倍 6 秒，冷却 20 秒。'],
- easy?['交付与胜负','抵港时同时控制船与港即可获胜。<br>失去其一还有 18 秒夺回。']:['交付与胜负','无需登船，抵港时同时控制船和港即可获胜。<br>若未同时控制，还有 18 秒夺回。']]
- cards.push(['甲板守卫','来敌超过守军加 10 人时，超出者登船。<br>亲自迎战可保船，放弃或战败将撤回岸上。'],['剑盾战斗','WASD 移动，按住 J 连斩，每击 5 点。<br>按住 K 格挡 1 点普攻。双方各 10 血，战后回满。'])
- if(!easy)cards.push(['船上派兵','从蓝船拖向圈内据点，至少留 1 人护船。<br>船上不补兵，需从岸上增援。'],['破阵 · 每局一次','夺船后按 G，点击红方据点使守军减半。<br>至少留 1 名守军，仍需派兵占领。'])
- if(!easy)cards.push(['指挥官支援','岸上距友点 2.42 内，整局共抵消 6 人。<br>接应攻点部队一次，最多额外抵消 3 名守军。'],['现场调度','前线按 Q 调动附近友军，地图按 Q 切换比例。<br>远程落闸可按 H，地图上也可按 F。'])
- if(G.level===3)cards.push(['渡口与援军','西渡援船 16 人，东渡援港 24 人。船经过时，<br>渡口为占领方发兵一次，守军不能调出。'],['抢渡时机','拖向渡口可预估能及时赶到的人数。<br>迟到的部队会转向目标，无法改变援军归属。'])
+ ['指挥官','WASD 移动，Shift 奔跑，右键拖动转镜。<br>滚轮调整距离，中键锁敌，C 换敌。'],
+ ['近身攻击','按住左键挥剑，每击 2 点，最多击中两个巨人。<br>红圈亮起时后退。阵亡后可指挥，5 秒后集结。'],
+ ['出兵与合围','Tab 打开实时地图，从蓝旗拖向目标。<br>沿途经过其他蓝旗即可合兵。'],
+ ['推进与驻守','右键点击蓝旗切换驻守。自动部队消耗驻军。<br>手动派兵后，该据点暂停自动推进 5 秒。'],
+ ['占领地区','小队会主动围攻巨人。清理守卫后，<br>至少一名士兵进驻 3 秒才能占领。'],
+ ['绞盘船','派出超过守军的人数截船。靠近蓝船按 F 登离。<br>船体 30 点，守军耗尽后巨人会破坏船体。'],
+ ['交付蓝湾港','抵港时同时控制船与港。失去其一有 18 秒夺回。<br>不强制登船，船上不增兵，记得从岸上增援。'],
+ easy?['甲板试练','独立试练保留剑盾连斩，不影响战局。<br>正式战役按左键迎击巨人。']:['急行令与破阵','E 行军加速 6 秒。控船后 G 点击巨人，<br>扣 5 点生命，至少留 1 点。每局一次。']]
+ if(!easy)cards.push(['落闸与追艇','H 远程闭闸 12 秒。可挡船，或等船过闸后<br>再挡追艇 4 秒，阻止敌方增援 16 人。'],['指挥与增援','前线 Q 快捷派兵，地图 Q 切换出兵比例。<br>从船拖向圈内据点即可登陆，至少留一人。'])
+ if(G.level===3)cards.push(['东西渡口','船经过时，西渡援船 16 人，东渡援港 24 人。<br>若为红方控制，则出现截击或守卫巨人。'])
+
+
+
+
+
+
+
+
+
+
+
+
  const body=cards.map(([title,desc],i)=>'<div><b><em>'+String(i+1).padStart(2,'0')+'</em>'+title+'</b>'+desc+'</div>').join('')
  show('manual','截船与夺港','<div class="manual">'+body+'</div><div class="keys rule">'+(easy?'':'H　远程落闸　 /　')+'Tab　切换视角　 /　 M　静音　 /　 空格　开始或暂停　 /　 R　重开确认</div><div class="credits">第二关配乐 · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1100884" target="_blank" rel="noopener noreferrer">Crusade</a> — Kevin MacLeod (incompetech.com) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 已剪辑、调音及转码</div>','明白了')
 }
@@ -2259,7 +2517,7 @@ function result(){
  const row=[['首次夺船',G.seized===null?'未夺船':G.seized.toFixed(1)+' 秒'],G.level===1?['出兵次数',G.orders+' 次']:['落闸结果',G.gateHit],['船只易手',G.changes+' 次'],['战局用时',G.time.toFixed(1)+' 秒']]
  const stats='<div class="stats">'+row.map(([label,v])=>'<div>'+label+'<strong>'+v+'</strong></div>').join('')+'</div>'
  const tips=win?['','下一关按 H 远程落闸。夺船后可以登陆，也可按 G 破阵。','下一关争夺两座渡口，船经过时，守方将派出援军。','三关已完成。再试一次，看看能否让更多护卫抵港。'][G.level]:G.why.includes('岸上')?'保留后方守军，避免一次派出全部兵力。':G.level===1?'先从西境堡截船，再联合南哨夺港。':G.ship.team!==1?'留一队援兵，在追艇靠近前增援绞盘船。':G.level===3?'提前夺下东渡，让 24 名援军帮你守住蓝湾港。':'先夺石桥镇，缩短增援蓝湾港的距离。'
- const voyage=(G.actor.defeated?'<p>甲板击退 '+G.actor.defeated+' 人</p>':'')+(G.level===1?'':'<p>指挥官抵消 '+G.actor.spent+' 人　·　接应削减 '+G.actor.assisted+' 人</p>'+'<p>登陆 '+G.landed+' 人　·　破阵 '+(G.strike?G.nodes[G.strike.id].name :'未使用')+'</p>')
+ const voyage='<p>击退巨人 '+G.slain+' 名　·　自动派兵 '+G.autoCount+' 次　·　船体 '+G.ship.hp+' / 30</p>'
  const extra=G.level===3?'<p>'+G.nodes.slice(9).map(p=>p.name+'　'+(!p.fired?'未发兵':p.team===1?'我方增援':'敌方增援')).join('　　 ')+'</p>':''
  show(win?'win':'loss',win?'交付成功':'交付失败','<b>'+G.why+'。</b>'+stats+tips+voyage+extra,next?'下一关 · '+chapters[G.level+1]:'再战一局','返回布阵')
 }
@@ -2302,11 +2560,12 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(!G.map&&['KeyA','KeyW','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){
-  if(G.level>1&&!e.code.startsWith('Shift'))start()
+  if(!e.code.startsWith('Shift'))start()
   keys.add(e.code);return
  }
  switch(e.code){
- case 'Tab':switchView();break
+ case 'KeyC':selectGiant(true);break
+  case 'Tab':switchView();break
  case 'KeyQ':if(!G.map){quickOrder();break}if(G.level!==1){G.ratio=(G.ratio+1)%3;sound('ratio')};break
  case 'KeyG':toggleStrike();break
  case 'KeyF':if(G.map)gate();else interact();break
