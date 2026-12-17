@@ -1,0 +1,6 @@
+const fs=require('node:fs')
+const text=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
+const embed=p=>fs.readFileSync(p).toString('base64')
+const body='const MUSIC="'+embed('assets/pve1.mp3')+'",ASSET="'+embed('assets/river-kit/RiverKit.glb')+'";\n'+['battle','land','view','input'].map(n=>text('src/'+n+'.js')).join('\n')
+const html=text('src/shell.html').replace('/*LIB*/',()=>text('vendor/three.r171.js')).replace('/*BUILD*/',()=>body)
+fs.writeFileSync('RavenFord.html',html)
