@@ -111,6 +111,27 @@ try {
   await p.waitForFunction(()=>!rfTest.game.map && rfTest.game.actor.zoom<5.4);
   await p.evaluate(()=>rfTest.reset(1));
   console.log('Pass: wheel zoom, tactical A/D, automatic melee and wheel return');
+  await p.evaluate(()=>{
+    rfTest.reset(4);
+    Object.assign(rfTest.game.actor,{x:-8.9,z:2.35,yaw:2.6});
+    rfTest.overview();
+  });
+  await p.keyboard.down('w');
+  await p.waitForFunction(()=>rfTest.game.actor.z<.65);
+  await p.keyboard.up('w');
+  await p.keyboard.down('d');
+  await p.waitForFunction(()=>rfTest.game.actor.x>-8.36);
+  await p.evaluate(()=>rfTest.runFrames(35));
+  await p.keyboard.up('d');
+  assert.ok(await p.evaluate(()=>rfTest.game.actor.x<=-8.339));
+  await press('Tab');
+  await p.waitForFunction(()=>document.getElementById('role').textContent.includes('桥面'),null,{timeout:5000});
+  await press('Tab');
+  await p.keyboard.down('s');
+  await p.waitForFunction(()=>rfTest.game.actor.z>2.25);
+  await p.keyboard.up('s');
+  await p.evaluate(()=>rfTest.reset(1));
+  console.log('Pass: W/S on deck, rail collision, camera switch and return to shore');
   const point = (id) => p.evaluate((i) => rfTest.point(i), id);
   await press('Tab');
   await p.waitForFunction(() => rfTest.game.map);

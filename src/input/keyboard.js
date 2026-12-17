@@ -37,13 +37,8 @@ function bindKeyboard() {
       else if (e.code === 'Space' || e.code === 'Enter') $('ok').click();
       return;
     }
-    if (game.map && ['KeyA','KeyD','ShiftLeft','ShiftRight'].includes(e.code)) {
-      if (game.actor.down || game.actor.transfer || deckState.duel) return;
-      if (!e.code.startsWith('Shift')) start();
-      keys.add(e.code);
-      return;
-    }
-    if (!game.map && ['KeyA', 'KeyW', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
+    if (['KeyA', 'KeyW', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
+      if (game.map && (game.actor.down || game.actor.transfer || deckState.duel)) return;
       if (!e.code.startsWith('Shift')) start();
       keys.add(e.code);
       return;

@@ -67,7 +67,7 @@ function initCampaign() {
 function summon(home, kind, x, z) {
   if (livingGiants().length >= (chapters[game.level].cap ?? combatRules.limit)) return false;
   const h = home || game.nodes[0];
-  const q = landPoint(x ?? h.x, z ?? h.z - 2.35 * Math.sign(h.z), Math.sign(z ?? h.z), 0.39);
+  const q = landPoint(x ?? h.x, z ?? h.z - 2.35 * Math.sign(h.z), Math.sign(z ?? h.z), 0.39, true);
   const g = {
     ...q,
     ox: q.x,

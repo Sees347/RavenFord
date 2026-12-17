@@ -55,7 +55,7 @@ export function updateCompanies() {
       btn.onclick = () => pick(squads().find(a=>a.id===m.id));
       list.appendChild(btn);
     }
-    if (!all.length) list.textContent = 'A/D 移动 · 近身自动攻击';
+    if (!all.length) list.textContent = 'WASD 移动 · 近身自动攻击';
   }
   visible.forEach((m,i) => {
     const btn = list.children[i];

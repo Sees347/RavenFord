@@ -17,9 +17,9 @@ function setup(){
  return {a,g};
 }
 function step(n){for(let i=0;i<n;i++) updatePlayer(1/60)}
-test('地图左右移动与镜头偏航无关，忽略前后输入，切换释放按键',()=>{
+test('地图左右移动与镜头偏航无关，切换释放按键',()=>{
  const {a}=setup();
- keys.add('KeyD');keys.add('KeyW');
+ keys.add('KeyD');
  for(let i=0;i<24;i++)travel(1/60);
  assert.ok(a.x>2.4);assert.equal(a.z,6.3);assert.equal(a.yaw,2.7);
  keys.delete('KeyD');keys.add('KeyA');

@@ -1,3 +1,4 @@
+import { bridgeAt } from '../core/collision.js';
 import { boatHeading, deckHeight } from '../actor/navigation.js';
 import { SHIP } from '../config/levels.js';
 import { distance, river } from '../core/math.js';
@@ -16,8 +17,9 @@ function renderWorld(t, dt = 0) {
   for(const span of landscapes[game.level-1].spans){
     const boat=Math.abs(span.x-b.x);
     const patrol=game.patrol==null?Infinity:Math.abs(span.x-game.patrol)+.55;
-    const hero=game.map || Math.abs(game.actor.z-river(span.x))>2.9?Infinity:Math.abs(game.actor.x-span.x)+1.05;
-    const alpha=Math.min(1,Math.max(.22,Math.min(boat,patrol,hero)-1.38));
+    const onBridge=!game.actor.deck && bridgeAt(game.actor.x,game.actor.z)?.x===span.x;
+    const hero=game.map || onBridge || Math.abs(game.actor.z-river(span.x))>2.9?Infinity:Math.abs(game.actor.x-span.x)+1.05;
+    const alpha=Math.min(1,Math.max(onBridge ? .72 : .22,Math.min(boat,patrol,hero)-1.38));
     for(const material of span.materials){material.opacity=alpha;material.depthWrite=alpha===1;}
   }
   world.userData.dashed.visible = game.map;

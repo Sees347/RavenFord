@@ -1,7 +1,7 @@
 import { movementYaw, followHeading } from './follow.js';
 import { walkDeck } from './navigation.js';
 import { fieldRules } from '../config/rules.js';
-import { landPoint, safe } from '../core/collision.js';
+import { landPoint, safe, bridgeAt } from '../core/collision.js';
 import { keys } from '../core/controls.js';
 import { PI, clamp, deltaAngle, distance, river } from '../core/math.js';
 import { presentation } from '../core/presentation.js';
@@ -22,7 +22,7 @@ function travel(dt) {
     presentation.riverVolume(
       a.deck ? 0.09 : clamp(0.09 - Math.abs(a.z - river(a.x)) * 0.01, 0.022, 0.08),
     );
-  const forward = game.map ? 0 : Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+  const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
   const side = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
   const move = !a.down && !a.transfer;
   const v = move
@@ -65,7 +65,7 @@ function travel(dt) {
   a.phase += (step * PI) / (0.43 + 0.13 * clamp((a.speed - 1.8) / 1.7, 0, 1));
   if (Math.floor(a.phase / PI) > a.steps) {
     a.steps = Math.floor(a.phase / PI);
-    presentation.sound(a.deck ? 'plank' : a.speed > 2 ? 'running' : 'foot');
+    presentation.sound((a.deck || bridgeAt(a.x,a.z)) ? 'plank' : a.speed > 2 ? 'running' : 'foot');
   }
   if (a.transfer && a.clock >= a.transfer.end) a.transfer = null;
 }

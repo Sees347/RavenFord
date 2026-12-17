@@ -23,7 +23,7 @@ import { switchView } from './view.js';
 // The title opens the chapter switcher. Opening a menu freezes the simulation.
 const tabs = [...document.querySelectorAll('.chapters button')];
 
-const starsKey='ravenford.seven.v43.stars';
+const starsKey='ravenford.seven.v44.stars';
 let best={};
 try { const data=JSON.parse(localStorage.getItem(starsKey)); if(data && typeof data==='object') best=data; } catch {}
 function refreshStars(){
@@ -232,7 +232,7 @@ function help() {
       '近身攻击',
       '按住左键挥剑，每击 2 点，最多击中两个巨人。<br>红圈亮起时后退。阵亡后可指挥，5 秒后集结。',
     ],
-    ['地图指挥官', 'A / D 左右移动，按住 Shift 奔跑。近身自动迎击巨人，不追击。<br>自动命中不计入亲自命中星。Tab 也能切换视角。'],
+    ['地图指挥官', 'WASD 按地图方向移动，Shift 奔跑。近身自动迎击巨人，不追击。<br>自动命中不计入亲自命中星。Tab 也能切换视角。'],
     ['出兵与合围', 'Tab 打开实时地图，从蓝旗拖向目标。<br>划过蓝旗合兵，拖到空地设岸防旗。'],
     ['小队改令', '地图点兵数或 Q / E 切队，再点地面驻守、点巨人迎击。<br>点船或据点进驻，右键或 Esc 取消选择。'],
     ['推进与驻守', '右键点击蓝旗切换驻守。自动部队消耗驻军。<br>手动派兵后，该据点暂停自动推进 5 秒。'],
@@ -256,7 +256,7 @@ function help() {
       '东西渡口',
       '船经过时，西渡援船 16 人，东渡援港 24 人。<br>若为红方控制，则出现截击或守卫巨人。',
     ]);
-    cards.unshift(['桥梁与河床','指挥官和巨人能直接走过河床。步兵自动绕桥，登船时先到船旁岸边。<br>旗名下的细条显示补兵进度。红方以同级蓝旗 70% 的速度补兵并自动出击。']);
+    cards.unshift(['桥梁与河床','从桥头上桥，护栏挡住两侧。也可绕开桥梁直接涉水。步兵自动走桥。<br>旗名下的细条显示补兵进度。红方以同级蓝旗 70% 的速度补兵并自动出击。']);
   if(game.war) cards.unshift(
     ['本关交付',chapters[game.level].brief+'<br>抵港后仍须同时控制船与港。'],
     ['敌营反攻','红线提前 4 秒标出反攻目标。拖兵到路上拦截。<br>占领发兵营地可取消集结，减缓巨人增援。']);

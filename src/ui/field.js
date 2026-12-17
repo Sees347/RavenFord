@@ -1,3 +1,4 @@
+import { bridgeAt } from '../core/collision.js';
 import { maps } from '../config/maps.js';
 import { chapters, mission } from '../config/chapters.js';
 import { cursorReleased } from '../input/mouse-look.js';
@@ -92,7 +93,7 @@ function fieldHud() {
 
   change(
     $('role'),
-    a.deck ? '甲板指挥官　·　' + b.n + ' 人' : '前线指挥官　·　' + (Math.abs(a.z-river(a.x))<riverWidth(a.x)?'河床':a.bank>0?'南岸':'北岸'),
+    a.deck ? '甲板指挥官　·　' + b.n + ' 人' : '前线指挥官　·　' + (bridgeAt(a.x,a.z)?'桥面':Math.abs(a.z-river(a.x))<riverWidth(a.x)?'河床':a.bank>0?'南岸':'北岸'),
   );
   change(
     $('reserve'),

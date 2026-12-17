@@ -1,5 +1,6 @@
 // 地形和建筑碰撞。树木位置由初始化方传入，逻辑层无需加载 Three.js。
 
+import { spansFor,deckSpec } from '../config/bridges.js';
 import { PORT } from '../config/levels.js';
 import { fieldRules } from '../config/rules.js';
 import { clamp, groundHeight, river, riverWidth } from './math.js';
@@ -7,6 +8,24 @@ import { game } from './state.js';
 
 // Independent field colliders. No obstacle is consulted by the marching simulation.
 let barriers = [];
+let spans = [];
+
+export function bridgeAt(x,z) {
+  return spans.find(s=>Math.abs(x-s.x)<deckSpec.railX && Math.abs(z-s.z)<=s.half);
+}
+
+// The solid side rails admit walkers only through an end of the span.
+// Blend the short approach into the bank, keeping the actual deck flat.
+export function officerFloor(x,z) {
+  if (bridgeAt(x,z)) return deckSpec.height;
+  const land=floorAt(x,z);
+  for(const s of spans){
+    const run=Math.abs(z-s.z)-s.half;
+    if(run>=0 && run<.32 && Math.abs(x-s.x)<deckSpec.railX)
+      return land+(deckSpec.height-land)*(1-run/.32);
+  }
+  return land;
+}
 
 function fieldLayout(treeStems) {
   barriers = [];
@@ -43,6 +62,11 @@ function fieldLayout(treeStems) {
       addWall(1.1, river(0) + s * 3.08, 0.48, 0.48, 2.73);
       addWall(0, river(0) + s * 2.24, 0.71, 0.32, 2.55);
     }
+  spans=spansFor(game.level);
+  for(const s of spans) for(const sign of [-1,1]){
+    addWall(s.x+sign*deckSpec.railX,s.z,deckSpec.postRadius,s.half,deckSpec.railTop);
+    barriers.at(-1).rail=true;
+  }
   for (const [x, y, z] of treeStems)
     if (Math.abs(z) < 9 && Math.abs(x) < 18.6) addWall(x, z, 0.077, 0.077, y * 1.85);
 }
@@ -51,12 +75,14 @@ function shore(x, bank) {
   return river(x) + bank * (riverWidth(x) + 0.46);
 }
 
-function landPoint(x, z, bank, r = fieldRules.radius) {
+function landPoint(x, z, bank, r = fieldRules.radius, ignoreRails = false) {
   x = clamp(x, -fieldRules.edgeX, fieldRules.edgeX);
   z = !bank ? clamp(z,-fieldRules.edgeZ,fieldRules.edgeZ) : bank * clamp(bank * z, bank * shore(x, bank), fieldRules.edgeZ);
   for (let k = 0; k < 4; k++) {
     let hit = false;
     for (const ob of barriers) {
+      // Giants have independent riverbed navigation and do not spawn on deck.
+      if(ob.rail && ignoreRails) continue;
       let dx = x - ob.x,
         dz = z - ob.z,
         px = ob.rx + r - Math.abs(dx),
@@ -92,7 +118,7 @@ function shoreExit(x, bank) {
       const u = x + 0.2 * i * sign,
         q = landPoint(u, shore(u, bank) + bank * 0.19, bank);
       const d = Math.hypot(q.x - x, q.z - river(x));
-      if (d < cost && safe(q)) {
+      if (d < cost && safe(q) && !bridgeAt(q.x,q.z)) {
         best = q;
         cost = d;
       }

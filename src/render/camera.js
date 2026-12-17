@@ -1,6 +1,6 @@
 import { boatHeading, deckHeight } from '../actor/navigation.js';
 import { fieldRules, followRules } from '../config/rules.js';
-import { barriers, floorAt } from '../core/collision.js';
+import { barriers, officerFloor } from '../core/collision.js';
 import { viewOptions } from '../core/controls.js';
 import { PI, clamp, distance, groundHeight } from '../core/math.js';
 import { game } from '../core/state.js';
@@ -24,7 +24,7 @@ function resetCamera() {
 function officerVisual(dt) {
   const a = game.actor,
     p = hero.root.position;
-  let y = a.deck ? deckHeight() : floorAt(a.x, a.z);
+  let y = a.deck ? deckHeight() : officerFloor(a.x, a.z);
   p.set(a.x, y, a.z);
   if (a.transfer) {
     const j = a.transfer,
