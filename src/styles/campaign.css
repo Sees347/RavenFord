@@ -1,0 +1,18 @@
+#fieldFX {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+#game #prompt {
+  font-size: 1.73rem;
+}
+#game #event {
+  max-width: 70%;
+  font-size: 1.82rem;
+}
+#game #fieldFX {
+  user-select: none;
+}

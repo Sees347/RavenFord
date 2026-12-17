@@ -1,63 +1,56 @@
-# 渡鸦河 Raven Ford V3.2　巨人战役
+# 渡鸦河 · 巨人战役 V3.4
 
-## 运行
+**直接试玩**　双击 [dist/RavenFord_v3.4.html](dist/RavenFord_v3.4.html)。支持 WebGL 2 的桌面浏览器可离线打开，单独复制这个 HTML 即可分发。首次键盘或鼠标交互后启用声音。左上角标题可选关，问号打开手册。
 
-双击 RavenFord_v3.2.html，在支持 WebGL 的桌面浏览器内运行。资源全部内嵌。左上角的游戏标题可切换关卡。鼠标或键盘首次交互后启用声音。若浏览器关闭了图形加速，运行速度可能明显下降。
+**继续开发**　从 [src/main.js](src/main.js) 看启动顺序，从 [src/core/session.js](src/core/session.js) 看每帧的战役更新。代码、资源和测试都在本目录中。直接改 dist 里的文件，下次构建时会被覆盖。
 
-## 第一场护送
+## 构建和测试
 
-1. 向河岸的守卫巨人靠近，单击鼠标中键锁定。进入攻击距离后按住左键。巨人举起双臂时后退，等它出手后再靠近。
-2. 按 Tab，从西境堡拖到绞盘船。只要派出兵力超过守军，就能截获船只。第一关每次派一半兵力。蓝方小队沿途会停下来围攻巨人。
-3. 从西境堡拖过南哨，在蓝湾港松手。清理守卫后，至少一名士兵进驻三秒才能占领。若友军数量不足，可继续派兵。
-4. 可选登船。在蓝船附近按 F，右键拖动观察河道，按中键锁定，C 换敌。战斗中按 Tab 可打开实时战术地图。第一关有一次远距离教学接引。向船侧移动再按 F 可回岸。
-5. 蓝方必须在船抵港时同时拥有船和蓝湾港，且船体没有损毁。缺少控制权时还有 18 秒补救。
+使用 Node.js 20 或以上版本。在本目录打开终端。当前机器已装好开发依赖，可以直接执行以下命令。
 
-## 操作
+```powershell
+npm run build
+npm test
+npm run test:browser
+```
 
-| 场景 | 输入 | 用途 |
-| --- | --- | --- |
-| 前线 / 甲板 | WASD、Shift | 按镜头方向移动、奔跑 |
-| 前线 / 甲板 | 左键、中键、C | 连续攻击、锁定或取消、切换巨人 |
-| 前线 / 甲板 | 右键拖动、滚轮 | 自由观察、调整距离 |
-| 战术地图 | 右键蓝色据点 | 无当前选择时切换自动推进和驻守 |
-| 第二、三关 | Q、E、G、H | 快捷出兵、急行、破阵、远程落闸。地图上 Q 改派兵比例 |
-| 战局 | Tab、Esc、M、R | 查看地图、暂停、静音、重开确认 |
+- `npm run build` 按 package.json 的主、次版本生成单文件。当前产物为 `dist/RavenFord_v3.4.html`。构建脚本还检查模块循环依赖和战局逻辑对浏览器层的反向引用。
+- `npm test` 使用 Node 内置测试框架复演 8 条原版路线，另测 7 组规则边界。无需启动浏览器。
+- `npm run test:browser` 使用本机 Chrome，在离线模式加载临时测试版，检查实机输入、镜头、调兵、战斗、音频和带场景碰撞的 8 条路线。也可在 PowerShell 中先执行 `$env:BROWSER_CHANNEL = 'msedge'` 选择本机 Edge。
+- `npm run check` 依次构建并运行以上两组测试。
+- 复制工程到新电脑时可以省略 node_modules。首次开发在工程根目录运行 `npm ci`，从锁文件安装 esbuild 和 playwright-core。已装好依赖后可离线构建。试玩成品无需 Node 或 npm。
 
-第一关底部的「甲板试练」为原有短战斗，可单独练习剑盾，不影响战役。试练与追艇突破守军时的甲板遭遇保留旧版规则，船暂停、双方 10 血、每击 5 点，J / 左键攻击，K / 右键格挡，Shift 翻滚，Q 或中键锁定，E 或 C 换敌。对巨人的战斗使用新版规则，每击 2 点，阵亡后 5 秒集结。仅追艇登船判定保留指挥官抵消 10 人，原来岸上 6 点守备及 3 点接应已移除。
+## 从哪里改
 
-## 三关变化
+| 要改的内容 | 主要入口 |
+| --- | --- |
+| 40 个战役参数、移动、船速、河闸与技能时间 | [config/rules.js](src/config/rules.js) 中的 combatRules、fieldRules、voyage |
+| 初始兵力、城镇、双烽渡口、相邻关系 | [config/levels.js](src/config/levels.js) 中的 createNodes 和 roads |
+| 关卡巨人分布和重生、据点耐久 | [combat/setup.js](src/combat/setup.js)、[combat/front.js](src/combat/front.js) |
+| 手动派兵、登陆、出兵预估 | [strategy/orders.js](src/strategy/orders.js)、[strategy/arrival.js](src/strategy/arrival.js) |
+| 自动派兵、渡口增援、追艇、胜负判定 | [strategy/expansion.js](src/strategy/expansion.js)、[strategy/reserves.js](src/strategy/reserves.js)、[strategy/tick.js](src/strategy/tick.js) |
+| 主角行走、登离船、随船移动 | [actor/movement.js](src/actor/movement.js)、[actor/boarding.js](src/actor/boarding.js)、[actor/navigation.js](src/actor/navigation.js) |
+| 主角、巨人、小队在主战役中的行为 | [combat/player.js](src/combat/player.js)、[combat/giants.js](src/combat/giants.js)、[combat/squads.js](src/combat/squads.js) |
+| 试练与追艇突破后的独立甲板战 | [deck/encounter.js](src/deck/encounter.js) 管理进出和结算，[deck/combat.js](src/deck/combat.js) 处理规则 |
+| 视角、地形、角色造型、特效 | [render/frame.js](src/render/frame.js) 串联 render 目录的绘制模块。独立甲板镜头在 [deck/camera.js](src/deck/camera.js) |
+| 键盘、地图拖选、镜头拖动和按钮 | [input](src/input) 目录。甲板输入和普通战局输入分开注册 |
+| 任务提示、血条、地图标记、教学和结算 | [ui](src/ui) 目录、[index.html](src/index.html) 和 [styles](src/styles) 目录 |
+| 音效和配乐 | [audio/bank.js](src/audio/bank.js) 引入资源，[audio/mixer.js](src/audio/mixer.js) 管理解码与播放 |
 
-- 初渡在开局提供最多 35 秒的截船教学停泊。先清理河岸，或者直接派兵。拿到船和港后加速抵达。
-- 夺械保留八座岸上据点。船接近河闸时，截击与后方进攻形成两线压力。控船后按 G，再点巨人或其血条，削减最多 5 点生命，至少留 1 点。H 可挡住绞盘船，也可等船通过后拦追艇四秒。
-- 双烽增加东西渡口。船经过时，蓝方西渡增援船 16 人，蓝方东渡增援港口 24 人。红方西渡和东渡分别引来截击、守卫巨人。
-- 自动推进每 4 秒检查一次。最低驻军 10，至少保留 6，出兵比例 30%，单次 3 到 10 人。手动出兵后暂停自动派遣 5 秒。夺取红船仍需玩家亲自下令。
+改动数值时还要检查手册、提示文案和测试预期。原交付的战斗数值表是发布快照，游戏读取 JavaScript 配置。
 
-## 源码与复建
+## 执行顺序与约定
 
-在源码压缩包解压目录执行 `python build.py`，生成同目录下的 RavenFord_v3.2.html。只需 Python 3.10 或更新版本，不需要联网或 npm。也可在命令末尾传入已存在的输出目录。
+1. [main.js](src/main.js) 将音效、视角变化、特效和甲板遭遇的回调接给 [core/presentation.js](src/core/presentation.js)，绑定输入，加载模型，再进入 [app/loop.js](src/app/loop.js)。
+2. 正常战役每秒 60 步。每步先更新指挥官位置，再更新航行、渡口和追艇，然后处理战斗和占领，最后结算胜负。独立甲板战使用单独的计时器。Tab 切换地图时战局继续。
+3. [core/state.js](src/core/state.js) 导出当前战局 game。重开时会替换这个对象。跨关回调应在执行时读取 game，避免保存上一局的引用。位置使用 x、z，计时按秒。阵营 0、1、2 分别为中立、蓝、红。
+4. 同一步内，渡口先发援军再结算小队到达。船体损毁优先于交付，船港同时受控优先于超时。调整这些顺序会改变原版复演结果。
+5. 生产入口不包含测试接口。浏览器回归专用的 [tests/entry.js](tests/entry.js) 在临时文件内接入测试代码。[tests/fixtures/routes.json](tests/fixtures/routes.json) 来自原包 tests/routes.txt，包含中途城镇归属、巨人位置与生命、结算时间和剩余船体耐久等。无画面测试省略树木碰撞，浏览器测试使用真实场景。
 
-- shell.html 保存原有界面、引擎、模型和内嵌音频，构建器会填入游戏代码。
-- base.js 管理航行、城镇、输入、镜头、图形管线、调兵、追艇、菜单和独立试练。
-- campaign.js 的 cfg 集中保存 40 个主要战役参数。电子表格是发布时的参数快照，修改游戏需同步修改源代码后重新构建。
-- player.js 管理主角出招、锁敌、肩后构图、巨人模型与动作。
-- overlay.js 负责目标标记、血量、地图信息及关卡教学。
-- tests 目录包含浏览器回归脚本。需另备 Chrome 与 Python 的 playwright、Pillow。先构建，再运行 python tests/verifywar.py 和 python tests/sim.py。测试使用固定步长推进及部分构造场景，不是三关连续人工试玩。
+## 原版对应关系
 
-## 素材复用清单
+- 本版基于同级原件 `RavenFord_v3.4.html`。其 SHA-256 为 `05057ef621a57c487090dcd8f350474f7561f17e1b365c677c5c400cb88b3f76`，与完整交付包内标成 V3.2 的巨人战役及其源码重建结果一致。本目录统一显示 V3.4。原始发布物保持原样。
+- 原 shell.html 拆成模板、四个样式文件、Three.js、模型、界面图集和 25 条音频。原 base.js 按职责拆分。原 campaign.js、player.js、overlay.js 分散到 config、combat、actor、render 和 ui。原 build.py 的拼接由 [scripts/build.mjs](scripts/build.mjs) 替代。
+- 保留原版第一关远距离接引的行为。键盘 F 根据 drilled 判断，按钮还检查 boarded。没有跳过教学时，离船后仍可能再次远距离登船。此轮只重构代码结构。
+- [Three.js r171](vendor/three.r171.js) 保留原始 MIT 许可。第二关音乐 [Crusade](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100884) 由 Kevin MacLeod 创作，沿用原工程已剪辑、调音、转码的版本及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。其余音频来源见 [素材清单](assets/audio-sources.csv)。该清单取自同项目 V3.1 工程，25 个成品 MP3 均已核对一致，清单内的 SHA-256 对应原始素材。
 
-此次以当前可用的 RavenFord_v3.4.html 为基础，保留用户原版 v3.2 的场景和内嵌资产。按提示词使用 V3.2 文件名，在独立目录交付。没有覆盖下载目录原件，也没有使用其他游戏的美术资源。
-
-| 源位置或函数 | 用途 | 处理 |
-| --- | --- | --- |
-| shell.html 内嵌 Three.js、buildModels、model | 离线渲染、建筑与环境资源 | 原样复制，沿用原场景装配 |
-| surface、village、setLandscape、buildPost | 两岸地形、城镇、树林、关卡和渡口 | 复用现有布局和阵营材质 |
-| transport、boat、walkDeck | 船身、旗帜、绞盘、木板和栏杆 | 原模型，添加镜头遮挡判断 |
-| officerModel、equipKnight、pose | 原指挥官、披风、剑盾与跑步 | 复用原骨架，叠加攻击与受击动作 |
-| marches、flock、effects | 小兵、部队和行军反馈 | 复用实例化模型，补充渡河木排 |
-| makeArena、deckScenery | 试练与追艇甲板遭遇 | 沿用近景甲板和原旗帜、河岸、绞盘 |
-| shell.html 的样式、徽章、图标 | 中世纪界面和手册 | 延用原蓝金风格，补制巨人和耐久标记 |
-| AUDIO、scores、decodeCue | 25 条音频，含 ford、siege、beacons 三关配乐 | 原样嵌入，保留游戏内授权信息 |
-| paintGiant、drawGiants | 三类巨人 | 原工程缺少对应角色，使用既有几何组件与金属色补制共享模型，以肩甲色和羽饰区分 |
-| warHUD、textHit、combatPose | 蓄力、伤害与锁敌反馈 | 近景战斗所需，在原场景中投影绘制 |
-
-第二关音乐 Crusade 由 Kevin MacLeod 创作，来源为 https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100884 ，许可为 https://creativecommons.org/licenses/by/4.0/ 。原项目已剪辑、调音及转码。

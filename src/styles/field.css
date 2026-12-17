@@ -1,0 +1,265 @@
+.field :is(#markers, #arrows, #follow) {
+  display: none;
+}
+#follow kbd {
+  width: 4.2rem;
+}
+
+body:not(.field) .fieldOnly,
+.field :is(#tip, #strike, #tactics, #coach, .route, .primaryArea) {
+  display: none !important;
+}
+.field #app {
+  grid-template-rows: 9.3rem minmax(0, 1fr) 10.8rem;
+}
+.field footer {
+  display: flex;
+}
+#fieldBar,
+#identity,
+#fieldBar button,
+#nav {
+  display: flex;
+  align-items: center;
+}
+#fieldBar {
+  width: 100%;
+  gap: 1.5rem;
+  padding: 0 3rem;
+}
+#identity {
+  margin-right: auto;
+  gap: 1.6rem;
+}
+#identity .crest {
+  filter: drop-shadow(0 0.3rem 0.3rem #0008);
+}
+#identity b,
+#quest {
+  font: 600 2.38rem var(--serif);
+  letter-spacing: 0.09rem;
+}
+#identity small,
+#brief {
+  display: block;
+  font-size: 1.62rem;
+  margin-top: 0.52rem;
+  color: #ffdda1;
+}
+#fieldBar button {
+  padding: 0 2.2rem;
+  height: 6.2rem;
+  justify-content: center;
+  gap: 1.15rem;
+  font: 600 1.92rem var(--serif);
+  min-width: 16.2rem;
+}
+#fieldBar button:disabled {
+  --face: linear-gradient(#182732, #111f29);
+  color: #b1b9b7;
+  --line: #755d40;
+}
+#fieldBar #switchMap kbd {
+  width: 4.6rem;
+}
+#fieldBar #switchMap {
+  min-width: 23rem;
+  font-size: 2.16rem;
+}
+#fieldBar #fast {
+  min-width: 25rem;
+}
+#horizon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#horizon > * {
+  position: absolute;
+  filter: drop-shadow(0 0.4rem 0.6rem #00172644);
+}
+#objective,
+#radar,
+#nav,
+#prompt {
+  --face: linear-gradient(115deg, #0b202eea, #122b36de);
+  --line: #c89853;
+  --cut: 0.85rem;
+}
+#objective {
+  top: 2.15rem;
+  left: 2.4rem;
+  min-width: 27rem;
+  max-width: 47rem;
+  padding: 1.6rem 2.15rem;
+}
+#phase {
+  display: block;
+  color: var(--gold);
+  font: 600 1.5rem var(--serif);
+  letter-spacing: 0.18rem;
+  margin-bottom: 0.7rem;
+}
+#nav {
+  top: 2.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 1.1rem;
+  padding: 0.72rem 1.6rem;
+  white-space: nowrap;
+  font-size: 1.7rem;
+}
+#bearing {
+  font: bold 2rem Georgia;
+  color: var(--gold);
+}
+#range {
+  color: var(--gold);
+  font:
+    600 1.85rem Georgia,
+    var(--serif);
+}
+#radar {
+  right: 2.4rem;
+  top: 2.15rem;
+  background: #0b1e2dec;
+  padding: 0.78rem;
+  width: 28.6rem;
+}
+#mini {
+  width: 100%;
+  display: block;
+  border: 1px solid #907848;
+}
+#nearby {
+  color: #fff0ce;
+  text-align: center;
+  font-size: 1.55rem;
+  padding-top: 0.54rem;
+}
+#event,
+#prompt {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+#event {
+  top: 8.15rem;
+  font: 600 1.98rem var(--serif);
+  text-shadow:
+    0 0.2rem 0.35rem #07161d,
+    0 0 0.47rem #000;
+  color: #fff7dd;
+  background: linear-gradient(90deg, transparent, #15202aa8 17% 83%, transparent);
+  padding: 0.65rem 4.45rem;
+  transition: opacity 0.22s;
+}
+#prompt {
+  bottom: 2.35rem;
+  padding: 1.22rem 2.6rem;
+  font: 600 1.95rem var(--serif);
+  --face: #0c2130ed;
+  color: #ffedc1;
+}
+#prompt:empty {
+  display: none;
+}
+#prompt.live {
+  --line: #ffdf86;
+  --face: linear-gradient(#653e24, #382115);
+  color: #ffe5a0;
+}
+#fieldBar .lit {
+  --line: #ffdd81;
+  --face: linear-gradient(#804222, #42251c);
+}
+#quest {
+  display: block;
+}
+@media (max-width: 1050px) {
+  #fieldBar {
+    gap: 0.7rem;
+    padding: 0 1.4rem;
+  }
+  #identity .crest {
+    display: none;
+  }
+  #fieldBar button {
+    padding: 0 1rem;
+    min-width: 13rem;
+  }
+  #fieldBar #fast {
+    min-width: 20rem;
+  }
+  #fieldBar #switchMap {
+    min-width: 19rem;
+  }
+  #objective {
+    max-width: 40rem;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #fieldBar {
+    flex-wrap: wrap;
+  }
+  #identity {
+    width: 100%;
+  }
+  .field #app {
+    grid-template-rows: 12rem minmax(0, 1fr) 17rem;
+  }
+  #nav {
+    top: 24rem;
+  }
+  #event {
+    top: 31rem;
+  }
+  #objective,
+  #radar {
+    top: 10rem;
+  }
+}
+
+#radar {
+  border: 1px solid #d4ab60;
+  box-shadow:
+    inset 0 0 0 0.34rem #102332,
+    inset 0 0 0 0.43rem #86643b;
+}
+#horizon #nav {
+  padding-inline: 1.95rem;
+}
+#fieldBar #switchMap:hover {
+  box-shadow: 0 0 1.4rem #efce77;
+}
+#game #board {
+  transition: filter 0.2s;
+}
+#prompt.live {
+  animation: readyKey 0.25s ease-out;
+}
+@keyframes readyKey {
+  from {
+    bottom: 1.4rem;
+    opacity: 0;
+  }
+  to {
+    bottom: 2.35rem;
+    opacity: 1;
+  }
+}
+.dialog:is([data-kind='win'], [data-kind='loss']) {
+  max-height: 95vh;
+  overflow: auto;
+  padding-block: 4rem 3rem;
+}
+.dialog:is([data-kind='win'], [data-kind='loss']) .crest {
+  display: none;
+}
+.dialog:is([data-kind='win'], [data-kind='loss']) #detail {
+  margin-bottom: 2.2rem;
+}
+.dialog:is([data-kind='win'], [data-kind='loss']) #detail p {
+  margin-top: 0.9rem;
+}

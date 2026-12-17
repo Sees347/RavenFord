@@ -1,0 +1,314 @@
+body.dueling #app {
+  grid-template-rows: 0 1fr 0;
+}
+body.dueling header,
+body.dueling footer,
+body.dueling #game > :not(#board, #deckMode) {
+  display: none !important;
+}
+body.dueling #game {
+  grid-row: 2;
+}
+#deckMode,
+#deckInk,
+#dCurtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#deckMode {
+  z-index: 8;
+  overflow: hidden;
+  isolation: isolate;
+  --d-font: clamp(13px, 1.83rem, 22px);
+  font-size: var(--d-font);
+  background: radial-gradient(ellipse at center, transparent 54%, #02152466);
+}
+#deckInk {
+  pointer-events: none;
+}
+#deckTop,
+#deckBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  width: 100%;
+  left: 0;
+  color: var(--iv);
+  text-shadow: 0 2px 3px #001220;
+  font-family: var(--serif);
+}
+#deckTop {
+  top: 0;
+  height: 10rem;
+  background: linear-gradient(#091b29fa, #0c2231ed);
+  border-bottom: 0.3rem double #e2bb70;
+  padding: 0 4rem;
+  box-shadow: 0 4px 22px #051b2680;
+}
+#battleTitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#battleTitle strong {
+  display: block;
+  font: 600 2.85rem var(--serif);
+  letter-spacing: 0.38rem;
+}
+#battleTitle small,
+.dCard small {
+  font: bold 1.33rem Georgia;
+  letter-spacing: 0.34rem;
+  color: var(--gold);
+}
+.dVitals,
+.dRight,
+.dKeys,
+.dChoices {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.dLabel {
+  font-weight: 600;
+  letter-spacing: 0.08rem;
+}
+#life,
+#remaining {
+  font: bold 2.35rem Georgia;
+  color: var(--gold);
+}
+.dRight {
+  text-align: right;
+}
+.dRight small {
+  color: #f1d6a4;
+  font-size: 1.55rem;
+}
+#dPause {
+  width: 4.8rem;
+  height: 4.8rem;
+}
+#hearts {
+  display: flex;
+  gap: 0.43rem;
+  margin-top: 0.65rem;
+  transform: skew(-14deg);
+}
+#hearts i {
+  width: 2.08rem;
+  height: 1.28rem;
+  background: #382f31;
+  box-shadow: inset 0 0 0 1px #b0936a;
+}
+#hearts .full {
+  background: linear-gradient(#ffdf9a, #eb884f);
+  box-shadow: inset 0 0 0 1px #ffde89;
+}
+#deckBottom {
+  bottom: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(transparent, #081926ce 46%, #081926);
+  height: 13rem;
+  gap: 1.1rem;
+  padding-bottom: 1.65rem;
+  pointer-events: none;
+}
+#duelHint {
+  font: 600 2.12rem var(--serif);
+  background: linear-gradient(90deg, transparent, #0b2131ef 10% 90%, transparent);
+  padding: 0.8rem 6rem;
+  color: #ffebbc;
+}
+.dKeys {
+  gap: 4.5rem;
+  font-size: 1.73rem;
+}
+.dKeys kbd {
+  display: inline-flex;
+  width: auto;
+  padding: 0.14rem 0.8rem;
+}
+#dChain {
+  position: absolute;
+  right: 4rem;
+  top: 13rem;
+  font:
+    italic bold 3.5rem Georgia,
+    var(--serif);
+  color: #ffe49a;
+  text-shadow:
+    0 2px 3px #46210b,
+    0 0 10px #a43400;
+}
+#dCurtain {
+  z-index: 3;
+  background: radial-gradient(ellipse at center, #03131e70, #041421d9);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 4rem 0 2rem;
+}
+.dCard {
+  margin: auto;
+  position: relative;
+  width: min(72rem, 94vw);
+  padding: 5rem 5rem 3.6rem;
+  background: radial-gradient(ellipse at top, #294353, #102332 65%, #0a1924);
+  border: 2px solid #edc680;
+  outline: 1px solid #927245;
+  outline-offset: -0.85rem;
+  box-shadow: 0 2rem 6rem #0008;
+  text-align: center;
+}
+.dCard .crest {
+  position: absolute;
+  top: -3rem;
+  left: calc(50% - 2.65rem);
+  width: 5.3rem;
+  height: 6.4rem;
+}
+.dCard h2 {
+  font: 600 3.8rem var(--serif);
+  letter-spacing: 0.4rem;
+  margin: 0.7rem auto;
+}
+#dText {
+  line-height: 1.72;
+  margin: 1.8rem auto 2.6rem;
+}
+#dText b {
+  color: var(--gold);
+}
+#dText p {
+  color: #e7d5b6;
+  margin-top: 1.4rem;
+  font-size: 0.93em;
+}
+#dText .countRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid #a58a5a99;
+  padding: 1.5rem 0;
+  margin: 1.6rem 0;
+  font-size: 0.92em;
+}
+.countRow div + div {
+  border-left: 1px solid #ac8955;
+}
+.countRow b {
+  font:
+    600 2.8rem Georgia,
+    var(--serif);
+  display: block;
+}
+.dChoices button {
+  flex: 1;
+  height: 6.4rem;
+  font: 600 2.05rem var(--serif);
+}
+#lessonBar {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 1.4rem;
+}
+#lessonBar i {
+  height: 0.43rem;
+  background: #637580;
+  flex: 1;
+}
+#lessonBar i.done {
+  background: #85cdbb;
+}
+#lessonBar i.now {
+  background: #ffcd74;
+  box-shadow: 0 0 0.8rem #fcb94a99;
+}
+body:not([data-chapter='1']) :is(#lessonBar, #practice, #skipDeck, #embarkKey) {
+  display: none !important;
+}
+#fieldBar #practice,
+#fieldBar #embarkKey {
+  min-width: 18rem;
+}
+#fieldBar #skipDeck {
+  min-width: 12rem;
+  color: #edd6aa;
+  font-size: 1.65rem;
+}
+#objective {
+  line-height: 1.46;
+}
+#objective #brief {
+  max-width: 38rem;
+}
+body[data-chapter='1'] #objective {
+  min-width: 36rem;
+}
+body[data-chapter='1'] #event {
+  top: 20rem;
+}
+body[data-chapter='1'] #switchMap.teach,
+#embarkKey {
+  filter: drop-shadow(0 0 0.8rem #fed07199);
+}
+body[data-chapter='1'] #coach {
+  gap: 1.6rem;
+}
+body[data-chapter='1'] #guide {
+  font-size: 1.66rem;
+}
+#deckMode button:focus-visible {
+  outline-offset: -0.75rem;
+}
+@media (max-width: 770px) {
+  #deckMode {
+    --d-font: 12px;
+  }
+  .dCard {
+    width: min(94vw, 560px);
+  }
+  .dChoices button {
+    font-size: 13px;
+  }
+  .dKeys {
+    gap: 2rem;
+    font-size: 2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #deckMode * {
+    animation: none !important;
+  }
+}
+
+#deckBottom .dKeys {
+  gap: 2.8rem;
+}
+#deckBottom .dKeys kbd {
+  min-width: 2.9rem;
+}
+#deckTop {
+  height: 8.75rem;
+}
+#deckBottom {
+  height: 11.6rem;
+  padding-bottom: 1.3rem;
+  gap: 0.8rem;
+}
+#duelHint {
+  font-size: 1.87rem;
+}
+#lockRead {
+  font: 600 1.45rem var(--serif);
+  color: #ffe1a1;
+  letter-spacing: 0.25rem;
+}
+#deckTop #battleTitle strong {
+  font-size: 2.55rem;
+}

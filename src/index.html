@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>渡鸦河 · 夺械 | 河谷战记 · V__VERSION__ · 巨人战役</title>
+    <!-- STYLE -->
+  </head>
+  <body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <defs>
+        <symbol id="corner" viewBox="0 0 114 114">
+          <g stroke="#e1b76a" fill="none">
+            <path d="M114 12H24L12 24V114M12 66V24L24 12H66M17 46V27L27 17H46" />
+            <path d="M23 42Q29 33 25 24L39 24Q47 28 54 21M22 38Q29 46 20 57" />
+            <path fill="#edc472" d="M22 21L36 21L21 36Z" />
+            <path d="M68 12L75 5L82 12L75 19ZM5 75L12 68L19 75L12 82Z" />
+            <path fill="#f4ca73" d="M72 12L75 9L78 12L75 15ZM9 75L12 72L15 75L12 78Z" />
+            <path d="M54 10L64 12L54 14ZM10 54L12 64L14 54Z" fill="#edc472" />
+          </g>
+        </symbol>
+        <symbol id="flourish" viewBox="0 0 240 18">
+          <path
+            stroke="#bb9255"
+            fill="none"
+            d="M0 9H240M112 9L120 1L128 9L120 17ZM105 9L101 4L93 9L101 14ZM135 9L139 4L147 9L139 14Z"
+          />
+          <path
+            fill="#edc471"
+            d="M82 6L102 9L82 12L72 9ZM158 6L138 9L158 12L168 9ZM116 9L120 5L124 9L120 13Z"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="app">
+      <header>
+        <button
+          id="brand"
+          title="切换关卡"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="chapters"
+        >
+          <i class="crest"></i>
+          <span>
+            <strong id="gameTitle">渡鸦河 · 初渡</strong>
+            <small>RAVEN FORD · __VERSION__</small>
+          </span>
+          <i class="chev"></i>
+        </button>
+        <nav class="chapters ornate" id="chapters" aria-label="选择关卡" hidden>
+          <button>
+            <em>Ⅰ</em>
+            初渡
+            <small>迎击巨人，截船夺港</small>
+          </button>
+          <button>
+            <em>Ⅱ</em>
+            夺械
+            <small>控闸、登陆与破阵</small>
+          </button>
+          <button>
+            <em>Ⅲ</em>
+            双烽
+            <small>争夺两岸渡口</small>
+          </button>
+        </nav>
+        <div class="objectives split">
+          <div id="own" class="obj">
+            <i></i>
+            绞盘船
+            <span>敌控</span>
+          </div>
+          <div id="port" class="obj">
+            <i></i>
+            蓝湾港
+            <span>敌控</span>
+          </div>
+          <div id="deliver" class="rim">同时控制船与港</div>
+        </div>
+        <div class="timer split">
+          <span data-icon="clock"></span>
+          <span id="clock">00:00</span>
+        </div>
+        <div class="controls split">
+          <button id="audio" class="ico" title="声音 M" aria-label="声音"></button>
+          <button id="help" class="ico" title="截船与夺港手册" aria-label="玩法说明"></button>
+          <button id="pause" class="ico" title="战局暂停 P" aria-label="暂停"></button>
+          <button id="reset" class="ico" title="重新开始 R" aria-label="重新开始"></button>
+        </div>
+        <div class="trim">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </header>
+      <main id="game">
+        <div id="deckMode" hidden>
+          <canvas id="deckInk"></canvas>
+          <div id="deckTop">
+            <div class="dVitals">
+              <i class="crest"></i>
+              <div>
+                <div class="dLabel">
+                  渡鸦卫队　
+                  <span id="life"></span>
+                </div>
+                <div id="hearts"></div>
+              </div>
+            </div>
+            <div id="battleTitle">
+              <small id="lockRead">锁定跟随</small>
+              <strong>甲板守卫战</strong>
+            </div>
+            <div class="dRight">
+              <div>
+                <div class="dLabel">
+                  剩余敌兵　
+                  <b id="remaining"></b>
+                </div>
+                <small id="kills"></small>
+              </div>
+              <button class="rim" id="dPause" title="暂停 P">Ⅱ</button>
+            </div>
+          </div>
+          <div id="dChain"></div>
+          <div id="deckBottom">
+            <div id="duelHint"></div>
+            <div class="dKeys">
+              <span>
+                <kbd>WASD</kbd>
+                移动
+              </span>
+              <span>
+                <kbd>Shift</kbd>
+                翻滚
+              </span>
+              <span>
+                <kbd>J</kbd>
+                / 左键 连斩
+              </span>
+              <span>
+                <kbd>K</kbd>
+                / 右键 举盾
+              </span>
+              <span>右拖 转镜</span>
+              <span>
+                <kbd>Q</kbd>
+                锁定
+              </span>
+              <span>
+                <kbd>E</kbd>
+                换敌
+              </span>
+            </div>
+          </div>
+          <section id="dCurtain">
+            <div class="dCard" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+              <i class="crest"></i>
+              <small id="dEn"></small>
+              <h2 id="dTitle"></h2>
+              <svg class="fl"><use href="#flourish" /></svg>
+              <div id="dText"></div>
+              <div class="dChoices">
+                <button class="rim double" id="dNo"></button>
+                <button class="primary rim double" id="dYes"></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <canvas id="board"></canvas>
+        <canvas id="arrows"></canvas>
+        <div id="markers"></div>
+        <button
+          id="strike"
+          hidden
+          class="rim double"
+          title="夺船后每局一次，点击巨人减少 5 HP，至少保留 1 HP。"
+        >
+          <span data-icon="strike"></span>
+          <strong>破阵</strong>
+          <kbd>G</kbd>
+          <small id="dInfo">夺船解锁</small>
+        </button>
+        <button id="follow" class="rim double">
+          <span>返回前线</span>
+          <kbd>Tab</kbd>
+        </button>
+        <div id="tip"></div>
+        <div class="fieldOnly" id="horizon">
+          <div id="nav" class="rim">
+            <span id="bearing"></span>
+            <b id="destination"></b>
+            <span id="range"></span>
+          </div>
+          <div id="radar">
+            <canvas id="mini" width="440" height="206"></canvas>
+            <div id="nearby"></div>
+          </div>
+          <div id="objective" class="rim">
+            <small id="phase"></small>
+            <b id="quest"></b>
+            <span id="brief"></span>
+            <div id="lessonBar"></div>
+          </div>
+          <div id="prompt" class="rim"></div>
+          <div id="event"></div>
+        </div>
+      </main>
+      <footer>
+        <div class="trim">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <div id="fieldBar" class="fieldOnly">
+          <div id="identity">
+            <i class="crest"></i>
+            <div>
+              <b id="role"></b>
+              <small id="reserve"></small>
+            </div>
+          </div>
+          <button id="fast" class="rim double">
+            <kbd>Q</kbd>
+            <span id="quick"></span>
+          </button>
+          <button id="fieldGate" class="rim double" title="远程落闸 · 每局一次，持续 12 秒">
+            <kbd>H</kbd>
+            <span></span>
+          </button>
+          <button id="fieldRush" class="rim double">
+            <kbd>E</kbd>
+            <span></span>
+          </button>
+          <button id="fieldStrike" class="rim double">
+            <kbd>G</kbd>
+            <span></span>
+          </button>
+          <button class="rim double" id="practice">甲板试练</button>
+          <button class="rim double" hidden id="skipDeck">暂不登船</button>
+          <button class="rim double primary" hidden id="embarkKey">F　登上绞盘船</button>
+          <button id="switchMap" class="rim double primary">
+            <kbd>Tab</kbd>
+            战术地图
+          </button>
+        </div>
+        <div id="coach">
+          <span id="step"></span>
+          <div>
+            <strong id="lesson"></strong>
+            <small id="guide"></small>
+          </div>
+        </div>
+        <div id="tactics" hidden>
+          <div id="ratio">
+            <span class="rlabel">
+              出兵比例
+              <kbd>Q</kbd>
+            </span>
+            <button class="rim">25%</button>
+            <button class="rim pick">50%</button>
+            <button class="rim">100%</button>
+          </div>
+          <div class="skills split">
+            <button
+              class="act rim double"
+              title="可远程操作，仅能落闸一次，持续 12 秒。拦住绞盘船可争取时间，追艇连续受阻 4 秒会撤退。"
+              id="gate"
+            >
+              <span data-icon="gate"></span>
+              <strong>落闸</strong>
+              <kbd>F</kbd>
+              <small id="gInfo">仅 1 次 · 持续 12 秒</small>
+              <i></i>
+            </button>
+            <button class="act rim double" title="全军行军速度翻倍，持续 6 秒，冷却 20 秒。" id="rush">
+              <span data-icon="rush"></span>
+              <strong>急行令</strong>
+              <kbd>E</kbd>
+              <small id="eInfo">速度翻倍 · 6 秒</small>
+              <i></i>
+            </button>
+          </div>
+        </div>
+        <div class="route split">
+          <p>
+            <span>西岸</span>
+            <span id="mid">河闸</span>
+            <span>蓝湾港</span>
+          </p>
+          <div id="routeLine"><div id="trail"></div></div>
+          <div id="routeMsg"></div>
+        </div>
+        <div class="primaryArea split">
+          <button class="primary rim double" id="start">开始战役</button>
+        </div>
+      </footer>
+      <section id="shade" hidden>
+        <div class="dialog ornate" role="dialog" aria-modal="true" aria-labelledby="title">
+          <i class="crest"></i>
+          <small id="en"></small>
+          <h2 id="title"></h2>
+          <svg class="fl"><use href="#flourish" /></svg>
+          <div id="detail"></div>
+          <div class="options">
+            <button class="rim double" id="again">重新开始</button>
+            <button class="primary rim double" id="ok">继续战役</button>
+          </div>
+        </div>
+      </section>
+      <section id="load" class="ornate">
+        <i class="crest"></i>
+        <h2>渡鸦河 · 夺械</h2>
+        <small>RAVEN FORD · __VERSION__</small>
+        <svg class="fl"><use href="#flourish" /></svg>
+        <strong id="loading">正在展开战场…</strong>
+        <div id="meter"></div>
+        <p id="advice">夺船后按 F 登船。指挥官提供 10 点守备，敌军突破时可亲自迎战。</p>
+        <button class="primary rim double" id="retry" hidden>
+          重新载入
+        </button>
+      </section>
+    </div>
+    <!-- SCRIPTS -->
+  </body>
+</html>
